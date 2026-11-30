@@ -26,10 +26,12 @@
     --spacing-lg: 2.5rem;
     --spacing-xl: 4rem;
 
+    /* Height of the top bar; sticky rails offset by it. */
+    --nav-height: 64px;
+
     /* Typography */
     --font-display: 'Balsamiq Sans', cursive;
     --font-body: 'Balsamiq Sans', cursive;
-    --nav-height: 64px;
     --font-mono: 'Space Mono', monospace;
 
     /* Effects */
