@@ -36,6 +36,13 @@
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
     --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
     --shadow-brutal: 6px 6px 0px rgba(0, 0, 0, 0.2);
+    /* Cards: a hairline edge and a soft lift. The hard offset shadow is kept
+       for buttons only, so the things you can press stand out. */
+    --card-line: rgba(26, 26, 26, 0.12);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(60, 10, 10, 0.07);
+    --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.06), 0 14px 32px rgba(60, 10, 10, 0.12);
+    /* Over hero photos: dark at the top for the title, maroon at the foot. */
+    --hero-scrim: linear-gradient(180deg, rgba(50, 6, 6, 0.62) 0%, rgba(60, 6, 6, 0.5) 45%, rgba(100, 0, 0, 0.85) 100%);
 
     /* Transitions */
     --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -227,7 +234,7 @@ body:has(.sidenav.active) #custom-chatbot-container {
     background: #fbf1df;
     border: 3px solid var(--nav-ink);
     border-radius: 14px;
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
     transform: rotate(-3deg);
     transition: transform 0.35s var(--nav-ease);
 }
@@ -367,7 +374,7 @@ a.nav-link.active {
     color: var(--nav-ink);
     background: linear-gradient(135deg, var(--nav-gold) 0%, #ffed4e 100%);
     border-color: var(--nav-ink);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
     transform: none;
 }
 
@@ -540,7 +547,7 @@ a.nav-user:focus-visible .nav-user-go {
     background: var(--avatar-bg, var(--nav-gold));
     border: 2px solid var(--nav-ink);
     border-radius: 12px;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
 }
 
@@ -666,13 +673,13 @@ a.nav-user:focus-visible .nav-user-go {
 }
 
 .nav-login:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.25);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .nav-login:active {
     transform: none;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-card);
 }
 
 /* Opening the drawer deals the rows in from the left, one after another. */
@@ -790,7 +797,7 @@ h2::after {
     width: 100%;
     min-height: 80vh;
     /* Standardized min-height */
-    background: linear-gradient(135deg, rgba(128, 0, 0, 0.7) 0%, rgba(90, 0, 0, 0.6) 100%);
+    background: linear-gradient(160deg, #8f1414 0%, var(--maroon-dark) 55%, #5c0000 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -825,7 +832,7 @@ h2::after {
     position: absolute;
     object-fit: cover;
     border: 4px solid var(--text-dark);
-    box-shadow: 7px 7px 0px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
     z-index: 5;
     --rot: 0deg;
     --pull: 0px;
@@ -836,7 +843,7 @@ h2::after {
 /* Pull toward hero center on hover */
 .hero-side-photo:hover {
     --pull: var(--pull-hover, 0px);
-    box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-card-hover);
     z-index: 6;
 }
 
@@ -929,20 +936,18 @@ h2::after {
     font-family: var(--font-display);
     font-weight: 700;
     margin-bottom: 1rem;
-    letter-spacing: -2px;
-    background: linear-gradient(135deg, #fff 0%, #ffd700 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+    color: #fff;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
     animation: slideInLeft 1s ease-out;
 }
 
 .hero-image p {
-    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
     font-weight: 400;
     margin-bottom: 2rem;
-    letter-spacing: 4px;
-    text-transform: uppercase;
+    letter-spacing: 0;
     opacity: 0;
     animation: slideInRight 1s ease-out 0.3s forwards;
     color: white;
@@ -1177,7 +1182,7 @@ footer::before {
     width: 100%;
     margin: 0;
     background: #6a0000;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     padding: 1rem 1.5rem;
     position: relative;
@@ -1661,8 +1666,8 @@ h2.ripple {
 
 .carousel-item:hover {
     border-color: var(--accent-gold);
-    transform: translate(-4px, -4px);
-    box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.4);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .carousel-item:hover img {
@@ -1764,7 +1769,7 @@ h2.ripple {
     color: white;
     padding: 1rem 2rem;
     border-radius: 12px;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     box-shadow: var(--shadow-brutal);
     font-family: var(--font-display);
     font-weight: 700;
@@ -1814,8 +1819,8 @@ h2.ripple {
     background: white;
     padding: 1.5rem 2rem;
     border-radius: 16px;
-    border: 3px solid #1a1a1a;
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
     max-width: 350px;
     position: relative;
     margin-right: 30px;
@@ -1850,17 +1855,17 @@ h2.ripple {
 
 .faq-item {
     background: white;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 12px;
     margin-bottom: 1rem;
     overflow: hidden;
-    box-shadow: 6px 6px 0px rgba(148, 69, 71, 0.15);
+    box-shadow: var(--shadow-card);
     transition: all 0.3s ease;
 }
 
 .faq-item:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0px rgba(148, 69, 71, 0.2);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .faq-question {
@@ -1934,13 +1939,13 @@ h2.ripple {
     padding: 2rem 1rem;
     background: linear-gradient(135deg, #f8f8f8, white);
     border-radius: 16px;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     transition: all 0.3s ease;
 }
 
 .skill-item:hover {
     transform: translateY(-5px) rotate(-2deg);
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .skill-icon {
@@ -2014,19 +2019,19 @@ h2.ripple {
     height: 60px;
     border-radius: 50%;
     background: white;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.5rem;
     text-decoration: none;
     transition: all 0.3s ease;
-    box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-card);
 }
 
 .social-link:hover {
     transform: translateY(-5px) rotate(10deg);
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .social-link.instagram:hover {
@@ -2152,7 +2157,7 @@ h2.ripple {
     background: var(--accent-light);
     padding: 2rem 1.5rem;
     border-radius: 12px;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     min-width: 150px;
     box-shadow: var(--shadow-brutal);
     transition: var(--transition-base);
@@ -2160,7 +2165,7 @@ h2.ripple {
 
 .countdown-item:hover {
     transform: translate(-3px, -3px) rotate(-2deg);
-    box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card-hover);
     border-color: var(--accent-gold);
 }
 
@@ -2230,8 +2235,8 @@ h2.ripple {
     background: white;
     padding: 4rem;
     border-radius: 32px;
-    border: 3px solid #1a1a1a;
-    box-shadow: 20px 20px 0px rgba(128, 0, 0, 0.1);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
     transition: transform 0.3s ease;
 }
 
@@ -2486,8 +2491,8 @@ h2.ripple {
     background: white;
     padding: 3rem 2rem;
     border-radius: 20px;
-    border: 3px solid var(--text-dark);
-    box-shadow: 10px 10px 0px rgba(148, 69, 71, 0.2);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
     text-align: center;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -2508,7 +2513,7 @@ h2.ripple {
 
 .feature-card:hover {
     transform: translate(-5px, -5px) scale(1.05);
-    box-shadow: 15px 15px 0px rgba(148, 69, 71, 0.3);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .feature-icon {
@@ -2718,11 +2723,11 @@ h2.ripple {
 
 .team-card {
     background: white;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 24px;
     padding: 3rem 2rem;
     text-align: center;
-    box-shadow: 10px 10px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     position: relative;
     overflow: hidden;
@@ -2730,7 +2735,7 @@ h2.ripple {
 
 .team-card:hover {
     transform: translate(-10px, -10px) rotate(-1deg);
-    box-shadow: 20px 20px 0px rgba(148, 69, 71, 0.3);
+    box-shadow: var(--shadow-card-hover);
 }
 
 
@@ -2754,6 +2759,9 @@ h2.ripple {
    DARK MODE
    ============================================ */
 [data-theme="dark"] {
+    --card-line: rgba(255, 255, 255, 0.12);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+    --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.5);
     --bg-light: #121212;
     --text-dark: #e0e0e0;
     --text-light: #aaa;
@@ -3423,10 +3431,10 @@ main > .breadcrumb:first-child {
 
 .quiz-question-card {
     background: white;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     padding: 2.5rem;
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.15);
+    box-shadow: var(--shadow-card);
     margin-bottom: 1.5rem;
 }
 
@@ -3614,11 +3622,11 @@ main > .breadcrumb:first-child {
 /* Font specimen */
 .font-specimen {
     padding: 2rem;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     margin-bottom: 1.5rem;
     background: white;
-    box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-card);
 }
 
 [data-theme="dark"] .font-specimen {
@@ -3656,11 +3664,11 @@ main > .breadcrumb:first-child {
 
 .subteam-card {
     background: white;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     padding: 2rem;
     text-align: center;
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.15);
+    box-shadow: var(--shadow-card);
     transition: all 0.3s ease;
 }
 
@@ -3670,8 +3678,8 @@ main > .breadcrumb:first-child {
 }
 
 .subteam-card:hover {
-    transform: translate(-4px, -4px);
-    box-shadow: 12px 12px 0px rgba(148, 69, 71, 0.2);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .subteam-icon {
@@ -3707,9 +3715,9 @@ main > .breadcrumb:first-child {
     margin: 2rem auto;
     background: white;
     padding: 2.5rem;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 20px;
-    box-shadow: 10px 10px 0px rgba(148, 69, 71, 0.15);
+    box-shadow: var(--shadow-card);
 }
 
 [data-theme="dark"] .sponsor-form {
@@ -3737,7 +3745,7 @@ main > .breadcrumb:first-child {
 
 .tool-item:hover {
     transform: translateY(-5px) rotate(-2deg);
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.15);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .tool-item .tool-icon {
@@ -3780,10 +3788,10 @@ main > .breadcrumb:first-child {
 
 .safety-card {
     background: white;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     padding: 2rem;
-    box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-card);
     transition: all 0.3s;
     border-top: 6px solid #22c55e;
 }
@@ -3796,7 +3804,7 @@ main > .breadcrumb:first-child {
 
 .safety-card:hover {
     transform: translateY(-5px);
-    box-shadow: 10px 10px 0px rgba(34, 197, 94, 0.15);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .safety-card .safety-icon {
@@ -4548,8 +4556,8 @@ textarea:focus-visible,
 /* A page hero whose photo was changed in Site settings. The class outranks each
    page stylesheet's .hero-image background, so no page CSS needs to change. */
 .hero-image.has-custom-hero {
-    background: linear-gradient(135deg, rgba(128, 0, 0, 0.72) 0%, rgba(90, 0, 0, 0.6) 100%),
-        var(--hero-image) center/cover no-repeat;
+    background: var(--hero-scrim),
+        var(--hero-image) center/cover no-repeat, var(--maroon-dark);
 }
 
 /* Upcoming-event cards link to the event page when an admin added one. */

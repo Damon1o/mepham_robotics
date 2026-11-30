@@ -175,7 +175,7 @@
     position: relative;
     overflow: hidden;
     padding: 0;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 12px;
     background: var(--maroon-dark);
     cursor: zoom-in;

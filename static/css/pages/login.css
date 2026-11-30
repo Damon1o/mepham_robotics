@@ -10,9 +10,9 @@
     width: 100%;
     max-width: 480px;
     background: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
 }
 
@@ -216,16 +216,16 @@
     text-transform: uppercase;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 10px;
-    box-shadow: 4px 4px 0 var(--text-dark);
+    box-shadow: var(--shadow-card);
     cursor: pointer;
     transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .auth-submit:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--text-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .auth-submit:active {

@@ -31,11 +31,11 @@
     gap: 0.35rem;
     min-width: 0;
     padding: var(--spacing-sm) 1.1rem;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 18px;
     background: #fff;
     color: var(--text-dark);
-    box-shadow: 6px 6px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
     text-decoration: none;
     transition: var(--transition-base);
 }
@@ -51,8 +51,8 @@
 
 a.bento-tile:hover,
 a.bento-tile:focus-visible {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0px rgba(148, 69, 71, 0.25);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .bento-tile--gold {

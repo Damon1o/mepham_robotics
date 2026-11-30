@@ -3,8 +3,8 @@
 
 .hero-image {
     /* Fallback for browsers without image-set(type()); the rule below wins elsewhere. */
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%), url('../../assets/photos/carousel7.jpg') center/cover;
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%),
+    background: var(--hero-scrim), url('../../assets/photos/carousel7.jpg') center/cover;
+    background: var(--hero-scrim),
     image-set(url('../../assets/photos/carousel7-1200.webp') type('image/webp'), url('../../assets/photos/carousel7.jpg') type('image/jpeg')) center/cover;
     min-height: 60vh;
 }
@@ -15,8 +15,8 @@
     --ach-muted: #5c5c5c;
     --ach-line: #1a1a1a;
     --ach-track: rgba(128, 0, 0, 0.1);
-    --ach-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
-    --ach-shadow-hover: 12px 12px 0px rgba(148, 69, 71, 0.25);
+    --ach-shadow: var(--shadow-card);
+    --ach-shadow-hover: var(--shadow-card-hover);
     --ach-heading: var(--maroon-dark);
 }
 
@@ -26,8 +26,8 @@
     --ach-muted: #bbb;
     --ach-line: #444;
     --ach-track: rgba(255, 255, 255, 0.08);
-    --ach-shadow: 8px 8px 0px rgba(0, 0, 0, 0.45);
-    --ach-shadow-hover: 12px 12px 0px rgba(0, 0, 0, 0.55);
+    --ach-shadow: var(--shadow-card);
+    --ach-shadow-hover: var(--shadow-card-hover);
     --ach-heading: #e8b4b5;
 }
 
@@ -187,13 +187,13 @@
         linear-gradient(160deg, #800000 0%, #4a0000 100%);
     border: 3px solid var(--accent-gold);
     border-radius: 20px;
-    box-shadow: 8px 8px 0px var(--ach-line);
+    box-shadow: var(--shadow-card);
     transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .ach-trophy:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 11px 11px 0px var(--ach-line);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .ach-trophy-icon {
@@ -273,7 +273,7 @@
     gap: var(--spacing-md);
     padding: var(--spacing-sm) var(--spacing-md);
     background: var(--ach-surface);
-    border: 3px solid var(--ach-line);
+    border: 1px solid var(--card-line);
     border-left: 10px solid var(--row-accent);
     border-radius: 16px;
     box-shadow: var(--ach-shadow);
@@ -495,7 +495,7 @@
     text-decoration: none;
     color: var(--ach-ink);
     background: var(--ach-surface);
-    border: 3px solid var(--ach-line);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     box-shadow: var(--ach-shadow);
     transition: transform var(--transition-base), box-shadow var(--transition-base);
@@ -587,7 +587,7 @@
     text-align: center;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 2px solid var(--ink-on-gold);
+    border: 1px solid var(--card-line);
     border-radius: 999px;
 }
 
@@ -716,7 +716,7 @@
     margin-top: -7.5px;
     border-radius: 50%;
     background: var(--accent-gold);
-    border: 3px solid var(--ach-line);
+    border: 1px solid var(--card-line);
 }
 
 .ach-event-date {
@@ -726,7 +726,7 @@
     text-align: center;
     overflow: hidden;
     background: var(--ach-surface);
-    border: 3px solid var(--ach-line);
+    border: 1px solid var(--card-line);
     border-radius: 12px;
 }
 

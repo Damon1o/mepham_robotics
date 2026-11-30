@@ -290,8 +290,8 @@
 
 .hero-image {
     /* Fallback for browsers without image-set(type()); the rule below wins elsewhere. */
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%), url('../../assets/photos/carousel8.jpg') center/cover;
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%),
+    background: var(--hero-scrim), url('../../assets/photos/carousel8.jpg') center/cover;
+    background: var(--hero-scrim),
     image-set(url('../../assets/photos/carousel8-1200.webp') type('image/webp'), url('../../assets/photos/carousel8.jpg') type('image/jpeg')) center/cover;
     min-height: 48vh;
 }
@@ -1072,8 +1072,8 @@ html.ev-cal-locked {
 }
 
 .ev-signup:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .ev-signup.is-on {

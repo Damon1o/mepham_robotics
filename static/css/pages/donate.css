@@ -4,8 +4,8 @@
 
 .hero-image {
     /* Fallback for browsers without image-set(type()); the rule below wins elsewhere. */
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%), url('../../assets/photos/carousel4.jpg') center 35%/cover;
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%),
+    background: var(--hero-scrim), url('../../assets/photos/carousel4.jpg') center 35%/cover;
+    background: var(--hero-scrim),
     image-set(url('../../assets/photos/carousel4-1200.webp') type('image/webp'), url('../../assets/photos/carousel4.jpg') type('image/jpeg')) center 35%/cover;
     min-height: 60vh;
 }
@@ -17,7 +17,7 @@
     --dn-line: #1a1a1a;
     --dn-soft: #faf6f0;
     --dn-heading: var(--maroon-dark);
-    --dn-shadow: 8px 8px 0px var(--dn-line);
+    --dn-shadow: var(--shadow-card);
     --dn-bronze: #cd7f32;
     --dn-silver: #b8bcc4;
     --dn-gold: var(--accent-gold);
@@ -31,7 +31,7 @@
     --dn-line: #444;
     --dn-soft: #262626;
     --dn-heading: #e8b4b5;
-    --dn-shadow: 8px 8px 0px rgba(0, 0, 0, 0.55);
+    --dn-shadow: var(--shadow-card);
 }
 
 /* --- SECTION SHELL --- */
@@ -148,8 +148,8 @@
 }
 
 .dn-impact-list li:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0px var(--dn-line);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .dn-impact-amount {
@@ -161,7 +161,7 @@
     font-weight: 700;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 2px solid var(--ink-on-gold);
+    border: 1px solid var(--card-line);
     border-radius: 8px;
 }
 
@@ -190,7 +190,7 @@
 /* The Givebutter form sits in a framed card so it reads as part of the page. */
 .dn-embed {
     background: var(--dn-surface);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-radius: 20px;
     box-shadow: var(--dn-shadow);
     overflow: hidden;
@@ -280,7 +280,7 @@ svg.dn-embed-fallback-icon {
     min-width: 0;
     padding: 1.25rem 1.35rem 1.4rem;
     background: var(--dn-surface);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-top: 10px solid var(--accent-gold);
     border-radius: 20px;
     box-shadow: var(--dn-shadow);
@@ -431,7 +431,7 @@ svg.dn-embed-fallback-icon {
     margin: 0;
     padding: 1.2rem 1.4rem 1.3rem;
     background: var(--dn-surface);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-radius: 20px;
     box-shadow: var(--dn-shadow);
 }
@@ -539,7 +539,7 @@ svg.dn-embed-fallback-icon {
     flex-direction: column;
     min-width: 0;
     background: var(--dn-surface);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-radius: 20px;
     box-shadow: var(--dn-shadow);
     overflow: hidden;
@@ -642,7 +642,7 @@ svg.dn-embed-fallback-icon {
     width: fit-content;
     margin: 0 auto var(--spacing-md);
     padding: 0.6rem 1.25rem;
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-radius: 999px;
     background: var(--dn-surface);
     color: var(--dn-ink);
@@ -672,7 +672,7 @@ svg.dn-embed-fallback-icon {
     display: flex;
     flex-direction: column;
     background: var(--dn-surface);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-radius: 20px;
     box-shadow: var(--dn-shadow);
     overflow: hidden;
@@ -680,8 +680,8 @@ svg.dn-embed-fallback-icon {
 }
 
 .dn-tier:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 11px 11px 0px var(--dn-line);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .dn-tier.tier-silver { --tier: var(--dn-silver); }
@@ -707,7 +707,7 @@ svg.dn-tier-icon {
     height: 2.6rem;
     padding: 0.5rem;
     background: rgba(255, 255, 255, 0.55);
-    border: 2px solid var(--ink-on-gold);
+    border: 1px solid var(--card-line);
     border-radius: 50%;
 }
 
@@ -853,14 +853,14 @@ svg.dn-tier-icon {
     font-weight: 700;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 2px solid var(--ink-on-gold);
+    border: 1px solid var(--card-line);
     border-radius: 50%;
 }
 
 .sponsor-form.dn-form {
     max-width: none;
     margin: 0;
-    box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
 }
 
 .dn-form .form-group {
@@ -911,7 +911,7 @@ svg.dn-tier-icon {
     text-decoration: none;
     color: var(--dn-ink);
     background: var(--dn-surface);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-top: 8px solid var(--tier);
     border-radius: 16px;
     transition: transform var(--transition-base), box-shadow var(--transition-base);
@@ -919,8 +919,8 @@ svg.dn-tier-icon {
 
 a.dn-sponsor-link:hover,
 a.dn-sponsor-link:focus-visible {
-    transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0px var(--dn-line);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .dn-sponsor-logo {
@@ -953,7 +953,7 @@ a.dn-sponsor-link:focus-visible {
     font-weight: 700;
     color: #fff;
     background: var(--maroon-dark);
-    border: 3px solid var(--dn-line);
+    border: 1px solid var(--card-line);
     border-radius: 50%;
 }
 

@@ -112,9 +112,9 @@
     min-width: 0;
     padding: var(--spacing-md);
     background: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
-    box-shadow: 6px 6px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
     color: var(--text-dark);
     text-decoration: none;
     transition: var(--transition-base);
@@ -133,8 +133,8 @@
 
 .hub-tile:hover,
 .hub-tile:focus-visible {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0px rgba(148, 69, 71, 0.25);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
     border-color: var(--maroon-dark);
 }
 

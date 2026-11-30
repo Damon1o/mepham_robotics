@@ -80,8 +80,8 @@
 
 .hero-image {
     /* Fallback for browsers without image-set(type()); the rule below wins elsewhere. */
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%), url('../../assets/photos/carousel3.jpg') center/cover;
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.85) 0%, rgba(128, 0, 0, 0.9) 100%),
+    background: var(--hero-scrim), url('../../assets/photos/carousel3.jpg') center/cover;
+    background: var(--hero-scrim),
     image-set(url('../../assets/photos/carousel3-1200.webp') type('image/webp'), url('../../assets/photos/carousel3.jpg') type('image/jpeg')) center/cover;
     min-height: 48vh;
 }
@@ -99,14 +99,14 @@
     font: inherit;
     font-size: 1.05rem;
     font-weight: 700;
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
     cursor: pointer;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .guide-hero-tour:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .guide-hero-tour svg {
@@ -373,7 +373,7 @@
     border-radius: 16px;
     background: linear-gradient(150deg, var(--maroon-dark), #4d0000);
     color: var(--accent-gold);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-card);
 }
 
 .guide-ch-icon svg {

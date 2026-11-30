@@ -7,7 +7,7 @@
     --mf-muted: #5c5c5c;
     --mf-line: #1a1a1a;
     --mf-track: rgba(128, 0, 0, 0.1);
-    --mf-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
+    --mf-shadow: var(--shadow-card);
     --mf-heading: var(--maroon-dark);
     --mf-red: #dc2626;
     --mf-red-soft: rgba(220, 38, 38, 0.08);
@@ -26,7 +26,7 @@
     --mf-muted: #bbb;
     --mf-line: #444;
     --mf-track: rgba(255, 255, 255, 0.08);
-    --mf-shadow: 8px 8px 0px rgba(0, 0, 0, 0.45);
+    --mf-shadow: var(--shadow-card);
     --mf-heading: #e8b4b5;
     --mf-red: #f87171;
     --mf-red-soft: rgba(248, 113, 113, 0.12);
@@ -64,7 +64,7 @@
     text-align: center;
     color: var(--mf-muted);
     background: var(--mf-surface);
-    border: 3px solid var(--mf-line);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     box-shadow: var(--mf-shadow);
 }
@@ -90,7 +90,7 @@
     padding: var(--spacing-md);
     color: var(--mf-ink);
     background: var(--mf-surface);
-    border: 3px solid var(--mf-line);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     box-shadow: var(--mf-shadow);
     transition: opacity var(--transition-base);
@@ -330,7 +330,7 @@ a.mf-team-number:hover {
 
 .mf-event {
     background: var(--mf-surface);
-    border: 3px solid var(--mf-line);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     box-shadow: var(--mf-shadow);
     overflow: hidden;
@@ -689,7 +689,7 @@ a.mf-team-number:hover {
     background: var(--mf-surface);
     border: 2px solid var(--mf-line);
     border-radius: 999px;
-    box-shadow: 4px 4px 0 var(--mf-track);
+    box-shadow: var(--shadow-card);
     cursor: pointer;
 }
 
