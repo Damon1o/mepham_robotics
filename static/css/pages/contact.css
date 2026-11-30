@@ -35,7 +35,7 @@
 
 .section-kicker {
     margin: 0 0 0.75rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -130,7 +130,7 @@
     padding: 0.5rem 1.1rem;
     border: 1px solid var(--rule, rgba(20, 16, 15, 0.14));
     border-radius: 999px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -180,7 +180,7 @@
 .channel-switch legend {
     padding: 0;
     margin-bottom: 0.9rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 2.5px;
     text-transform: uppercase;
@@ -314,7 +314,7 @@
 .field textarea:focus+label,
 .field textarea:not(:placeholder-shown)+label {
     top: -0.65rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -353,7 +353,7 @@
 .char-counter {
     margin: 0.5rem 0 0;
     margin-left: auto;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     color: var(--text-light);
     white-space: nowrap;
@@ -462,7 +462,7 @@
 
 .strip-item dt {
     margin-bottom: 0.35rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -545,7 +545,7 @@
     align-items: center;
     gap: 0.5rem;
     margin-top: 1.5rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -600,7 +600,7 @@
 
 .contact-map-caption {
     margin: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.95rem;
     color: var(--text-dark);
 }
@@ -647,7 +647,7 @@
 
 .faq-filter-note {
     margin: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--text-light);
 }
@@ -746,7 +746,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 1px;
     text-transform: uppercase;

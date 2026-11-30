@@ -27,9 +27,12 @@
     --spacing-xl: 4rem;
 
     /* Typography */
-    --font-display: 'Balsamiq Sans', cursive;
-    --font-body: 'Balsamiq Sans', cursive;
-    --font-mono: 'Space Mono', monospace;
+    /* Barlow Condensed carries headings, numbers and scores; Inter carries
+       everything else, including the small uppercase labels. */
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-label: var(--font-body);
+    --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
     /* Effects */
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -435,7 +438,7 @@ a.nav-link.active:focus-visible {
 .team-chip {
     grid-column: span 2;
     padding: 6px 4px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
     text-align: center;
@@ -1051,7 +1054,7 @@ footer {
 }
 
 .footer-col .footer-heading {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1rem;
     font-weight: 700;
     margin-bottom: 1rem;
@@ -1160,7 +1163,7 @@ footer::before {
 }
 
 .footer-bottom p {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     letter-spacing: 1px;
 }
 
@@ -1265,7 +1268,7 @@ footer::before {
     position: absolute;
     top: 15px;
     right: 15px;
-    font-family: var(--font-mono);
+    font-family: var(--font-display);
     font-size: 0.9rem;
     font-weight: 700;
     color: white;
@@ -1950,7 +1953,7 @@ h2.ripple {
 }
 
 .skill-name {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     color: #333;
     font-weight: 700;
@@ -2110,7 +2113,7 @@ h2.ripple {
 
 .robot-name {
     color: var(--accent-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2rem;
     margin-bottom: 1rem;
 }
@@ -2166,7 +2169,7 @@ h2.ripple {
 
 .countdown-number {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 4rem;
     font-weight: 700;
     color: var(--maroon-dark);
@@ -2183,7 +2186,7 @@ h2.ripple {
 .countdown-event {
     font-size: 1.1rem;
     color: var(--accent-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     margin-top: 2rem;
     opacity: 0.9;
 }
@@ -2298,7 +2301,7 @@ h2.ripple {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 1.5rem 2rem !important;
     font-size: 0.85rem !important;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 2rem !important;
@@ -2331,7 +2334,7 @@ h2.ripple {
 }
 
 .sponsor-item {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2rem;
     margin: 0 3rem;
     font-weight: bold;
@@ -2388,7 +2391,7 @@ h2.ripple {
 .results-table {
     width: 100%;
     border-collapse: collapse;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
 }
 
 .results-table th {
@@ -2595,7 +2598,7 @@ h2.ripple {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 1.5rem 2rem !important;
     font-size: 0.85rem !important;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 2rem !important;
@@ -2650,14 +2653,14 @@ h2.ripple {
     justify-content: center;
     font-size: 1.8rem;
     font-weight: 800;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     border: 4px solid white;
     box-shadow: 0 8px 16px rgba(128, 0, 0, 0.2);
 }
 
 .process-step h4 {
     font-size: 1.6rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     color: #1a1a1a;
     margin-bottom: 1.5rem;
     font-weight: 800;
@@ -2737,7 +2740,7 @@ h2.ripple {
 
 .team-card h3 {
     color: var(--maroon-dark);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.8rem;
     margin-bottom: 0.5rem;
     font-weight: 800;
@@ -2877,7 +2880,7 @@ h2.ripple {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     padding: 1rem 2rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 0.5px;
     max-width: 1200px;
@@ -3131,7 +3134,7 @@ main > .breadcrumb:first-child {
     border: none;
     border-radius: 8px;
     font-weight: 700;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -3186,7 +3189,7 @@ main > .breadcrumb:first-child {
 }
 
 .error-code {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 8rem;
     font-weight: 700;
     background: linear-gradient(135deg, #ffd700, #ffed4e);
@@ -3225,7 +3228,7 @@ main > .breadcrumb:first-child {
 
 .content-page h1 {
     font-size: 2.5rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     color: var(--maroon-dark);
     margin-bottom: 2rem;
     text-align: center;
@@ -3316,7 +3319,7 @@ main > .breadcrumb:first-child {
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     font-size: 0.85rem;
     text-decoration: none;
@@ -3345,7 +3348,7 @@ main > .breadcrumb:first-child {
     /* glossary h2 reset */
     margin-top: 0;
     text-align: start;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.8rem;
     color: var(--maroon-dark);
     border-bottom: 3px solid var(--accent-gold);
@@ -3379,7 +3382,7 @@ main > .breadcrumb:first-child {
 
 .glossary-term dt {
     font-weight: 700;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.1rem;
     color: var(--maroon-dark);
     margin-bottom: 0.3rem;
@@ -3436,7 +3439,7 @@ main > .breadcrumb:first-child {
 }
 
 .quiz-question-num {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     color: var(--accent-gold);
     text-transform: uppercase;
@@ -3507,7 +3510,7 @@ main > .breadcrumb:first-child {
     padding: 0.8rem 2rem;
     border: 3px solid #1a1a1a;
     border-radius: 10px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
@@ -3547,7 +3550,7 @@ main > .breadcrumb:first-child {
     align-items: center;
     justify-content: center;
     margin: 0 auto 1.5rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 3rem;
     font-weight: 700;
     border: 6px solid;
@@ -3606,7 +3609,7 @@ main > .breadcrumb:first-child {
 }
 
 .color-info .color-hex {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     color: #6f6f6f;
 }
@@ -3628,7 +3631,7 @@ main > .breadcrumb:first-child {
 
 .font-specimen h3 {
     font-size: 0.85rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     color: var(--maroon-dark);
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -3643,7 +3646,7 @@ main > .breadcrumb:first-child {
 .font-specimen .specimen-meta {
     font-size: 0.8rem;
     color: #6f6f6f;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
 }
 
 /* Sub-team section */
@@ -3681,7 +3684,7 @@ main > .breadcrumb:first-child {
 }
 
 .subteam-card h3 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.2rem;
     color: var(--maroon-dark);
     margin-bottom: 0.75rem;
@@ -3718,7 +3721,7 @@ main > .breadcrumb:first-child {
 }
 
 .sponsor-form h3 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     color: var(--maroon-dark);
     text-align: center;
     margin-bottom: 2rem;
@@ -3747,7 +3750,7 @@ main > .breadcrumb:first-child {
 }
 
 .tool-item .tool-name {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     color: var(--maroon-dark);
 }
@@ -3806,7 +3809,7 @@ main > .breadcrumb:first-child {
 }
 
 .safety-card h3 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.1rem;
     margin-bottom: 0.75rem;
     color: #333;
@@ -3997,7 +4000,7 @@ main > .breadcrumb:first-child {
     background: rgba(0, 0, 0, 0.05);
     padding: 2px 4px;
     border-radius: 4px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85em;
 }
 

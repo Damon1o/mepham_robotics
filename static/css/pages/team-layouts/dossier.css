@@ -18,7 +18,7 @@
 /* A stamp on the file cover. */
 .dossier-file {
     display: inline-block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -45,7 +45,7 @@
 
 .dossier-head p {
     margin: 0.5rem 0 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -85,7 +85,7 @@
 }
 
 .dossier-rail h2 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -117,7 +117,7 @@
 }
 
 .dossier-facts dt {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -179,7 +179,7 @@
 
 .dossier-honor-label {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     font-weight: 400;
     letter-spacing: 0.14em;
@@ -207,7 +207,7 @@
     padding: 0.4rem 0.75rem;
     border: 2px solid var(--text-dark);
     border-radius: 10px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--text-dark);
     text-decoration: none;

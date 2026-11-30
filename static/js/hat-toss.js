@@ -123,7 +123,7 @@
                 k.band(0.04, 0.02, '#6d6658');
                 var p = k.pt(0, 0.24);
                 k.ctx.fillStyle = '#2a2a2a';
-                k.ctx.font = '700 ' + Math.max(8, 0.24 * k.s) + 'px "Space Mono", monospace';
+                k.ctx.font = '700 ' + Math.max(8, 0.24 * k.s) + 'px "Barlow Condensed", sans-serif';
                 k.ctx.textAlign = 'center';
                 k.ctx.textBaseline = 'middle';
                 k.ctx.fillText('D', p[0], p[1] - 0.02 * k.s);
@@ -138,7 +138,7 @@
             decor: function (k) {
                 k.band(0.08, 0.02, 'rgba(110, 80, 0, 0.5)');
                 k.ctx.fillStyle = 'rgba(60, 40, 0, 0.55)';
-                k.ctx.font = '700 ' + Math.max(7, 0.075 * k.s) + 'px "Space Mono", monospace';
+                k.ctx.font = '700 ' + Math.max(7, 0.075 * k.s) + 'px "Barlow Condensed", sans-serif';
                 k.ctx.textAlign = 'center';
                 k.ctx.textBaseline = 'middle';
                 var p = k.pt(0, 0.3);
@@ -1149,7 +1149,7 @@
         ctx.fillRect(a.x, top, b.x - a.x, Math.max(2, (a.y - top) * 0.18));
         var mid = project(0, h * 0.42, WALL_Z);
         ctx.fillStyle = 'rgba(255, 215, 0, 0.55)';
-        ctx.font = '700 ' + Math.max(8, Math.round(mid.s * 0.16)) + 'px "Space Mono", monospace';
+        ctx.font = '700 ' + Math.max(8, Math.round(mid.s * 0.16)) + 'px "Barlow Condensed", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('MEPHAM ROBOTICS', mid.x, mid.y);
@@ -1207,7 +1207,7 @@
             ctx.fillRect(x, y + h * (1 - a.power), 8, h * a.power);
         } else if (game.phase === 'aim' && game.throws === 0 && game.ringsLeft > 0) {
             ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-            ctx.font = '700 14px "Balsamiq Sans", cursive';
+            ctx.font = '700 14px "Barlow Condensed", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('Pull down, aim, let go', view.W / 2, Math.min(view.H - 16, p.y + R * p.s * 0.8 + 26));
@@ -1234,7 +1234,7 @@
         if (game.phase === 'title' || game.phase === 'over') return;
         var lv = level();
         var text = lv.name.toUpperCase() + (lv.score > 1 ? '  ×' + lv.score : '');
-        ctx.font = '700 11px "Space Mono", monospace';
+        ctx.font = '700 11px "Barlow Condensed", sans-serif';
         var w = ctx.measureText(text).width + 24, x = view.W / 2, y = 22;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
         ctx.beginPath();
@@ -1257,7 +1257,7 @@
         ctx.textBaseline = 'middle';
         game.texts.forEach(function (t) {
             ctx.globalAlpha = clamp(1.4 - t.t / t.life * 1.4, 0, 1);
-            ctx.font = '700 ' + t.size + 'px "Balsamiq Sans", cursive';
+            ctx.font = '700 ' + t.size + 'px "Barlow Condensed", sans-serif';
             ctx.lineWidth = 4;
             ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
             ctx.strokeText(t.text, t.x, t.y);
@@ -1288,11 +1288,11 @@
                 textX = 30;
             }
             ctx.fillStyle = '#ffd700';
-            ctx.font = '700 18px "Balsamiq Sans", cursive';
+            ctx.font = '700 18px "Barlow Condensed", sans-serif';
             ctx.fillText(b.text, textX, b.sub ? -9 : 0, w - (b.hat ? 96 : 24));
             if (b.sub) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-                ctx.font = '13px "Balsamiq Sans", cursive';
+                ctx.font = '13px "Barlow Condensed", sans-serif';
                 ctx.fillText(b.sub, textX, 14, w - (b.hat ? 96 : 24));
             }
             ctx.restore();

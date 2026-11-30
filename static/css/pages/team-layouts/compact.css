@@ -57,7 +57,7 @@
     border-radius: 999px;
     background: var(--maroon-dark);
     color: #fff;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.6em;
     vertical-align: middle;
     text-align: center;
@@ -99,7 +99,7 @@
     justify-content: center;
     background: var(--maroon-dark);
     color: var(--accent-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     font-weight: 700;
 }
@@ -109,7 +109,7 @@
 }
 
 .cc-chip-role {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -181,7 +181,7 @@
 }
 
 .cc-spec dt {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;

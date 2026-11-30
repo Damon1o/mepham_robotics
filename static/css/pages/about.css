@@ -89,7 +89,7 @@
 }
 
 .about-value-card h3 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.4rem;
     color: var(--maroon-dark);
     margin-bottom: 0.75rem;
@@ -174,7 +174,7 @@
 }
 
 .about-subteam-card h3 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.15rem;
     color: var(--maroon-dark);
     margin-bottom: 0.5rem;
@@ -213,7 +213,7 @@
     gap: 0.6rem;
     cursor: pointer;
     list-style: none;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--maroon-dark);
@@ -390,7 +390,7 @@
 }
 
 .about-culture-card h3 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.5rem;
     color: var(--maroon-dark);
     margin-bottom: 1rem;

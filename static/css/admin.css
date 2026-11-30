@@ -144,7 +144,7 @@ body:has(.admin-container) #custom-chatbot-container {
     border-bottom-width: 2px;
     border-radius: 5px;
     background: var(--admin-surface);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8em;
 }
 
@@ -1603,7 +1603,7 @@ body:has(.admin-container) #custom-chatbot-container {
 
 .glance-value {
     color: var(--admin-accent-ink);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.7rem;
     font-weight: 700;
     line-height: 1.1;
@@ -1697,7 +1697,7 @@ body:has(.admin-container) #custom-chatbot-container {
     border-radius: var(--admin-radius-sm);
     background: var(--admin-accent);
     color: var(--admin-on-accent);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.1;
@@ -2033,7 +2033,7 @@ body:has(.admin-container) #custom-chatbot-container {
 
 .admin-container .reset-link-input {
     flex: 1;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
 }
 
@@ -2152,7 +2152,7 @@ body:has(.admin-container) #custom-chatbot-container {
     border-radius: var(--admin-radius-sm);
     background: var(--maroon-dark);
     color: #ffffff;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     font-weight: 700;
 }

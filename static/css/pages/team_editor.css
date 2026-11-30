@@ -415,7 +415,7 @@ select[data-member-field] {
     border-radius: 9px;
     background: var(--maroon-dark);
     color: #ffffff;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     text-align: center;
     white-space: nowrap;

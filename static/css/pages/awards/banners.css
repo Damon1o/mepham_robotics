@@ -112,7 +112,7 @@
 
 .banner-count {
     color: var(--banner-trim);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 3.6rem;
     font-weight: 700;
     line-height: 1;

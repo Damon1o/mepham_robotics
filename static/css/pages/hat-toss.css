@@ -37,7 +37,7 @@ body:has(.hat-toss-page) {
 }
 
 .ht-code {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: clamp(3rem, 9vw, 5.5rem);
     font-weight: 700;
     line-height: 1;
@@ -111,7 +111,7 @@ body:has(.hat-toss-page) {
 }
 
 .ht-stat-value {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--ht-ink);
@@ -271,7 +271,7 @@ body:has(.hat-toss-page) {
 }
 
 .ht-kicker {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -319,7 +319,7 @@ body:has(.hat-toss-page) {
 }
 
 .ht-final {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 3rem;
     font-weight: 700;
     line-height: 1.1;
@@ -359,7 +359,7 @@ body:has(.hat-toss-page) {
 
 .ht-summary dd {
     margin: 0.15rem 0 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     font-size: 1.1rem;
 }
@@ -566,7 +566,7 @@ body:has(.hat-toss-page) {
 
 .ht-wallet strong {
     color: var(--ht-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
 }
 
 .ht-items {

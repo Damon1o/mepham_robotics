@@ -19,7 +19,7 @@
 }
 
 .format-hint {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem !important;
 }
 
@@ -578,7 +578,7 @@
 
 .token-help code {
     color: var(--admin-text);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
 }
 
 .required-mark {

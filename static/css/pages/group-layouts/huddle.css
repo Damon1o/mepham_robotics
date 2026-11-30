@@ -59,7 +59,7 @@
 
 .gh-lead {
     display: inline-block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.12em;

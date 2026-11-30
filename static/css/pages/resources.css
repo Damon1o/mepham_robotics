@@ -39,7 +39,7 @@
 
 .hub-kicker {
     margin: 0 0 1rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -113,7 +113,7 @@
     padding: 0 0.35em;
     border-radius: 999px;
     background: rgba(128, 0, 0, 0.1);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     text-align: center;
 }
@@ -180,7 +180,7 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -272,7 +272,7 @@
     border-radius: 10px;
     background: var(--maroon-dark);
     color: #fff;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     text-decoration: none;
     transition: transform var(--transition-fast), background var(--transition-fast);
@@ -363,7 +363,7 @@
     border: 1px solid var(--hub-rule);
     border-bottom-width: 3px;
     border-radius: 6px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--hub-muted);
 }
@@ -443,7 +443,7 @@
     border-radius: 999px;
     background: var(--hub-gold);
     color: var(--ink-on-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 1px;
@@ -505,7 +505,7 @@
 }
 
 .hub-step-num {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2rem;
     font-weight: 700;
     line-height: 1;
@@ -664,7 +664,7 @@
 
 .hub-shelf-count {
     margin-left: auto;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--hub-muted);
 }
@@ -720,7 +720,7 @@
 }
 
 .hub-host {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 0.5px;
     color: var(--maroon-light);
@@ -848,7 +848,7 @@
 
 .hub-cartridge legend,
 .hub-field {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -896,7 +896,7 @@
 }
 
 .hub-cartridge small {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     font-weight: 400;
     color: rgba(255, 244, 224, 0.65);
@@ -949,7 +949,7 @@
 }
 
 .hub-readout > span {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -957,7 +957,7 @@
 }
 
 .hub-readout strong {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: clamp(1.3rem, 3vw, 1.7rem);
     line-height: 1.1;
     color: #fff;
@@ -996,7 +996,7 @@
 .hub-balance-ends {
     display: flex;
     justify-content: space-between;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -1312,7 +1312,7 @@
 }
 
 .hub-sign-stats dt {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -1529,7 +1529,7 @@
     padding: 0.15rem 0;
     background: var(--accent-gold);
     color: #1a1414;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -1644,7 +1644,7 @@
 }
 
 .hub-role-count {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--hub-muted);
 }
@@ -1709,7 +1709,7 @@
 }
 
 .hub-role-full {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -1902,7 +1902,7 @@
     align-items: center;
     gap: 0.35rem;
     margin: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;

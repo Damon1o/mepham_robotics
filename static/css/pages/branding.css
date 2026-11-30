@@ -3,25 +3,25 @@
 /* Moved out of inline style attributes in the templates. */
 
 .specimen-text.specimen-display-body {
-    font-family:'Balsamiq Sans',cursive;
+    font-family:var(--font-display);
     font-weight:400;
     font-size:1.5rem;
 }
 
 .specimen-text.specimen-display-bold {
-    font-family:'Balsamiq Sans',cursive;
+    font-family:var(--font-display);
     font-weight:700;
 }
 
 .specimen-text.specimen-mono-body {
-    font-family:'Space Mono',monospace;
+    font-family:var(--font-label);
     font-weight:400;
     font-size:1.5rem;
 }
 
 .specimen-text.specimen-mono-bold {
-    font-family:'Space Mono',monospace;
-    font-weight:700;
+    font-family:var(--font-label);
+    font-weight:600;
 }
 
 .color-preview.swatch-bg-light {

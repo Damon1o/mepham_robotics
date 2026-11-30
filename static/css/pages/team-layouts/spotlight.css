@@ -79,7 +79,7 @@
 
 /* Specs stack down the right as a spec sheet. */
 .spotlight-stage .robot-specs h2 {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -153,7 +153,7 @@
 }
 
 .robot-photos-title {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;

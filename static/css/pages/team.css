@@ -19,7 +19,7 @@
 }
 
 .identity-stat {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -81,7 +81,7 @@
 
 .team-titlebar p {
     margin: 0.5rem 0 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -107,7 +107,7 @@
 }
 
 .season-switcher-label {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -116,7 +116,7 @@
 }
 
 .season-pill {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     text-decoration: none;
     color: var(--text-dark);
@@ -197,13 +197,13 @@
 .roster-initials {
     background: var(--maroon-dark);
     color: var(--accent-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2rem;
     font-weight: 700;
 }
 
 .roster-name {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.05rem;
     margin: 0 0 var(--spacing-xs);
     color: var(--text-dark);
@@ -221,7 +221,7 @@
 
 /* One role per line, each as wide as the card. */
 .roster-role-chip {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -270,7 +270,7 @@
 }
 
 .roster-subteam {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -279,7 +279,7 @@
 }
 
 .roster-since {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     color: var(--text-light);
     margin: var(--spacing-xs) 0 0;
@@ -374,7 +374,7 @@
 }
 
 .journey-date {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -382,7 +382,7 @@
 }
 
 .journey-title {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.1rem;
     margin: 0.2rem 0 0.4rem;
     color: var(--text-dark);
@@ -523,7 +523,7 @@
 
 .skills-label {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -533,7 +533,7 @@
 
 .skills-value {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2.2rem;
     font-weight: 700;
     color: #fff;
@@ -542,7 +542,7 @@
 
 .skills-trend {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     margin-top: var(--spacing-xs);
     color: #f1f1f1;
@@ -559,7 +559,7 @@
 .skills-meta {
     text-align: center;
     margin: var(--spacing-lg) 0 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     color: rgba(255, 255, 255, 0.75);
     display: flex;
@@ -604,7 +604,7 @@
 
 .scoreboard-value {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2.6rem;
     font-weight: 700;
     color: var(--maroon-dark);
@@ -613,7 +613,7 @@
 
 .scoreboard-label {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -689,14 +689,14 @@
 }
 
 .results-date {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--text-light);
     min-width: 6.5rem;
 }
 
 .results-name {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.05rem;
     margin: 0;
     flex: 1 1 auto;
@@ -704,7 +704,7 @@
 }
 
 .results-level {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -715,7 +715,7 @@
 }
 
 .results-record {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     color: var(--text-light);
     margin: var(--spacing-xs) 0 0;
@@ -731,7 +731,7 @@
 }
 
 .results-award {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     text-transform: uppercase;
     background: var(--accent-gold);
@@ -746,7 +746,7 @@
 }
 
 .results-gallery summary {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     cursor: pointer;
     color: var(--maroon-dark);
@@ -911,7 +911,7 @@ body.has-lightbox {
 }
 
 .viewer-status {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--text-light);
     margin: 0;
@@ -964,7 +964,7 @@ body.has-lightbox {
 }
 
 .viewer-hint {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 0.04em;
     color: #ddd;
@@ -981,7 +981,7 @@ body.has-lightbox {
 }
 
 .cad-kicker {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -1024,7 +1024,7 @@ body.has-lightbox {
 }
 
 .cad-specs-title {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.14em;
@@ -1051,7 +1051,7 @@ body.has-lightbox {
 }
 
 .cad-spec dt {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1074,7 +1074,7 @@ body.has-lightbox {
 
 .viewer-empty {
     text-align: center;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     color: var(--text-light);
     padding: var(--spacing-lg) 0;
@@ -1157,7 +1157,7 @@ body.has-lightbox {
 
 .spec-label {
     color: var(--accent-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -1201,7 +1201,7 @@ body.has-lightbox {
 }
 
 .goal-percent {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     color: var(--maroon-dark);
 }
 

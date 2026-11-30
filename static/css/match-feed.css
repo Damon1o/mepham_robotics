@@ -43,7 +43,7 @@
     display: inline-block;
     margin: var(--spacing-sm) 0 0;
     padding: 0.3rem 0.9rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -109,7 +109,7 @@
 
 .mf-team-number {
     display: block;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 700;
     line-height: 1.1;
@@ -147,7 +147,7 @@ a.mf-team-number:hover {
 .mf-record {
     display: flex;
     gap: 1rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--mf-muted);
@@ -170,7 +170,7 @@ a.mf-team-number:hover {
 .mf-winrate {
     display: grid;
     gap: 0.3rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     color: var(--mf-muted);
 }
@@ -222,7 +222,7 @@ a.mf-team-number:hover {
 
 .mf-stats dd {
     margin: 0.1rem 0 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.05rem;
     font-weight: 700;
 }
@@ -256,7 +256,7 @@ a.mf-team-number:hover {
 }
 
 .mf-skills-best {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     text-transform: none;
     letter-spacing: 0;
     color: var(--mf-muted);
@@ -275,7 +275,7 @@ a.mf-team-number:hover {
 }
 
 .mf-skill b {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     text-align: right;
 }
 
@@ -299,7 +299,7 @@ a.mf-team-number:hover {
 .mf-chip {
     min-height: 2.5rem;
     padding: 0.4rem 1rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--mf-ink);
@@ -362,7 +362,7 @@ a.mf-team-number:hover {
     justify-content: center;
     width: 3.6rem;
     height: 3.6rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -405,7 +405,7 @@ a.mf-team-number:hover {
     display: inline-flex;
     gap: 0.35rem;
     padding: 0.15rem 0.55rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     background: var(--mf-row);
     border: 1px solid var(--mf-line);
@@ -447,7 +447,7 @@ a.mf-team-number:hover {
 .mf-table {
     width: 100%;
     border-collapse: collapse;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     white-space: nowrap;
 }
@@ -523,7 +523,7 @@ a.mf-team-number:hover {
 }
 
 .mf-match-name {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     font-weight: 700;
     color: var(--mf-ink);
@@ -590,7 +590,7 @@ a.mf-team-number:hover {
     flex-wrap: wrap;
     gap: 0.15rem 0.5rem;
     min-width: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
 }
 
@@ -625,7 +625,7 @@ a.mf-team-number:hover {
 }
 
 .mf-score {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 1.3rem;
 }
 
@@ -642,7 +642,7 @@ a.mf-team-number:hover {
 }
 
 .mf-vs {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     text-transform: uppercase;
     color: var(--mf-muted);
@@ -654,7 +654,7 @@ a.mf-team-number:hover {
     justify-content: center;
     width: 2.2rem;
     height: 2.2rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     color: var(--mf-result-ink);
     background: var(--mf-tie);
@@ -682,7 +682,7 @@ a.mf-team-number:hover {
     gap: 0.4rem;
     min-height: 2.75rem;
     padding: 0.5rem 1.25rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--mf-ink);
@@ -828,7 +828,7 @@ a.mf-team-number:hover {
 .mf-credit {
     margin: var(--spacing-md) 0 0;
     text-align: center;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     color: var(--mf-muted);
 }
