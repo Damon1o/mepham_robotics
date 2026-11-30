@@ -51,7 +51,12 @@ function toggleDropdown() {
 }
 
 document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-nav-toggle]')) {
+    if (e.target.closest('[data-nav-teams]')) {
+        // "Teams" in the top bar opens the drawer with the team list already unfolded.
+        toggleNav(true);
+        const dropdown = document.getElementById("teamDropdown");
+        if (dropdown && !dropdown.classList.contains('active')) toggleDropdown();
+    } else if (e.target.closest('[data-nav-toggle]')) {
         toggleNav();
     } else if (e.target.closest('[data-dropdown-toggle]')) {
         toggleDropdown();
@@ -59,6 +64,20 @@ document.addEventListener('click', (e) => {
         cycleTheme();
     }
 });
+
+// The top bar slides away while reading down the page and comes back on the
+// first scroll up, so it never sits over content for long.
+(() => {
+    const bar = document.querySelector('[data-topbar]');
+    if (!bar) return;
+    let last = window.scrollY;
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (Math.abs(y - last) < 6) return;
+        bar.classList.toggle('is-tucked', y > last && y > bar.offsetHeight * 2);
+        last = y;
+    }, { passive: true });
+})();
 
 // Escape closes the navigation drawer.
 document.addEventListener('keydown', (e) => {

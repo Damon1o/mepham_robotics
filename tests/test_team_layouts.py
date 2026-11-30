@@ -101,7 +101,8 @@ def scoreboard_page(client, db, setup, **fields):
 
 
 def board_of(body):
-    return body[body.index('class="sb-board"'):body.index('</header>')]
+    start = body.index('class="sb-board"')
+    return body[start:body.index('</header>', start)]
 
 
 def test_scoreboard_board_needs_no_live_data(client, db, setup, monkeypatch):
@@ -196,7 +197,8 @@ def test_meet_leads_with_the_people(client, db, setup, monkeypatch):
 def test_meet_header_shows_faces_and_counts_the_rest(client, db, setup):
     members = [{'member_id': f'm{i}', 'name': f'Pat Lee{i}'} for i in range(11)]
     header = meet_page(client, db, setup, members=members)
-    header = header[header.index('class="crew-header"'):header.index('</header>')]
+    start = header.index('class="crew-header"')
+    header = header[start:header.index('</header>', start)]
     assert header.count('crew-face crew-face--initials') == 8
     assert '+3' in header and 'Meet the 11' in header and 'href="#team"' in header
 
