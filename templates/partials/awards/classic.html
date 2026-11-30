@@ -1,10 +1,11 @@
+{% set earned = team_awards|selectattr('count')|list %}
 <section class="award-container team-awards fade-in-section">
     <div class="text-center">
         <h2 class="ripple">Competition Awards</h2>
     </div>
 
     <div class="awards-grid">
-        {% for award in team_awards %}
+        {% for award in earned %}
         <div
             class="award-box {{ award.layout }} {{ 'border-' + award.border if award.border else '' }} {{ 'bg-shimmer' if award.shimmer else '' }} {{ 'is-zero' if not award.count else '' }}">
             <div class="award-count">×{{ award.count }}</div>
@@ -15,10 +16,12 @@
             <div class="award-title">{{ award.title }}</div>
         </div>
         {% endfor %}
-        {% if not team_awards %}
+        {% if not earned %}
         <p class="awards-empty">No awards recorded for this team yet. Check back after our next competition!</p>
         {% endif %}
     </div>
+
+    {% include "partials/awards/still_chasing.html" %}
 
     <div class="text-center mt-lg">
         <a href="{{ url_for('achievements') }}" class="cta-button cta-primary">View All Achievements</a>

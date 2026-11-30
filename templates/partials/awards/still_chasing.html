@@ -1,0 +1,14 @@
+{#- Awards the team has not won yet, as one quiet line of chips under whichever
+    award design the layout uses. The design itself shows only what was won. -#}
+{% set unearned = team_awards|rejectattr('count')|list %}
+{% if unearned %}
+<div class="awards-chasing">
+    <p class="awards-chasing-label">Still chasing</p>
+    <ul>
+        {% for award in unearned %}
+        <li><img src="{{ url_for('static', filename='assets/icons/' + award.icon) }}" alt="" width="22" height="22"
+                loading="lazy">{{ award.title }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

@@ -1,14 +1,14 @@
 {#- Honor Plaque: a brass plate on a walnut board, like a school hallway plaque. Each
     award is an engraved line with its icon in an enamel ring (the award's border
-    color), a dotted leader and the count in Roman numerals. Awards not won yet follow
-    at the end, greyed out. Narrow enough for the Dossier column and the Compact card. -#}
+    color), a dotted leader and the count in Roman numerals. Awards not won yet are listed
+    under it (still_chasing.html). Narrow enough for the Dossier column and the Compact card. -#}
 {% set earned = team_awards|selectattr('count')|list %}
 <section class="award-container team-awards team-awards--plaque fade-in-section">
     <div class="text-center">
         <h2 class="ripple">Competition Awards</h2>
     </div>
 
-    {% if team_awards %}
+    {% if earned %}
     <div class="plaque">
         <div class="plaque-plate">
             <p class="plaque-head">
@@ -16,7 +16,7 @@
                 <span class="plaque-name">Honor Roll</span>
             </p>
             <ol class="plaque-list">
-                {% for award in earned + team_awards|rejectattr('count')|list %}
+                {% for award in earned %}
                 <li class="plaque-line {{ 'plaque-line--' + award.border if award.border else '' }} {{ 'plaque-line--shimmer' if award.shimmer and award.count else '' }} {{ 'is-zero' if not award.count else '' }}">
                     <span class="plaque-medallion">
                         <img src="{{ url_for('static', filename='assets/icons/' + award.icon) }}" alt=""
@@ -35,6 +35,8 @@
     {% else %}
     <p class="awards-empty">No awards recorded for this team yet. Check back after our next competition!</p>
     {% endif %}
+
+    {% include "partials/awards/still_chasing.html" %}
 
     <div class="text-center mt-lg">
         <a href="{{ url_for('achievements') }}" class="cta-button cta-primary">View All Achievements</a>
