@@ -17,7 +17,7 @@ from functools import wraps
 from bson import ObjectId
 import bcrypt
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, Response, abort, g, send_from_directory
+from flask import Flask, has_request_context, render_template, request, redirect, url_for, session, flash, jsonify, Response, abort, g, send_from_directory
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
 from markupsafe import Markup
@@ -664,8 +664,18 @@ def _private_while_previewing(response):
     return response
 
 
-app.jinja_env.filters['rich'] = site_content.rich
-app.jinja_env.filters['rich_inline'] = lambda text: site_content.rich(text, paragraphs=False)
+_RICH_LINK = re.compile(r'<a href="([^"]*)"[^>]*>(.*?)</a>', re.S)
+
+
+def _rich_without_closed_links(text, paragraphs=True):
+    # Written content may link to a page that is under construction; keep the words, drop the link.
+    html = site_content.rich(text, paragraphs=paragraphs)
+    return Markup(_RICH_LINK.sub(
+        lambda m: m.group(2) if link_closed(Markup(m.group(1)).unescape()) else m.group(0), str(html)))
+
+
+app.jinja_env.filters['rich'] = _rich_without_closed_links
+app.jinja_env.filters['rich_inline'] = lambda text: _rich_without_closed_links(text, paragraphs=False)
 app.jinja_env.filters['nl_lines'] = lambda text: [line.strip() for line in (text or '').splitlines() if line.strip()]
 app.jinja_env.filters['css_url'] = site_content.css_url
 app.jinja_env.filters['short_hash'] = lambda text: hashlib.sha1(str(text).encode('utf-8')).hexdigest()[:12]
@@ -1125,6 +1135,30 @@ def page_under_construction():
 
 
 app.jinja_env.globals['page_under_construction'] = page_under_construction
+
+
+def link_closed(url):
+    """True when `url` is one of our pages that visitors would find under construction.
+
+    Templates hide such links (nav, footer, buttons) so nobody is sent to a 503
+    notice. Editors and admins see the real page, so they keep the links."""
+    if not has_request_context():
+        return False
+    parts = urllib.parse.urlsplit(url or '')
+    if parts.scheme or parts.netloc or not parts.path.startswith('/'):
+        return False
+    try:
+        endpoint, _ = app.url_map.bind('localhost').match(parts.path, method='GET')
+    except HTTPException:
+        return False
+    if endpoint not in site_content.CONSTRUCTION_PAGES:
+        return False
+    if 'construction_bypassed' not in g:
+        g.construction_bypassed = construction_bypassed()
+    return not g.construction_bypassed and site_content.under_construction(site().construction, endpoint)
+
+
+app.jinja_env.globals['link_closed'] = link_closed
 
 
 @app.before_request

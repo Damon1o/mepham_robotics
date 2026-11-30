@@ -42,7 +42,7 @@
     <p><strong>${{ '{:,}'.format(f.raised or 0) }}</strong> raised of ${{ '{:,}'.format(f.goal) }}</p>
 </div>
 {% endif %}
-{% if f.link_url %}
+{% if f.link_url and not link_closed(f.link_url) %}
 <a class="{{ 'cta-donate-btn fundraiser-cta' if big else 'fundraiser-link' }}" href="{{ f.link_url }}"
     {%- if f.link_url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ f.link_label or 'Learn more' }}</a>
 {% endif %}
@@ -62,12 +62,14 @@
     <div class="hero-content">
         <h1>{{ home.hero_title }}</h1>
         {% if home.hero_tagline %}<p>{{ home.hero_tagline }}</p>{% endif %}
-        {% if (home.cta_primary_label and home.cta_primary_url) or (home.cta_secondary_label and home.cta_secondary_url) %}
+        {% set show_primary = home.cta_primary_label and home.cta_primary_url and not link_closed(home.cta_primary_url) %}
+        {% set show_secondary = home.cta_secondary_label and home.cta_secondary_url and not link_closed(home.cta_secondary_url) %}
+        {% if show_primary or show_secondary %}
         <div class="hero-cta">
-            {% if home.cta_primary_label and home.cta_primary_url %}
+            {% if show_primary %}
             <a href="{{ home.cta_primary_url }}" class="cta-button cta-primary">{{ home.cta_primary_label }}</a>
             {% endif %}
-            {% if home.cta_secondary_label and home.cta_secondary_url %}
+            {% if show_secondary %}
             <a href="{{ home.cta_secondary_url }}" class="cta-button cta-secondary">{{ home.cta_secondary_label }}</a>
             {% endif %}
         </div>
@@ -263,7 +265,7 @@
 {% endif %}
 
 <!-- DONATION CTA -->
-{% if home.show_donate %}
+{% if home.show_donate and not link_closed(url_for('donate')) %}
 <section class="donation-cta fade-in-section">
     <div class="donate-container">
         <h2 class="ripple">{{ home.donate_heading }}</h2>

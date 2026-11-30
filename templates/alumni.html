@@ -186,7 +186,9 @@ href="{{ url }}"{% if url.startswith('http') %} target="_blank" rel="noopener"{%
             <i data-lucide="heart-handshake" class="al-band-icon" aria-hidden="true"></i>
             <h2>{{ al.give_heading }}</h2>
             {% if al.give_body %}<p>{{ al.give_body }}</p>{% endif %}
+            {% if not link_closed(al.give_url) %}
             <a class="al-btn al-btn--primary" {{ link_attrs(al.give_url) }}>{{ al.give_button }} <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+            {% endif %}
         </div>
     </section>
 

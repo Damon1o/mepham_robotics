@@ -7,7 +7,7 @@
     <div class="site-announcement-inner">
         <i data-lucide="{{ icon }}" class="site-announcement-icon" aria-hidden="true"></i>
         <p class="site-announcement-text">{{ notice.text|rich_inline }}</p>
-        {% if notice.link_label and notice.link_url %}
+        {% if notice.link_label and notice.link_url and not link_closed(notice.link_url) %}
         <a class="site-announcement-link" href="{{ notice.link_url }}">{{ notice.link_label }}
             <i data-lucide="arrow-right" aria-hidden="true"></i></a>
         {% endif %}

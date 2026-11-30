@@ -81,3 +81,25 @@ def test_only_listed_pages_can_be_picked(admin):
 def test_under_construction_ignores_endpoints_outside_the_list():
     assert not site_content.under_construction({'enabled': True}, 'login')
     assert site_content.under_construction({'enabled': False, 'pages': [{'page': 'about'}]}, 'about')
+
+
+def test_links_to_a_closed_page_are_hidden_from_visitors(admin, visitor):
+    save(admin, 'construction.pages', [{'page': 'donate'}])
+    for path in ('/', '/about', '/contact', '/alumni'):
+        body = visitor.get(path).get_data(as_text=True)
+        assert 'href="/donate' not in body, path
+    # The rest of the navigation stays.
+    assert 'href="/achievements"' in visitor.get('/').get_data(as_text=True)
+
+
+def test_editors_keep_links_to_pages_they_can_still_open(admin):
+    save(admin, 'construction.pages', [{'page': 'donate'}])
+    assert 'href="/donate"' in admin.get('/about').get_data(as_text=True)
+
+
+def test_outside_and_unknown_links_are_never_treated_as_closed(admin):
+    save(admin, 'construction.enabled', True)
+    with app_module.app.test_request_context('/'):
+        assert not app_module.link_closed('https://example.com/donate')
+        assert not app_module.link_closed('/no-such-page')
+        assert not app_module.link_closed('')
