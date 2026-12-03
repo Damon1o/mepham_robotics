@@ -1,7 +1,7 @@
 /* Page styles: member pages (/people/<id>, templates/person.html)
    ------------------------------------------------------------------
    Built on the account page's look: a maroon hero with the gold slash,
-   thick-edged paper cards with hard shadows, Space Mono labels.
+   thick-edged paper cards with hard shadows, small uppercase labels.
 
      1. Shared tokens and buttons
      2. Hero and toolbar
@@ -218,7 +218,7 @@
 
 .pf-kicker {
     margin: 0 0 0.35rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -291,7 +291,7 @@
     gap: 0.4rem 1.1rem;
     margin: 0.8rem 0 0;
     color: rgba(255, 243, 220, 0.85);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
 }
 
@@ -339,7 +339,7 @@
 
 .pf-stat dt {
     color: #6b5f5f;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.66rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -574,7 +574,7 @@ button.pf-visibility[aria-busy="true"] {
     width: auto;
     margin: 0;
     color: var(--pf-accent);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.25rem;
     text-align: left;
 }
@@ -609,7 +609,7 @@ button.pf-visibility[aria-busy="true"] {
     gap: 0.3rem 0.5rem;
     margin: 1.5rem 0 0.75rem;
     color: var(--pf-ink);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 0.08em;
     text-align: left;
@@ -726,7 +726,7 @@ button.pf-visibility[aria-busy="true"] {
     gap: 0.5rem;
     margin: 0 0 0.6rem;
     color: var(--pf-muted);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -873,7 +873,7 @@ button.pf-visibility[aria-busy="true"] {
     align-items: baseline;
     gap: 0.5rem;
     margin: 0 0 0.35rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--pf-muted);
@@ -993,7 +993,7 @@ button.pf-visibility[aria-busy="true"] {
 
 .pf-case-team {
     margin: 0 0 0.6rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     color: var(--pf-accent);
 }
@@ -1135,7 +1135,7 @@ button.pf-visibility[aria-busy="true"] {
 .pf-side-label {
     margin: 0 0 0.5rem;
     color: var(--pf-muted);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -1162,7 +1162,7 @@ button.pf-visibility[aria-busy="true"] {
     flex: none;
     min-width: 5.6rem;
     color: var(--pf-muted);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.76rem;
     line-height: 1.7;
 }
@@ -1278,7 +1278,7 @@ button.pf-visibility[aria-busy="true"] {
 
 .pf-counter {
     margin-left: auto;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-variant-numeric: tabular-nums;
 }
 

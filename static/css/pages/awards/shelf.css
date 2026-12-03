@@ -100,7 +100,7 @@
     background: linear-gradient(160deg, #f6dc92, var(--plate-brass) 40%, var(--plate-brass-dark));
     box-shadow: inset 0 0 0 1px rgba(61, 39, 6, 0.4), 0 2px 3px rgba(0, 0, 0, 0.5);
     color: var(--plate-engrave);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     font-weight: 700;
     line-height: 1.4;

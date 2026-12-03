@@ -36,7 +36,7 @@
 .gt-overall {
     margin: 0;
     justify-self: end;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -81,7 +81,7 @@
     align-items: center;
     justify-content: space-between;
     margin: 0 0 var(--spacing-sm);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -160,7 +160,7 @@
     inset: 0;
     display: grid;
     place-items: center;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     font-weight: 700;
     color: var(--text-dark);
@@ -210,7 +210,7 @@
 }
 
 .gt-lead {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.1em;

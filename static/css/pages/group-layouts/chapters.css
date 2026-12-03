@@ -64,7 +64,7 @@
     margin: 0 auto var(--spacing-md);
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--gc-rule);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -149,7 +149,7 @@
 }
 
 .gc-num {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-weight: 700;
     font-size: clamp(3rem, 10vw, 5.5rem);
     line-height: 0.85;
@@ -169,7 +169,7 @@
 }
 
 .gc-status {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -214,7 +214,7 @@
 }
 
 .gc-starring-label {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -237,7 +237,7 @@
 
 .gc-pct {
     margin-left: auto;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     color: var(--maroon-dark);
 }

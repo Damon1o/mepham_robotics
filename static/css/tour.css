@@ -100,7 +100,7 @@
 
 .tour-meta {
     margin: 0.25rem 0 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.68rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -152,7 +152,7 @@
     border: 1px solid var(--tour-rule);
     border-bottom-width: 3px;
     border-radius: 6px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8em;
     text-align: center;
 }
@@ -166,7 +166,7 @@
 
 .tour-count {
     margin-right: auto;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--tour-muted);
 }

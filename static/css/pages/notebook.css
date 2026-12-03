@@ -19,7 +19,7 @@
 .notebook-log {
     width:100%;
     border-collapse:collapse;
-    font-family:'Space Mono',monospace;
+    font-family:var(--font-label);
     font-size:0.85rem;
 }
 

@@ -42,7 +42,7 @@
     background: linear-gradient(135deg, #800000 0%, #5a0000 100%);
     color: #f1f1f1;
     text-decoration: none;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-weight: 700;
     font-size: 1.2rem;
     border-radius: 8px;
@@ -265,7 +265,7 @@
 .stat-number {
     font-size: 3.5rem;
     font-weight: 700;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     color: var(--maroon-dark);
     margin-bottom: 0.5rem;
 }
@@ -751,7 +751,7 @@
 }
 
 .latest-kicker {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -836,7 +836,7 @@
     align-items: center;
     gap: 0.45rem;
     margin: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -903,7 +903,7 @@
 .live-match.is-tie { border-left-color: #a15c07; }
 
 .live-match-name {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     font-weight: 700;
 }

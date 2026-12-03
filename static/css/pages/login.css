@@ -77,7 +77,7 @@
 
 /* Sized to stay on one line in the narrow form column. */
 .auth-title {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: clamp(1.6rem, 3vw, 2.1rem);
     line-height: 1.2;
     color: var(--maroon-dark);
@@ -299,7 +299,7 @@
 
 /* Two-step code box: sign-in and account setup */
 .auth-form .auth-code-input {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 1.3rem;
     letter-spacing: 0.25em;
     text-align: center;

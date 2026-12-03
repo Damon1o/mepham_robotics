@@ -72,7 +72,7 @@ a.bento-tile:focus-visible {
 }
 
 .bento-label {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -150,7 +150,7 @@ a.bento-tile:focus-visible {
 }
 
 .bento-chip {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -179,7 +179,7 @@ a.bento-tile:focus-visible {
     justify-content: center;
     background: var(--maroon-dark);
     color: var(--accent-gold);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.85rem;
     font-weight: 700;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
@@ -243,7 +243,7 @@ a.bento-tile:focus-visible {
 .bento-ring text {
     transform: rotate(90deg);
     transform-origin: 18px 18px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 9px;
     font-weight: 700;
     fill: currentColor;

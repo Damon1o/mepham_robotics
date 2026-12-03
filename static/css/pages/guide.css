@@ -41,7 +41,7 @@
 
 .guide-kicker {
     margin: 0 0 0.5rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -56,7 +56,7 @@
     border-bottom-width: 3px;
     border-radius: 6px;
     background: var(--guide-soft);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8em;
     text-align: center;
     color: var(--guide-ink);
@@ -150,7 +150,7 @@
 }
 
 .guide-count b {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-display);
     font-size: 2.4rem;
     line-height: 1;
     color: var(--accent-gold);
@@ -265,7 +265,7 @@
 }
 
 .guide-toc-num {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     color: var(--guide-muted);
 }
@@ -388,7 +388,7 @@
 
 .guide-ch-num {
     margin: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -453,7 +453,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -524,7 +524,7 @@
     border-radius: 50%;
     background: var(--guide-soft);
     border: 1.5px solid var(--guide-rule);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--maroon-dark);

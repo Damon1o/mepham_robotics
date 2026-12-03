@@ -51,7 +51,7 @@
     align-items: center;
     gap: 0.45rem;
     margin: 0 0 0.75rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 2.5px;
     text-transform: uppercase;
@@ -175,7 +175,7 @@
 }
 
 .al-stats dt {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.7rem;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -430,7 +430,7 @@
 }
 
 .al-class-year span {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.75rem;
     letter-spacing: 2px;
     text-transform: uppercase;

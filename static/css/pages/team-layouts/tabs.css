@@ -23,7 +23,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.9rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -143,7 +143,7 @@
 }
 
 .hub-tile-label {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-label);
     font-size: 0.72rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
