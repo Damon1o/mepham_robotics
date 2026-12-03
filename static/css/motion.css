@@ -3,8 +3,9 @@
    THE SEA AND THE RIGGING
    Shared motion pieces drawn from the mascot, a robot pirate on the
    S.S. Robotics Club: paper-theatre waves, a ship's wheel, a cog, an anchor
-   and the ship itself. Page heroes and the footer use them on every page;
-   the homepage voyage (pages/index.css) builds its scene from the same parts.
+   and the ship itself. Every page hero and the footer sit on the waves; the
+   wheel, cog, anchor and ship appear on the homepage only, where the voyage
+   (pages/index.css) builds its scene from the same parts.
 
    Everything here is decoration: aria-hidden in the markup, no pointer events,
    and still (not hidden) when motion is reduced.
@@ -105,7 +106,7 @@
 }
 
 /* --- PAGE HEROES ------------------------------------------------------------ */
-/* Every hero photo sits above a strip of sea, with the wheel and a cog half under it. */
+/* Every hero photo sits above a strip of sea; on the homepage the wheel and a cog turn half under it. */
 .hero-sea {
     position: absolute;
     inset: 0;

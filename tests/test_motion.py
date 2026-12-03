@@ -86,9 +86,19 @@ def test_footer_sea_is_on_every_page(client, db, path):
     page = client.get(path).get_data(as_text=True)
     sea = re.search(r'<div class="footer-sea" aria-hidden="true">(.*?)</div>\s*<footer>', page, re.S)
     assert sea, path
+    assert 'sea-wave--front' in sea.group(1)
+
+
+def test_the_ship_sails_on_the_homepage_only(client, db):
+    home = client.get('/').get_data(as_text=True)
+    sea = re.search(r'<div class="footer-sea" aria-hidden="true">(.*?)</div>\s*<footer>', home, re.S)
     img = re.search(r'<img\b[^>]*>', sea.group(1)).group(0)
     assert 'mascot-ship.webp' in img and 'alt=""' in img
     assert 'width="' in img and 'height="' in img and 'loading="lazy"' in img
+    assert 'class="rig-helm"' in home
+    about = client.get('/about').get_data(as_text=True)
+    assert 'footer-ship' not in about and 'class="rig-helm"' not in about
+    assert 'class="hero-sea"' in about and 'scroll-indicator' not in about
 
 
 def test_motion_stylesheet_is_linked_after_the_base_styles(client, db):

@@ -222,12 +222,15 @@
         {% block content %}{% endblock %}
     </main>
 
-    {#- Waves rolling in above the footer, and the mascot's ship crossing them (css/motion.css). -#}
-    {% set ship = image_manifest['icons/mascot_ship'] %}
+    {#- Waves rolling in above the footer (css/motion.css). The mascot's ship crosses
+        them on the homepage only. -#}
     <div class="footer-sea" aria-hidden="true">
         <span class="sea-wave sea-wave--back"></span>
+        {% if request.endpoint == 'index' %}
+        {% set ship = image_manifest['icons/mascot_ship'] %}
         <span class="footer-ship"><img src="{{ url_for('static', filename=ship.src) }}" alt=""
                 width="{{ ship.width }}" height="{{ ship.height }}" loading="lazy" decoding="async"></span>
+        {% endif %}
         <span class="sea-wave sea-wave--mid"></span>
         <span class="sea-wave sea-wave--front"></span>
     </div>
