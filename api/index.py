@@ -1263,15 +1263,14 @@ def index():
         event['month'] = event['date'].strftime('%b').upper()
         event['day'] = event['date'].strftime('%d')
         event['time'] = event['date'].strftime('%I:%M %p')
-    now = club_now()
-    competition = next_competition(now)
+    competition = next_competition(club_now())
     settings = site().fundraisers
     fundraisers = (site_content.fundraiser_cards(settings.entries, club_now(), settings.max_shown)
                    if settings.mode != 'never' else [])
     home = site().home
     return render_template('index.html', active_page='index', stats=stats,
                            competition=competition, upcoming_events=upcoming_events, fundraisers=fundraisers,
-                           countdown=countdown_parts(competition['date'], now) if competition else None,
+                           countdown=countdown_parts(competition['date'], club_now()) if competition else None,
                            latest=home_latest() if home.show_latest else [],
                            live_event=live_competition() if home.show_live and robotevents.get_token() else None)
 
