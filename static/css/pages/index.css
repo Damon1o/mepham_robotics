@@ -1,8 +1,8 @@
 /* Page styles: index */
 
 .hero-image {
-    min-height: calc(100vh - var(--nav-height));
-    min-height: calc(100svh - var(--nav-height));
+    min-height: 100vh;
+    min-height: 100svh;
     /* Fallback for browsers without image-set(type()); the rule below wins elsewhere. */
     background: var(--hero-scrim), url('../../assets/photos/hero.jpg') center/cover no-repeat;
     background: var(--hero-scrim),
