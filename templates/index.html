@@ -80,7 +80,7 @@
 
 <!-- COUNTDOWN SECTION -->
 {% if home.countdown_mode == 'always' or (home.countdown_mode == 'scheduled' and competition) %}
-<section class="countdown-section fade-in-section">
+<section class="countdown-section">
     <div class="text-center">
         <h2 class="ripple countdown-heading">{{ home.countdown_heading }}</h2>
     </div>
@@ -165,7 +165,7 @@
 
 {% if latest %}
 <!-- LATEST FROM THE CLUB: built from the events, achievements, alumni and fundraisers -->
-<section class="latest-section fade-in-section" aria-labelledby="latest-heading">
+<section class="latest-section" aria-labelledby="latest-heading">
     <h2 id="latest-heading" class="ripple">{{ home.latest_heading }}</h2>
     <ul class="latest-grid">
         {% for card in latest %}
@@ -186,7 +186,7 @@
 {% set fr = site.fundraisers %}
 {% if fr.mode == 'always' or (fr.mode == 'scheduled' and fundraisers) %}
 <!-- FUNDRAISERS -->
-<section class="fundraisers-section fade-in-section" aria-labelledby="fundraisers-heading">
+<section class="fundraisers-section" aria-labelledby="fundraisers-heading">
     <h2 id="fundraisers-heading" class="ripple">{{ fr.heading }}</h2>
     {% if fundraisers %}
     {% set next = fundraisers[0] %}
@@ -268,7 +268,7 @@
 
 <!-- DONATION CTA -->
 {% if home.show_donate and not link_closed(url_for('donate')) %}
-<section class="donation-cta fade-in-section">
+<section class="donation-cta">
     <div class="donate-container">
         <h2 class="ripple">{{ home.donate_heading }}</h2>
         {% if home.donate_body %}<p>{{ home.donate_body }}</p>{% endif %}

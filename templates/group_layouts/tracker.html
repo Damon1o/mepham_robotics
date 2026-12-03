@@ -8,7 +8,7 @@
 {% include "partials/group/head.html" %}
 {% include "partials/team/season_switcher.html" %}
 
-<section class="gt-tracker fade-in-section" aria-labelledby="gt-h">
+<section class="gt-tracker" aria-labelledby="gt-h">
     <div class="gt-summary">
         <h2 id="gt-h">Season progress</h2>
         <p class="gt-overall"><strong>{{ board.overall }}%</strong> across {{ board.goals|length }} {{ 'goal' if board.goals|length == 1 else 'goals' }}</p>
@@ -49,7 +49,7 @@
 </section>
 
 {% if board.people %}
-<section id="team" class="gt-people fade-in-section" aria-labelledby="gt-people-h">
+<section id="team" class="gt-people" aria-labelledby="gt-people-h">
     <div class="g-section-head">
         <h2 id="gt-people-h">Who's on what</h2>
         <p class="g-section-note">{{ board.people|length }} {{ 'person' if board.people|length == 1 else 'people' }}</p>

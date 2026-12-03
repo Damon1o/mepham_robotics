@@ -387,12 +387,6 @@
     border-radius: 999px;
     background: var(--ach-track);
     overflow: hidden;
-    clip-path: inset(0 100% 0 0 round 999px);
-    transition: clip-path 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
-}
-
-.is-visible .ach-roll-bar {
-    clip-path: inset(0 0 0 0 round 999px);
 }
 
 .ach-roll-bar::-webkit-progress-bar {
@@ -862,11 +856,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ach-roll-bar {
-        clip-path: none;
-        transition: none;
-    }
-
     .ach-live-dot {
         animation: none;
     }

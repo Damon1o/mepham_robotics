@@ -9,7 +9,7 @@
 
 {% set leads = board.people|selectattr('lead')|list %}
 {% set crew = board.people|rejectattr('lead')|list %}
-<section id="team" class="gy-people fade-in-section" aria-labelledby="gy-people-h">
+<section id="team" class="gy-people" aria-labelledby="gy-people-h">
     <div class="g-section-head">
         <h2 id="gy-people-h">Class of {{ active_season or 'this season' }}</h2>
         <p class="g-section-note">{{ board.people|length }} {{ 'person' if board.people|length == 1 else 'people' }}</p>
@@ -60,7 +60,7 @@
     {% endif %}
 </section>
 
-<section class="gy-goals fade-in-section" aria-labelledby="gy-goals-h">
+<section class="gy-goals" aria-labelledby="gy-goals-h">
     <div class="g-section-head">
         <h2 id="gy-goals-h">This season we're after</h2>
         {% if board.goals %}<p class="g-section-note">{{ board.done }} of {{ board.goals|length }} done</p>{% endif %}

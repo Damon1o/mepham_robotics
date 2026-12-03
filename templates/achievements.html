@@ -54,7 +54,7 @@
 </nav>
 
 {% if page.show_featured and featured %}
-<section class="ach-section ach-featured fade-in-section" aria-labelledby="featured-heading">
+<section class="ach-section ach-featured" aria-labelledby="featured-heading">
     <header class="ach-head">
         <p class="ach-eyebrow">Trophy case</p>
         <h2 id="featured-heading">{{ page.featured_heading }}</h2>
@@ -74,7 +74,7 @@
 </section>
 {% endif %}
 
-<section id="awards" class="ach-section ach-honors fade-in-section" aria-labelledby="awards-heading">
+<section id="awards" class="ach-section ach-honors" aria-labelledby="awards-heading">
     <header class="ach-head">
         <p class="ach-eyebrow">Honor roll</p>
         <h2 id="awards-heading">{{ page.awards_heading }}</h2>
@@ -121,7 +121,7 @@
 </section>
 
 {% if page.show_teams and team_cards and total %}
-<section class="ach-section ach-teams fade-in-section" aria-labelledby="teams-heading">
+<section class="ach-section ach-teams" aria-labelledby="teams-heading">
     <header class="ach-head">
         <p class="ach-eyebrow">Across the club</p>
         <h2 id="teams-heading">{{ page.teams_heading }}</h2>
@@ -158,7 +158,7 @@
 {% endif %}
 
 {% if show_history %}
-<section id="history" class="ach-section ach-history fade-in-section" aria-labelledby="history-heading">
+<section id="history" class="ach-section ach-history" aria-labelledby="history-heading">
     <header class="ach-head">
         <p class="ach-eyebrow">Where we've competed</p>
         <h2 id="history-heading">{{ page.history_heading }}</h2>
@@ -194,7 +194,7 @@
 {% endif %}
 
 {% if live_results %}
-<section class="ach-section ach-live fade-in-section" aria-labelledby="live-heading">
+<section class="ach-section ach-live" aria-labelledby="live-heading">
     <header class="ach-head">
         <p class="ach-eyebrow"><span class="ach-live-dot" aria-hidden="true"></span>Live from RobotEvents</p>
         <h2 id="live-heading">{{ page.live_heading }}</h2>

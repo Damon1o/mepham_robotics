@@ -5,7 +5,7 @@
     Team pages can switch off for Compact on its own. -#}
 {% set other_seasons = seasons|reject('equalto', active_season)|list %}
 {% include "partials/team/title_bar.html" %}
-<article class="cc-card fade-in-section">
+<article class="cc-card">
     {% include "partials/team/awards.html" %}
     {% include "partials/team/roster_chips.html" %}
     {% if robotevents_url or has_notebook or other_seasons %}

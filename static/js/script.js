@@ -124,44 +124,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// --- ENHANCED INTERSECTION OBSERVER ---
 document.addEventListener('DOMContentLoaded', () => {
-    // Fade-in sections with staggered animation
-    const fadeInSections = document.querySelectorAll('.fade-in-section');
-    // Tells theme.js the reveal is running, so it leaves the sections hidden until scrolled to.
-    window.MephamRevealReady = true;
-
-    if (!('IntersectionObserver' in window)) {
-        fadeInSections.forEach(section => section.classList.add('is-visible'));
-        return;
-    }
-
-    // Reveal once the section's top is a little way into the viewport. A share of the
-    // section's own height (the old threshold: 0.15) is never reached by a section more
-    // than six or seven screens tall, which then stayed invisible.
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px 0px -10% 0px',
-        threshold: 0
-    };
-
-    const fadeInObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry, index) => {
-            if (entry.isIntersecting) {
-                // Add staggered delay for multiple elements
-                setTimeout(() => {
-                    entry.target.classList.add('is-visible');
-                }, index * 100);
-            }
-        });
-    }, observerOptions);
-
-    fadeInSections.forEach(section => {
-        fadeInObserver.observe(section);
-    });
-
-
-
     // --- ENHANCED AWARD CARD INTERACTIONS ---
     const awardBoxes = document.querySelectorAll('.award-box:not(.is-zero)');
 
