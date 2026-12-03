@@ -82,7 +82,7 @@ def test_empty_page_invites_updates(client):
     resp = client.get('/alumni')
     assert resp.status_code == 200
     page = resp.get_data(as_text=True)
-    assert 'just getting started' in page
+    assert 'No alumni listed yet' in page
     assert 'data-alumni-form' in page
     assert 'href="/donate"' in page
 

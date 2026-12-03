@@ -160,7 +160,7 @@ def test_past_and_draft_fundraisers_are_hidden(client, db):
 
 def test_always_mode_shows_the_empty_message(client, db):
     put(db, mode='always')
-    assert 'No fundraisers right now' in client.get('/').get_data(as_text=True)
+    assert 'No fundraisers planned right now' in client.get('/').get_data(as_text=True)
 
 
 def test_never_mode_hides_everything(client, db):

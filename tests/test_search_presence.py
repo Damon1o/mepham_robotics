@@ -30,7 +30,7 @@ def test_every_page_describes_the_club(client):
         assert data['name'] == 'Mepham Robotics Club'
         assert 'Team 77628' in data['alternateName']
         assert data['location']['address']['addressLocality'] == 'Bellmore'
-        assert 'world-class' in data['description']
+        assert 'student-led robotics team' in data['description']
         assert 'https://instagram.com/mephamrobotics' in data['sameAs']
 
 
@@ -57,7 +57,7 @@ def test_llms_txt_summarises_the_club(client, db):
     response = client.get('/llms.txt')
     assert response.status_code == 200 and response.mimetype == 'text/plain'
     body = response.get_data(as_text=True)
-    assert body.startswith('# Mepham Robotics Club\n\n> Mepham Robotics is a world-class')
+    assert body.startswith('# Mepham Robotics Club\n\n> Mepham Robotics is a student-led')
     assert 'Bellmore, Long Island, NY' in body
     assert '77628A (Gearheads)' in body
     assert '2× Excellence Award' in body

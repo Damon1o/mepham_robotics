@@ -15,15 +15,15 @@
 
 <div class="content-page">
     <h1>Design Standards</h1>
-    <p class="page-subtitle">The Mepham Way — how we build, code,
+    <p class="page-subtitle">How we build, code
         and organize.</p>
 
     <h2><i data-lucide="wrench"></i> Build Standards</h2>
     <ul>
-        <li>Use nylocks on all competition-critical joints — no regular nuts</li>
+        <li>Use nylocks, not regular nuts, on all competition-critical joints</li>
         <li>All C-channel cuts must be deburred and filed smooth</li>
         <li>Wires must be zip-tied and routed away from moving parts</li>
-        <li>Standoffs must be used for motor mounting — never direct-bolt</li>
+        <li>Mount motors on standoffs. Never bolt them directly</li>
         <li>Always use bearing flats on shafts that pass through metal</li>
         <li>Label all motors with their port numbers using tape flags</li>
     </ul>
@@ -33,7 +33,7 @@
         <li>Use camelCase for variables and functions: <code>driveForward()</code>, <code>liftSpeed</code></li>
         <li>Use UPPER_SNAKE_CASE for constants: <code>MAX_SPEED</code>, <code>DRIVE_KP</code></li>
         <li>Comment all autonomous routines with a description of what they do</li>
-        <li>Keep functions under 50 lines — break long logic into helpers</li>
+        <li>Keep functions under 50 lines. Break long logic into helpers</li>
         <li>Use PID controllers for all precision movements (not raw setPower)</li>
         <li>Commit to GitHub after every successful test, with descriptive messages</li>
     </ul>
@@ -56,7 +56,7 @@
         <li>Build in sub-assemblies: drivetrain, intake, lift, clamp as separate files</li>
         <li>Use constraints/mates to simulate range of motion before building</li>
         <li>Export STL files for any 3D-printed components at 0.2mm resolution</li>
-        <li>Version your designs — never overwrite, always "Save As" with incremented version</li>
+        <li>Version your designs: never overwrite, always "Save As" with the next version number</li>
         <li>Save screenshots of each iteration for the engineering notebook</li>
     </ul>
 

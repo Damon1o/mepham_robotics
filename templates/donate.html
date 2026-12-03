@@ -48,7 +48,7 @@
     {% endif %}
     {% if f.link_url %}
     <a class="dn-now-link" href="{{ f.link_url }}"{% if f.link_url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>
-        {{- f.link_label or 'Learn more' }} <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+        {{- f.link_label or 'Fundraiser details' }} <i data-lucide="arrow-right" aria-hidden="true"></i></a>
     {% endif %}
 </li>
 {%- endmacro %}

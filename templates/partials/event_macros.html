@@ -48,7 +48,7 @@ href="{{ url }}"{% if url.startswith('http') %} target="_blank" rel="noopener"{%
     {% endif %}
     {% if item.link %}
     <a class="ev-btn{{ ' ev-btn--primary' if big }}" {{ link_attrs(item.link) }}>
-        {{- item.link_label or ('Event page' if item.source == 'event' else 'Learn more') }} <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        {{- item.link_label or ('Event page' if item.source == 'event' else 'Event details') }} <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
     {% endif %}
     {{ add_menu(item) }}
     {% if item.location and item.source != 'meeting' %}
