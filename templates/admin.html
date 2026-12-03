@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ 'Command Center' if admin_access else 'Events' }} | {{ site.general.short_name }}{% endblock %}
+{% block title %}{{ 'Command Center' if admin_access else 'Events' }} | {{ site.general.club_name }}{% endblock %}
 
 {% block page_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/swipe-row.css') }}">

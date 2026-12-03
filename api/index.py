@@ -1295,8 +1295,8 @@ def index():
         {'date': {'$gte': club_now()}}).sort('date', 1).limit(UPCOMING_EVENTS_LIMIT))
     for event in upcoming_events:
         event['month'] = event['date'].strftime('%b').upper()
-        event['day'] = event['date'].strftime('%d')
-        event['time'] = event['date'].strftime('%I:%M %p')
+        event['day'] = str(event['date'].day)
+        event['time'] = event['date'].strftime('%I:%M %p').lstrip('0')
     competition = next_competition(club_now())
     settings = site().fundraisers
     fundraisers = (site_content.fundraiser_cards(settings.entries, club_now(), settings.max_shown)
@@ -2944,7 +2944,8 @@ def _events_panel_context():
         c['_id'] = str(c['_id'])
         if isinstance(c.get('date'), datetime.datetime):
             c['date_str'] = c['date'].strftime('%Y-%m-%dT%H:%M')
-            c['display_date'] = c['date'].strftime('%a %b %d, %Y · %I:%M %p')
+            c['display_date'] = (c['date'].strftime('%a %b ') + str(c['date'].day) + c['date'].strftime(', %Y · ')
+                                  + c['date'].strftime('%I:%M %p').lstrip('0'))
             c['days_away'] = (c['date'].date() - now.date()).days
             (upcoming if c['date'] >= now else past).append(c)
         else:

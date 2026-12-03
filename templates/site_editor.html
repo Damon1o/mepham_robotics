@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ 'Fundraisers' if fundraiser_editor else 'Site editor' }} | {{ site.general.short_name }}{% endblock %}
+{% block title %}{{ 'Fundraisers' if fundraiser_editor else 'Site editor' }} | {{ site.general.club_name }}{% endblock %}
 
 {% block page_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
