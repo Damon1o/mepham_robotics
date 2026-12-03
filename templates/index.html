@@ -241,10 +241,12 @@
                 <div class="stat-number">{{ stats.awards_count }}</div>
                 <div class="stat-label">Awards</div>
             </div>
+            {%- if stats.hours_built %}
             <div class="stat-item" data-voyage-stop>
-                <div class="stat-number">{{ stats.hours_built }}+</div>
+                <div class="stat-number">{{ '{:,}'.format(stats.hours_built) }}</div>
                 <div class="stat-label">Hours Built</div>
             </div>
+            {%- endif %}
         </div>
         <div class="voyage-sea" aria-hidden="true">
             <span class="voyage-route"></span>
