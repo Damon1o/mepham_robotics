@@ -102,10 +102,12 @@
         </div>
 
         {% macro nav_link(href, icon, label, is_active) -%}
+        {% if not link_closed(href) %}
         <a href="{{ href }}" class="nav-link{% if is_active %} active{% endif %}" {% if is_active %}aria-current="page"{% endif %}>
             <span class="nav-icon"><i data-lucide="{{ icon }}" aria-hidden="true"></i></span>
             <span class="nav-label">{{ label }}</span>
         </a>
+        {% endif %}
         {%- endmacro %}
 
         <nav class="nav-links" aria-label="Main navigation">
@@ -248,21 +250,20 @@
 
             <nav class="footer-col" aria-labelledby="footer-site">
                 <p class="footer-heading" id="footer-site">Site</p>
-                <a href="{{ url_for('index') }}">Home</a>
-                <a href="{{ url_for('about') }}">About</a>
-                <a href="{{ url_for('achievements') }}">Achievements</a>
-                <a href="{{ url_for('events_page') }}">Events</a>
-                <a href="{{ url_for('alumni') }}">Alumni</a>
-                <a href="{{ url_for('donate') }}">Donate</a>
-                <a href="{{ url_for('contact') }}">Contact</a>
+                {% for endpoint, label in [('index', 'Home'), ('about', 'About'), ('achievements', 'Achievements'),
+                    ('events_page', 'Events'), ('alumni', 'Alumni'), ('donate', 'Donate'), ('contact', 'Contact')] %}
+                {% set href = url_for(endpoint) %}
+                {% if not link_closed(href) %}<a href="{{ href }}">{{ label }}</a>{% endif %}
+                {% endfor %}
             </nav>
 
             <nav class="footer-col" aria-labelledby="footer-resources">
                 <p class="footer-heading" id="footer-resources">Resources</p>
                 {% if 'user' in session %}<a href="{{ url_for('resources') }}">{{ site.resources.hero_title }}</a>{% endif %}
-                <a href="{{ url_for('safety_quiz') }}">Safety Quiz</a>
-                <a href="{{ url_for('credits_page') }}">Credits</a>
-                <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+                {% for endpoint, label in [('safety_quiz', 'Safety Quiz'), ('credits_page', 'Credits'), ('privacy', 'Privacy Policy')] %}
+                {% set href = url_for(endpoint) %}
+                {% if not link_closed(href) %}<a href="{{ href }}">{{ label }}</a>{% endif %}
+                {% endfor %}
                 <a href="{{ url_for('sitemap_xml') }}">Sitemap</a>
             </nav>
 

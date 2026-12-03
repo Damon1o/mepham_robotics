@@ -212,7 +212,9 @@
     <p>{{ contact.closing_text }}</p>
     <div class="closing-band-actions">
         <a href="{{ url_for('about') }}">See what we build <i data-lucide="arrow-right"></i></a>
+        {% if not link_closed(url_for('donate')) %}
         <a href="{{ url_for('donate') }}">Support the team <i data-lucide="arrow-right"></i></a>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

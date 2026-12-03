@@ -111,7 +111,7 @@
                 <i data-lucide="{{ card.icon }}" class="about-culture-icon"></i>
                 <h3>{{ card.title }}</h3>
                 <p>{{ card.text }}</p>
-                {% if card.link_label and card.link_url %}
+                {% if card.link_label and card.link_url and not link_closed(card.link_url) %}
                 <div class="about-culture-cta">
                     <a href="{{ card.link_url }}" class="cta-button cta-primary">{{ card.link_label }}</a>
                 </div>
