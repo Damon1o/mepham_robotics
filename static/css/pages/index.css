@@ -1,8 +1,8 @@
 /* Page styles: index */
 
 .hero-image {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: calc(100vh - var(--nav-height));
+    min-height: calc(100svh - var(--nav-height));
     /* Fallback for browsers without image-set(type()); the rule below wins elsewhere. */
     background: linear-gradient(135deg, rgba(128, 0, 0, 0.7) 0%, rgba(90, 0, 0, 0.6) 100%), url('../../assets/photos/hero.jpg') center/cover no-repeat;
     background: linear-gradient(135deg, rgba(128, 0, 0, 0.7) 0%, rgba(90, 0, 0, 0.6) 100%),

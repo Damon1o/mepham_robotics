@@ -48,8 +48,43 @@
 
 <body{% if current_user %} data-current-user="{{ current_user }}" {% endif %}>
 
-    <button class="menu-toggle" data-nav-toggle aria-controls="mySidenav" aria-expanded="false"><i
-            data-lucide="menu"></i> MENU</button>
+    {#- Top bar: crest and the main public pages on wide screens, with the drawer
+        (teams, member links, account) one click away on every screen. -#}
+    {% set on_team_page = nav_teams|selectattr('team_number', 'equalto', active_page)|list %}
+    <header class="topbar" data-topbar>
+        <a href="{{ url_for('index') }}" class="topbar-brand">
+            <img src="{{ url_for('static', filename='assets/icons/nav-crest.webp') }}" alt="" width="160"
+                height="180" loading="lazy" decoding="async">
+            <span>{{ site.general.short_name }}</span>
+        </a>
+        <nav class="topbar-links" aria-label="Primary">
+            {% if not (link_closed is defined and link_closed(url_for('about'))) %}
+            <a href="{{ url_for('about') }}" class="topbar-link"{% if active_page == 'about' %} aria-current="page"{% endif %}>About</a>
+            {% endif %}
+            <button type="button" class="topbar-link{% if on_team_page %} is-active{% endif %}" data-nav-teams
+                aria-controls="mySidenav">Teams<i data-lucide="chevron-down" aria-hidden="true"></i></button>
+            {% if not (link_closed is defined and link_closed(url_for('achievements'))) %}
+            <a href="{{ url_for('achievements') }}" class="topbar-link"{% if active_page == 'achievements' %} aria-current="page"{% endif %}>Achievements</a>
+            {% endif %}
+            {% if not (link_closed is defined and link_closed(url_for('events_page'))) %}
+            <a href="{{ url_for('events_page') }}" class="topbar-link"{% if active_page == 'events' %} aria-current="page"{% endif %}>Events</a>
+            {% endif %}
+            {% if not (link_closed is defined and link_closed(url_for('alumni'))) %}
+            <a href="{{ url_for('alumni') }}" class="topbar-link"{% if active_page == 'alumni' %} aria-current="page"{% endif %}>Alumni</a>
+            {% endif %}
+            {% if not (link_closed is defined and link_closed(url_for('contact'))) %}
+            <a href="{{ url_for('contact') }}" class="topbar-link"{% if active_page == 'contact' %} aria-current="page"{% endif %}>Contact</a>
+            {% endif %}
+        </nav>
+        <div class="topbar-actions">
+            {#- link_closed() hides links to pages under construction (it arrives with #136). -#}
+            {% if not (link_closed is defined and link_closed(url_for('donate'))) %}
+            <a href="{{ url_for('donate') }}" class="topbar-cta"{% if active_page == 'donate' %} aria-current="page"{% endif %}>Donate</a>
+            {% endif %}
+            <button class="menu-toggle" data-nav-toggle aria-controls="mySidenav" aria-expanded="false"><i
+                    data-lucide="menu" aria-hidden="true"></i><span>Menu</span></button>
+        </div>
+    </header>
     <div id="overlay" class="overlay" data-nav-toggle></div>
 
     <div id="mySidenav" class="sidenav">
@@ -78,7 +113,6 @@
             {{ nav_link(url_for('index'), 'house', 'Home', active_page == 'index') }}
             {{ nav_link(url_for('about'), 'anchor', 'About', active_page == 'about') }}
 
-            {% set on_team_page = nav_teams|selectattr('team_number', 'equalto', active_page)|list %}
             <button class="dropdown-btn nav-link{% if on_team_page %} active{% endif %}" data-dropdown-toggle
                 aria-controls="teamDropdown" aria-expanded="{{ 'true' if on_team_page else 'false' }}">
                 <span class="nav-icon"><i data-lucide="users" aria-hidden="true"></i></span>
