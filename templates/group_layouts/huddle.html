@@ -8,7 +8,7 @@
 {% include "partials/group/head.html" %}
 {% include "partials/team/season_switcher.html" %}
 
-<section id="team" class="gh-huddle fade-in-section" aria-labelledby="gh-h">
+<section id="team" class="gh-huddle" aria-labelledby="gh-h">
     <div class="g-section-head">
         <h2 id="gh-h">Who's doing what</h2>
         {% if board.goals %}<p class="g-section-note">{{ board.goals|length - board.open|length }} of {{ board.goals|length }} goals have an owner</p>{% endif %}
@@ -43,7 +43,7 @@
 </section>
 
 {% if board.open %}
-<section class="gh-grabs fade-in-section" aria-labelledby="gh-grabs-h">
+<section class="gh-grabs" aria-labelledby="gh-grabs-h">
     <div class="gh-grabs-inner">
         <div>
             <h2 id="gh-grabs-h">Up for grabs</h2>

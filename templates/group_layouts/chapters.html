@@ -15,7 +15,7 @@
 {% include "partials/team/season_switcher.html" %}
 
 {% if board.people %}
-<section id="team" class="gc-cast fade-in-section" aria-labelledby="gc-cast-h">
+<section id="team" class="gc-cast" aria-labelledby="gc-cast-h">
     <h2 id="gc-cast-h" class="gc-label">The cast · {{ board.people|length }}</h2>
     <ul class="gc-cast-strip">
         {% for person in board.people %}
@@ -30,7 +30,7 @@
 </section>
 {% endif %}
 
-<section class="gc-story fade-in-section" aria-labelledby="gc-story-h">
+<section class="gc-story" aria-labelledby="gc-story-h">
     <h2 id="gc-story-h" class="gc-label">{{ board.goals|length }} {{ 'chapter' if board.goals|length == 1 else 'chapters' }} · {{ board.overall }}% written</h2>
     <ol class="gc-chapters">
         {% for goal in board.goals %}

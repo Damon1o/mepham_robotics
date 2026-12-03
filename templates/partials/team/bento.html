@@ -4,7 +4,7 @@
     tiles stay hidden until static/js/team.js fills them from RobotEvents. -#}
 {% set feature_photo = robot_photos[0] if robot_photos else '' %}
 {% set top_award = team_awards[0] if team_awards else none %}
-<section class="bento{{ '' if feature_photo or award_total else ' bento--flat' }} fade-in-section" aria-label="Team at a glance">
+<section class="bento{{ '' if feature_photo or award_total else ' bento--flat' }}" aria-label="Team at a glance">
     {% if feature_photo %}
     <figure class="bento-feature bento-feature--photo">
         <img src="{{ get_image_url(feature_photo) }}" alt="{{ team.nickname or team_name }} robot" loading="lazy">

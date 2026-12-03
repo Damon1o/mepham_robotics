@@ -6,7 +6,7 @@
 {% include "partials/group/head.html" %}
 {% include "partials/team/season_switcher.html" %}
 
-<section class="gm-goals fade-in-section" aria-labelledby="gm-goals-h">
+<section class="gm-goals" aria-labelledby="gm-goals-h">
     <div class="g-section-head">
         <h2 id="gm-goals-h">What we're working toward</h2>
         {% if board.goals %}<p class="g-section-note">{{ board.done }} of {{ board.goals|length }} done · {{ board.overall }}% overall</p>{% endif %}
@@ -30,7 +30,7 @@
     {% endif %}
 </section>
 
-<section id="team" class="gm-people fade-in-section" aria-labelledby="gm-people-h">
+<section id="team" class="gm-people" aria-labelledby="gm-people-h">
     <div class="g-section-head">
         <h2 id="gm-people-h">The people behind it</h2>
     </div>

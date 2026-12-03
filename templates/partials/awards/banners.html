@@ -8,7 +8,7 @@
     allows (8 awards make two rows of 4, not 5 and 3). -#}
 {% set rows = ((earned|length + 4) // 5) or 1 %}
 {% set per_row = (earned|length + rows - 1) // rows %}
-<section class="award-container team-awards team-awards--banners fade-in-section">
+<section class="award-container team-awards team-awards--banners">
     <div class="text-center">
         <h2 class="ripple">Competition Awards</h2>
     </div>

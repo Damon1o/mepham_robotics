@@ -7,7 +7,7 @@
     allows (8 awards make two shelves of 4, not 5 and 3). -#}
 {% set shelves = ((earned|length + 4) // 5) or 1 %}
 {% set per_shelf = (earned|length + shelves - 1) // shelves %}
-<section class="award-container team-awards team-awards--shelf fade-in-section">
+<section class="award-container team-awards team-awards--shelf">
     <div class="text-center">
         <h2 class="ripple">Competition Awards</h2>
     </div>

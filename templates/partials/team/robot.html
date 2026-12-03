@@ -1,6 +1,6 @@
 {% if not is_group and not (team.hide_cad and not robot_photos) %}
 <!-- ROBOT SHOWCASE: a compact CAD card, or the robot photos when there is no model (or it is hidden). -->
-<section class="robot-showcase fade-in-section">
+<section class="robot-showcase">
     <h2 class="ripple">Our Robot{% if team.nickname %}: "{{ team.nickname }}"{% endif %}</h2>
 
     {% if team.stl_path %}

@@ -83,7 +83,7 @@
 </nav>
 
 <!-- GIVE ONLINE: the pitch and what each gift buys beside the Givebutter form -->
-<section id="donate" class="dn-section dn-give fade-in-section" aria-labelledby="give-heading">
+<section id="donate" class="dn-section dn-give" aria-labelledby="give-heading">
     <div class="dn-give-copy">
         <p class="dn-eyebrow">Give online</p>
         <h2 id="give-heading">{{ donate.intro_heading }}</h2>
@@ -135,7 +135,7 @@
 
 <!-- FUNDRAISERS RUNNING NOW OR COMING UP -->
 {% if running %}
-<section id="fundraisers" class="dn-section dn-now fade-in-section" aria-labelledby="now-heading">
+<section id="fundraisers" class="dn-section dn-now" aria-labelledby="now-heading">
     <header class="dn-head">
         <p class="dn-eyebrow">Fundraisers</p>
         <h2 id="now-heading">Help Us Hit Our Goals</h2>
@@ -149,7 +149,7 @@
 <!-- PAST FUNDRAISERS -->
 {% if past_fundraisers %}
 {% set shown = 6 %}
-<section id="track-record" class="dn-section dn-past fade-in-section" aria-labelledby="past-heading">
+<section id="track-record" class="dn-section dn-past" aria-labelledby="past-heading">
     <header class="dn-head">
         <p class="dn-eyebrow">Past fundraisers</p>
         <h2 id="past-heading">{{ site.fundraisers.history_heading }}</h2>
@@ -174,7 +174,7 @@
 
 <!-- WHERE THE MONEY GOES: one bar per season, split by category -->
 {% if spending %}
-<section id="spending" class="dn-section dn-spend fade-in-section" aria-labelledby="spend-heading">
+<section id="spending" class="dn-section dn-spend" aria-labelledby="spend-heading">
     <header class="dn-head">
         <p class="dn-eyebrow">Your money at work</p>
         <h2 id="spend-heading">{{ donate.spending_heading }}</h2>
@@ -206,7 +206,7 @@
 
 <!-- SPONSORSHIP LEVELS -->
 {% if donate.tiers %}
-<section id="levels" class="dn-section dn-levels fade-in-section" aria-labelledby="levels-heading">
+<section id="levels" class="dn-section dn-levels" aria-labelledby="levels-heading">
     <header class="dn-head">
         <p class="dn-eyebrow">Sponsorship</p>
         <h2 id="levels-heading">{{ donate.tiers_heading }}</h2>
@@ -238,7 +238,7 @@
 
 <!-- CORPORATE SPONSOR INQUIRY -->
 {% if donate.show_inquiry %}
-<section id="sponsor" class="dn-band fade-in-section" aria-labelledby="sponsor-heading">
+<section id="sponsor" class="dn-band" aria-labelledby="sponsor-heading">
     <div class="dn-band-inner">
         <div class="dn-band-copy">
             <p class="dn-eyebrow">Corporate partners</p>
@@ -290,7 +290,7 @@
 {% endif %}
 
 <!-- SPONSORS -->
-<section class="dn-section dn-sponsors fade-in-section" aria-labelledby="sponsors-heading">
+<section class="dn-section dn-sponsors" aria-labelledby="sponsors-heading">
     <header class="dn-head">
         <p class="dn-eyebrow">Thank you</p>
         <h2 id="sponsors-heading">{{ donate.sponsors_heading }}</h2>

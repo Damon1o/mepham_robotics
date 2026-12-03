@@ -4,7 +4,7 @@
     sort order. Awards not won yet are listed under it (still_chasing.html). -#}
 {% set earned = team_awards|selectattr('count')|list %}
 {% set lead = earned|sort(attribute='count', reverse=True)|first if earned else none %}
-<section class="award-container team-awards team-awards--mosaic fade-in-section">
+<section class="award-container team-awards team-awards--mosaic">
     <div class="text-center">
         <h2 class="ripple">Competition Awards</h2>
     </div>

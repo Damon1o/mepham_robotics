@@ -2,7 +2,7 @@
     team_timeline() in api/index.py. With a RobotEvents key, team.js adds each event's
     record and awards, and slots in events that have no gallery of their own. -#}
 {% if timeline %}
-<section class="season-timeline fade-in-section" aria-labelledby="timeline-title">
+<section class="season-timeline" aria-labelledby="timeline-title">
     <div class="text-center">
         <h2 id="timeline-title" class="ripple">{{ 'The ' ~ active_season ~ ' Season' if active_season else 'Our Season' }}</h2>
     </div>

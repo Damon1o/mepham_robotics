@@ -1526,28 +1526,6 @@ footer::before {
 
 /* --- ANIMATIONS --- */
 
-/* Fade In Animation */
-/* Hidden only once scripts are known to run (theme.js puts `js` on <html> and takes it
-   back if the observer in script.js never starts). Without that guard a blocked or
-   failed script left most of every page blank. */
-.js .fade-in-section {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity var(--transition-slow), transform var(--transition-slow);
-}
-
-.js .fade-in-section.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media print {
-    .js .fade-in-section {
-        opacity: 1;
-        transform: none;
-    }
-}
-
 /* Shimmer Effect */
 .shimmer {
     background: linear-gradient(120deg,

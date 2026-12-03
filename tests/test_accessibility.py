@@ -95,13 +95,10 @@ def test_roster_names_follow_the_section_heading(client, db):
 
 # --- Motion and scripts ---------------------------------------------------------------------
 
-def test_sections_are_only_hidden_when_scripts_run():
-    css = (CSS / 'styles.css').read_text(encoding='utf-8')
-    assert '.js .fade-in-section {' in css
-    assert not re.search(r'^\.fade-in-section\s*\{', css, re.M)
-    theme = (JS / 'theme.js').read_text(encoding='utf-8')
-    assert "classList.add('js')" in theme and 'MephamRevealReady' in theme
-    assert 'window.MephamRevealReady = true' in (JS / 'script.js').read_text(encoding='utf-8')
+def test_sections_never_wait_for_a_scroll_to_appear():
+    # Fading every section in on scroll hid content until it was reached and read as a template.
+    for path in list(CSS.rglob('*.css')) + list(JS.glob('*.js')) + list((ROOT / 'templates').rglob('*.html')):
+        assert 'fade-in-section' not in path.read_text(encoding='utf-8'), path
 
 
 def test_device_reduced_motion_setting_is_honoured():

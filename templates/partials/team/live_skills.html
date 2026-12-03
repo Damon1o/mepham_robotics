@@ -1,6 +1,6 @@
 {% if live_enabled %}
 <!-- LIVE SKILLS (filled by static/js/team.js; removed if there is no live data) -->
-<section id="skills-panel" class="skills-panel fade-in-section" data-live-url="{{ url_for('team_live_data', team_number=team.team_number, season=active_season) }}"
+<section id="skills-panel" class="skills-panel" data-live-url="{{ url_for('team_live_data', team_number=team.team_number, season=active_season) }}"
     aria-live="polite" aria-busy="true" hidden>
     <div class="skills-inner">
         <h2 class="ripple">Skills This Season</h2>
