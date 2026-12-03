@@ -27,13 +27,13 @@ def uploaded(db, *urls, at=None):
 # --- Defaults reproduce the site as it was -------------------------------------------------
 
 @pytest.mark.parametrize('path,expected', [
-    ('/', ['Mepham Robotics', 'Build. Code. Compete.', 'Learn More', 'Next Competition In:', 'Team Gallery',
+    ('/', ['Mepham Robotics', 'Build. Code. Compete.', 'About the club', 'Next Competition In:', 'Team Gallery',
            'Want to Support Us?']),
-    ('/about', ['Who We Are', 'student-led robotics club', 'What We Stand For', 'Perseverance', 'Team Moments',
+    ('/about', ['Who We Are', 'student-led robotics club', 'How We Work', 'Teach the next class', 'Team Moments',
                 'Take Safety Quiz']),
-    ('/contact', ['Talk to the builders.', 'Tuesday &amp; Friday · 3:00–5:00 PM', 'Room LL01, Wellington C. Mepham HS',
+    ('/contact', ['Send us a message', 'Tuesday &amp; Friday · 3:00–5:00 PM', 'Room LL01, Wellington C. Mepham HS',
                   'damlin@bmchsd.com', 'How do I join the robotics club?', 'href="/donate"']),
-    ('/donate', ['Support Our Mission', 'Bronze Sponsor', 'Logo on robot', 'Buys a VEX motor',
+    ('/donate', ['Donate online', 'Bronze Sponsor', 'Logo on robot', 'Buys a VEX motor',
                  'Become a Corporate Sponsor']),
     ('/achievements', ['All-Time VEX V5 Competition Awards']),
 ])
@@ -72,8 +72,8 @@ def test_saving_the_default_removes_the_override(admin, db):
 def test_reset_puts_the_original_back(admin, db):
     save(admin, 'contact.form_title', 'Say hi')
     resp = admin.post('/admin/api/site/reset', json={'key': 'contact.form_title'})
-    assert resp.get_json()['value'] == 'Talk to the builders.'
-    assert 'Talk to the builders.' in admin.get('/contact').get_data(as_text=True)
+    assert resp.get_json()['value'] == 'Send us a message'
+    assert 'Send us a message' in admin.get('/contact').get_data(as_text=True)
 
 
 @pytest.mark.parametrize('key,value', [

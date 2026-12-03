@@ -230,7 +230,7 @@ SECTIONS = (
         Field('team_number', 'text', 'VEX team number', '77628', max=12, pattern=r'[A-Za-z0-9-]+',
               group='Search & AI'),
         Field('ai_summary', 'textarea', 'How the club describes itself',
-              'Mepham Robotics is a world-class, student-led robotics team from Wellington C. Mepham High School in '
+              'Mepham Robotics is a student-led robotics team from Wellington C. Mepham High School in '
               'Bellmore, Long Island, New York. Our VEX V5 teams design, build and program competition robots '
               'year-round, and the club is open to every Mepham student with no experience needed.',
               max=600, group='Search & AI',
@@ -262,7 +262,7 @@ SECTIONS = (
               hint='{tagline} uses the club tagline from Club details.'),
         Field('hero_image', 'image', 'Background photo', None, group='Top of the page',
               hint='Wide photos work best. Leave empty for the standard photo.'),
-        Field('cta_primary_label', 'text', 'First button', 'Learn More', max=24, group='Top of the page'),
+        Field('cta_primary_label', 'text', 'First button', 'About the club', max=24, group='Top of the page'),
         Field('cta_primary_url', 'link', 'First button link', '/about', max=300, group='Top of the page'),
         Field('cta_secondary_label', 'text', 'Second button', 'Support Us', max=24, group='Top of the page'),
         Field('cta_secondary_url', 'link', 'Second button link', '/donate', max=300, group='Top of the page'),
@@ -272,7 +272,7 @@ SECTIONS = (
               group='Countdown & events'),
         Field('events_heading', 'text', 'Events heading', 'Upcoming Events', max=60, group='Countdown & events'),
         Field('events_empty', 'text', 'When there are no events',
-              'No upcoming events scheduled at this time. Check back soon!', max=160, group='Countdown & events'),
+              'Nothing on the calendar yet.', max=160, group='Countdown & events'),
         Field('show_latest', 'toggle', 'Show "Latest from the club"', True, group='Sections',
               hint='Cards for the last competition, awards, the newest alumni and the last fundraiser, '
                    'built from the rest of the site. Hidden when fewer than two have anything to show.'),
@@ -293,7 +293,7 @@ SECTIONS = (
         Field('donate_button', 'text', 'Donation button', 'Donate Now', max=24, group='Sections'),
         Field('meta_description', 'textarea', 'Search description',
               '{club_name} (VEX Team {team_number}): student robotics in {town}, Long Island, NY. We build, code '
-              'and compete in VEX V5 Robotics. Join the legacy.', max=200, group='Search & sharing'),
+              'and compete in VEX V5 Robotics.', max=200, group='Search & sharing'),
     ), page='index', blurb='Hero, countdown, sections'),
 
     Section('fundraisers', 'Fundraisers', 'piggy-bank', (
@@ -302,7 +302,7 @@ SECTIONS = (
         Field('heading', 'text', 'Heading', 'Next Fundraiser', max=60, required=True, group='Homepage section'),
         Field('more_heading', 'text', 'Heading for the rest', 'More Ways to Help', max=60, group='Homepage section'),
         Field('empty_text', 'text', 'When there are no fundraisers',
-              'No fundraisers right now. Check back soon!', max=160, group='Homepage section'),
+              'No fundraisers planned right now.', max=160, group='Homepage section'),
         Field('show_progress', 'toggle', 'Show progress bars', True, group='Homepage section',
               hint='Only for fundraisers with a goal.'),
         Field('max_shown', 'number', 'How many to show', 4, min_value=1, max_value=FUNDRAISERS_MAX,
@@ -360,20 +360,16 @@ SECTIONS = (
               'building real robots.\n\nOur teams work year-round to design, build, and program a robot for '
               'each season\'s game, then test it against other schools at tournaments.',
               max=2000, group='Who we are'),
-        Field('values_heading', 'text', 'Heading', 'What We Stand For', max=60, group='Values'),
+        Field('values_heading', 'text', 'Heading', 'How We Work', max=60, group='Values'),
         Field('values', 'list', 'Value cards', [
-            _card('target', 'Excellence', 'We hold every part of the robot to a high standard, from mechanical '
-                  'design to autonomous programming.'),
-            _card('lightbulb', 'Innovation', 'We try unusual ideas, prototype them quickly, and keep what '
+            _card('bot', 'Students build it', 'Students design, wire, program and drive every robot. Advisors '
+                  'answer questions; they do not touch the robot.'),
+            _card('lightbulb', 'Prototype first', 'We try unusual ideas, prototype them quickly, and keep what '
                   'works.'),
-            _card('handshake', 'Collaboration', 'Every robot is a group effort. We solve problems together, and '
-                  'we give back to our school and local community.'),
-            _card('mountain', 'Perseverance', 'We embrace challenges and learn from failures, constantly improving '
-                  'our robots and ourselves.'),
-            _card('scale', 'Integrity', 'We compete with honesty and fairness, upholding the highest standards of '
-                  'sportsmanship.'),
-            _card('graduation-cap', 'Mentorship', 'Experienced members teach new members, so everyone keeps '
-                  'learning.'),
+            _card('notebook-pen', 'Write it down', 'Every design change goes in the engineering notebook: what we '
+                  'tried, what broke and what we changed.'),
+            _card('graduation-cap', 'Teach the next class', 'Experienced members teach new members, so the club '
+                  'keeps its skills when seniors graduate.'),
         ], items=CARD_ITEMS, max_items=9, group='Values'),
         Field('subteams_heading', 'text', 'Heading', 'Our Sub-Teams', max=60, group='Sub-teams'),
         Field('subteams', 'list', 'Sub-team cards', [
@@ -387,8 +383,8 @@ SECTIONS = (
                    'everyone on it.'),
         Field('culture_heading', 'text', 'Heading', 'Culture & Safety', max=60, group='Culture'),
         Field('culture', 'list', 'Culture cards', [
-            _card('globe', 'Diversity & Inclusion', '{short_name} welcomes students of all backgrounds into '
-                  'STEM. Different perspectives lead to better engineering and a stronger community.'),
+            _card('globe', 'Open to everyone', 'Any {school_short} student can join, in any grade and with no '
+                  'experience. There is no membership fee.'),
             _card('hard-hat', 'Team Safety Captain', 'Our Safety Captain makes sure everyone follows safety '
                   'protocols, manages the safety manual, and runs regular workshop inspections.',
                   'Take Safety Quiz', '/safety-quiz'),
@@ -401,13 +397,13 @@ SECTIONS = (
 
     Section('donate', 'Donate page', 'heart-handshake', (
         Field('hero_title', 'text', 'Big title', 'Support Us', max=40, required=True, group='Top of the page'),
-        Field('hero_tagline', 'text', 'Tagline', 'Help Build The Future', max=80, group='Top of the page'),
+        Field('hero_tagline', 'text', 'Tagline', 'Parts, travel and entry fees', max=80, group='Top of the page'),
         Field('hero_image', 'image', 'Background photo', None, group='Top of the page'),
         Field('givebutter_id', 'text', 'Givebutter campaign ID', os.getenv('GIVEBUTTER_CAMPAIGN_ID', ''), max=40,
               group='Online donations', pattern=r'[A-Za-z0-9_-]+',
               hint='The code at the end of your Givebutter campaign link. Leave empty to show the email fallback.'),
-        Field('intro_heading', 'text', 'Heading', 'Support Our Mission', max=60, group='Online donations'),
-        Field('intro_subheading', 'text', 'Subheading', 'Every Donation Makes a Difference', max=80,
+        Field('intro_heading', 'text', 'Heading', 'Donate online', max=60, group='Online donations'),
+        Field('intro_subheading', 'text', 'Subheading', 'Any amount pays for real parts', max=80,
               group='Online donations'),
         Field('intro_body', 'textarea', 'Text',
               'Your donation pays for competition registration, new parts and equipment, and travel to '
@@ -452,31 +448,31 @@ SECTIONS = (
         Field('show_inquiry', 'toggle', 'Show the sponsor inquiry form', True, group='Sponsors'),
         Field('inquiry_heading', 'text', 'Inquiry heading', 'Become a Corporate Sponsor', max=60, group='Sponsors'),
         Field('sponsors_heading', 'text', 'Sponsor list heading', 'Our Sponsors', max=60, group='Sponsors'),
-        Field('sponsors_empty', 'text', 'When there are no sponsors', 'Support our team and see your logo here!',
+        Field('sponsors_empty', 'text', 'When there are no sponsors', 'No sponsors yet. Yours could be the first logo here.',
               max=120, group='Sponsors'),
         Field('meta_description', 'textarea', 'Search description',
-              'Support {short_name} (Team {team_number}) through donations or corporate sponsorship. Help us build the '
-              'future.', max=200, group='Search & sharing'),
+              'Support {short_name} (Team {team_number}) through donations or corporate sponsorship. The money pays '
+              'for parts, travel and competition entry fees.', max=200, group='Search & sharing'),
     ), page='donate', blurb='Givebutter, levels, impact'),
 
     Section('contact', 'Contact page', 'mail', (
         Field('hero_title', 'text', 'Big title', 'Contact', max=40, required=True, group='Top of the page'),
         Field('hero_tagline', 'text', 'Tagline', 'Get In Touch', max=80, group='Top of the page'),
-        Field('form_title', 'text', 'Form heading', 'Talk to the builders.', max=60, group='Message form'),
+        Field('form_title', 'text', 'Form heading', 'Send us a message', max=60, group='Message form'),
         Field('reply_time', 'text', 'Reply promise', 'Usually within 48 hours', max=60, group='Message form'),
         Field('success_text', 'text', 'After sending', 'Message sent. Someone on the team will get back to you.',
               max=160, group='Message form'),
         Field('join_title', 'text', 'Title', 'Future member', max=24, group='"Future member" option'),
         Field('join_subtitle', 'text', 'Subtitle', 'Joining the team', max=30, group='"Future member" option'),
         Field('join_lede', 'textarea', 'Guidance',
-              "Tell us your grade and what you're curious about — building, coding, driving, or design. No "
+              "Tell us your grade and what you want to try: building, coding, driving or design. No "
               'experience needed, and you can join mid-season.', max=240, group='"Future member" option'),
         Field('join_label', 'text', 'Message label', 'What would you like to know?', max=60,
               group='"Future member" option'),
         Field('sponsor_title', 'text', 'Title', 'Sponsor', max=24, group='"Sponsor" option'),
         Field('sponsor_subtitle', 'text', 'Subtitle', 'Funding or parts', max=30, group='"Sponsor" option'),
         Field('sponsor_lede', 'textarea', 'Guidance',
-              'Let us know what you have in mind — funding, parts, machining time, or mentoring. We can send the '
+              'Tell us what you have in mind: funding, parts, machining time or mentoring. We can send the '
               "sponsorship packet and this season's budget.", max=240, group='"Sponsor" option'),
         Field('sponsor_label', 'text', 'Message label', 'What would you like to support?', max=60,
               group='"Sponsor" option'),
@@ -488,23 +484,20 @@ SECTIONS = (
         Field('general_label', 'text', 'Message label', 'How can we help?', max=60, group='"Everyone else" option'),
         Field('findus_heading', 'text', 'Heading', '{room}, after the last bell.', max=80, group='Find us'),
         Field('findus_body', 'textarea', 'Text',
-              "We're in the tech wing at {school} in North Bellmore. Walk in during any {days_or} meeting — no "
-              'appointment, no experience, nothing to bring.', max=500, group='Find us'),
+              "We're in the tech wing at {school} in North Bellmore. Walk in during any {days_or} meeting. You "
+              'do not need an appointment or any experience.', max=500, group='Find us'),
         Field('faq', 'list', 'Questions', [
             {'q': 'How do I join the robotics club?',
-             'a': 'Just show up to any of our meetings. We welcome students of all skill levels. You can also email '
-                  'us or talk to your guidance counselor.'},
+             'a': 'Come to any meeting. You can also email us or ask your guidance counselor.'},
             {'q': 'Do I need prior experience?',
-             'a': 'No experience required. We teach everything from basic mechanics to advanced programming. '
-                  'Everyone starts somewhere.'},
+             'a': 'No. Experienced members teach new members everything from basic mechanics to programming.'},
             {'q': 'What is the time commitment?',
              'a': 'We meet every {days} during the school year. Before competitions, there may be additional '
                   'practice sessions on weekends.'},
             {'q': 'Is there a membership fee?',
-             'a': 'No, there is no membership fee to join the {club_name}. All students are welcome to '
-                  'join for free.'},
+             'a': 'No. Joining the {club_name} is free.'},
             {'q': 'How can my company sponsor the team?',
-             'a': "We'd love to hear from you. See the [support page](/donate) for sponsorship levels, or send us a "
+             'a': "See the [support page](/donate) for sponsorship levels, or send us a "
                   'message using the form above.'},
             {'q': 'What does a sponsorship actually pay for?',
              'a': 'Competition registration, V5 parts and spares, tools, travel to events, and the materials '
@@ -598,7 +591,7 @@ SECTIONS = (
         Field('cta_show', 'toggle', 'Show the "Interested?" band', True, group='Interested? band'),
         Field('cta_heading', 'text', 'Band heading', 'Interested?', max=60, group='Interested? band'),
         Field('cta_body', 'textarea', 'Band text',
-              "Mepham students can join any time — no experience needed. Come find us in the shop, or reach out "
+              "Mepham students can join any time with no experience. Come find us in the shop, or send a message "
               "and we'll show you around.", max=300, group='Interested? band'),
         Field('cta_button', 'text', 'Band button', 'Join the Club', max=24, group='Interested? band'),
     ), blurb='Shared copy on every team page'),
@@ -660,7 +653,7 @@ SECTIONS = (
         Field('hero_tagline', 'text', 'Tagline', 'Where our builders, coders and drivers went next', max=80,
               group='Top of the page'),
         Field('hero_image', 'image', 'Background photo', None, group='Top of the page'),
-        Field('intro_heading', 'text', 'Heading', 'From the shop to everywhere', max=60, group='Introduction'),
+        Field('intro_heading', 'text', 'Heading', 'Where they went', max=60, group='Introduction'),
         Field('intro_body', 'textarea', 'Text',
               'Every season, members leave {short_name} with real engineering, teamwork and competition '
               'experience. Here is where they took it.', max=400, group='Introduction'),
@@ -695,7 +688,7 @@ SECTIONS = (
         Field('update_body', 'textarea', 'Text',
               "Tell us where you landed and what you're up to. We'll add you to the wall.", max=300,
               group='Send an update'),
-        Field('join_heading', 'text', 'Heading', 'Your path starts here', max=60, group='Join and give'),
+        Field('join_heading', 'text', 'Heading', 'Join the club', max=60, group='Join and give'),
         Field('join_body', 'textarea', 'Text',
               '{school_short} students can join any time, no experience needed. Every name on this page started '
               'in {room}.', max=300, group='Join and give'),
@@ -722,8 +715,8 @@ SECTIONS = (
         Field('enabled', 'toggle', 'Show the chat bubble', True,
               hint='Also hidden automatically when the assistant has no API key.'),
         Field('greeting', 'textarea', 'Greeting',
-              "Hi there! I'm Steven. I can provide you with information on the {club_name}, which focuses "
-              'on building, coding, and competing in robotics. How can I assist you today?', max=300),
+              "I'm Steven, the {short_name} assistant. Ask about meetings, joining, competitions or "
+              'sponsorship.', max=300),
         Field('knowledge', 'textarea', 'Extra facts for the assistant', '', max=2000,
               hint='Plain sentences the assistant should know, like tryout dates. Never shown on the page.'),
     ), blurb='Greeting and knowledge'),

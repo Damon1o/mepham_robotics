@@ -44,7 +44,7 @@
 {% endif %}
 {% if f.link_url and not link_closed(f.link_url) %}
 <a class="{{ 'cta-donate-btn fundraiser-cta' if big else 'fundraiser-link' }}" href="{{ f.link_url }}"
-    {%- if f.link_url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ f.link_label or 'Learn more' }}</a>
+    {%- if f.link_url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ f.link_label or 'Fundraiser details' }}</a>
 {% endif %}
 {%- endmacro %}
 {% block content %}
