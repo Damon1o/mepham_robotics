@@ -25,6 +25,7 @@ VOYAGE = (STATIC / 'js' / 'voyage.js').read_text(encoding='utf-8')
 # --- The voyage (homepage club numbers) ---------------------------------------------
 
 def test_voyage_wraps_the_club_numbers(client, db):
+    db['site_metadata'].insert_one({'_id': 'global_stats', 'hours_built': 40})
     page = client.get('/').get_data(as_text=True)
     section = page[page.index('data-voyage'):page.index('</section>', page.index('data-voyage'))]
     assert section.count('data-voyage-stop') == 4

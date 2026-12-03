@@ -37,7 +37,8 @@ def test_auto_stats_count_current_rosters_and_club_awards(db):
     db['awards'].insert_many([{'title': 'A', 'count': 2}, {'title': 'B', 'count': 3},
                               {'title': 'A', 'team_number': '1A', 'count': 9}])
     with app_module.app.test_request_context('/'):
-        assert app_module.compute_auto_stats() == {'teams_count': 2, 'members_count': 3, 'awards_count': 5}
+        assert app_module.compute_auto_stats() == {'teams_count': 2, 'members_count': 3, 'awards_count': 5,
+                                                   'hours_built': 0}
 
 
 def test_auto_mode_drives_the_homepage(admin, db):
@@ -51,8 +52,25 @@ def test_auto_mode_drives_the_homepage(admin, db):
     assert '<div class="stat-number">9</div>' in page          # members: still typed
 
 
-def test_hours_cannot_be_automatic(admin):
-    assert admin.post('/admin/api/stats', json={'field': 'hours_built', 'mode': 'auto'}).status_code == 400
+def test_auto_hours_add_up_the_sign_in_sheet(admin, db):
+    at = datetime.datetime(2026, 11, 4, 15, 0)
+    db['attendance'].insert_many([
+        {'user_id': 'a', 'day': '2026-11-04', 'in_at': at, 'out_at': at + datetime.timedelta(hours=2)},
+        {'user_id': 'b', 'day': '2026-11-04', 'in_at': at, 'out_at': at + datetime.timedelta(minutes=90)},
+        {'user_id': 'c', 'day': '2026-11-04', 'in_at': at, 'out_at': None},     # never signed out
+    ])
+    resp = admin.post('/admin/api/stats', json={'field': 'hours_built', 'mode': 'auto'})
+    assert resp.get_json() == {'ok': True, 'mode': 'auto', 'value': 3}
+    assert '<div class="stat-number">3</div>' in admin.get('/').get_data(as_text=True)
+
+
+def test_homepage_hides_hours_until_there_are_some(client, db):
+    db['site_metadata'].insert_one({'_id': 'global_stats', 'teams_count': 2, 'hours_built': 0})
+    page = client.get('/').get_data(as_text=True)
+    assert 'Hours Built' not in page
+    db['site_metadata'].update_one({'_id': 'global_stats'}, {'$set': {'hours_built': 1250}})
+    page = client.get('/').get_data(as_text=True)
+    assert '<div class="stat-number">1,250</div>' in page and '+</div>' not in page
 
 
 def test_live_numbers_refresh_after_roster_changes(admin, db, make_user):

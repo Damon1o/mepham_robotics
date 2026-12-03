@@ -2054,6 +2054,7 @@ def _attendance_action(user, action):
         db['attendance'].update_one({'_id': row['_id']}, {'$set': {'out_at': now}})
     elif row:
         db['attendance'].update_one({'_id': row['_id']}, {'$set': {'out_at': None}})
+    refresh_auto_stats()
     return ''
 
 
@@ -2125,6 +2126,7 @@ def api_hub_attendance_edit():
         db['attendance'].delete_one(dict(query, user_id=uids[0]))
     else:
         return _json_error('Sign in, sign out, change times or remove.')
+    refresh_auto_stats()
     who = ', '.join(names[u] for u in uids)
     log_activity('attendance', f"{user['username']} {action} {who} for {day.isoformat()}",
                  user=user['username'], details={'day': day.isoformat(), 'user_ids': uids, 'action': action})
@@ -2742,12 +2744,15 @@ def signup():
 
 
 # --- Club numbers ---------------------------------------------------------------
-# The homepage shows four numbers. Each of the first three can be typed in
-# ("manual") or follow the database ("auto"). The live counts are cached on
-# the global_stats document, so the homepage still reads a single document.
+# The homepage shows four numbers. Each can be typed in ("manual") or follow
+# the database ("auto"). The live counts are cached on the global_stats
+# document, so the homepage still reads a single document.
 
 STAT_FIELDS = ('teams_count', 'members_count', 'awards_count', 'hours_built')
-AUTO_STAT_FIELDS = ('teams_count', 'members_count', 'awards_count')
+AUTO_STAT_FIELDS = ('teams_count', 'members_count', 'awards_count', 'hours_built')
+# Hours only count from the sign-in sheet, so a typed total that includes earlier
+# seasons is expected to differ and is not flagged on the dashboard.
+DRIFT_STAT_FIELDS = ('teams_count', 'members_count', 'awards_count')
 STAT_LIMITS = {'teams_count': 999, 'members_count': 9_999, 'awards_count': 9_999, 'hours_built': 1_000_000}
 STAT_LABELS = {'teams_count': 'Teams', 'members_count': 'Members', 'awards_count': 'Awards',
                'hours_built': 'Hours built'}
@@ -2766,8 +2771,17 @@ def _newest_season_docs(query=None):
     return newest
 
 
+def attendance_hours():
+    """Whole member-hours on the meeting sign-in sheet: every row signed both in and out."""
+    seconds = 0
+    for row in db['attendance'].find({'in_at': {'$ne': None}, 'out_at': {'$ne': None}}, {'in_at': 1, 'out_at': 1}):
+        if row['out_at'] > row['in_at']:
+            seconds += (row['out_at'] - row['in_at']).total_seconds()
+    return int(seconds // 3600)
+
+
 def compute_auto_stats():
-    """Live club numbers: listed robot teams, people on current rosters, and club award totals.
+    """Live club numbers: listed robot teams, people on current rosters, club award totals and sign-in hours.
 
     Groups aren't teams, but their people count; someone on a team and in Media counts once.
     """
@@ -2779,6 +2793,7 @@ def compute_auto_stats():
         'teams_count': sum(not is_group(t) for t in current.values()),
         'members_count': len(people),
         'awards_count': sum(int(a.get('count') or 0) for a in awards),
+        'hours_built': attendance_hours(),
     }
 
 
@@ -2866,7 +2881,7 @@ def _attention_items(pending, counts, past_events, upcoming, teams, stats_doc, a
         add('users', f'{names(empty)} {"has" if len(empty) == 1 else "have"} an empty roster', 'users',
             'Add people', target='roster')
     modes = stats_doc.get('modes') or {}
-    drift = [STAT_LABELS[f].lower() for f in AUTO_STAT_FIELDS
+    drift = [STAT_LABELS[f].lower() for f in DRIFT_STAT_FIELDS
              if modes.get(f) != 'auto' and auto and stats_doc.get(f, 0) != auto.get(f, 0)]
     if drift:
         listed = drift[0] if len(drift) == 1 else ', '.join(drift[:-1]) + ' and ' + drift[-1]
