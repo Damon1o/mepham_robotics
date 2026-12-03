@@ -1304,8 +1304,19 @@ def index():
     home = site().home
     return render_template('index.html', active_page='index', stats=stats,
                            competition=competition, upcoming_events=upcoming_events, fundraisers=fundraisers,
+                           countdown=countdown_parts(competition['date'], club_now()) if competition else None,
                            latest=home_latest() if home.show_latest else [],
                            live_event=live_competition() if home.show_live and robotevents.get_token() else None)
+
+
+def countdown_parts(when, now):
+    """Days, hours, minutes and seconds until `when`, two digits each, so the homepage countdown
+    shows the real numbers before (or without) script.js taking over the ticking."""
+    left = max(0, int((when - now).total_seconds()))
+    days, left = divmod(left, 86400)
+    hours, left = divmod(left, 3600)
+    minutes, seconds = divmod(left, 60)
+    return {'days': f'{days:02d}', 'hours': f'{hours:02d}', 'minutes': f'{minutes:02d}', 'seconds': f'{seconds:02d}'}
 
 
 def next_competition(now):

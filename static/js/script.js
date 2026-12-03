@@ -900,7 +900,8 @@ function showToast(message, type = 'info') {
     const dateStr = dateEl.dataset.countdownDate;
     const countDownDate = new Date(dateStr).getTime();
 
-    const updateTimer = setInterval(function () {
+    // The server already filled in the numbers; tick straight away so they never jump a second later.
+    const tick = function () {
         const now = new Date().getTime();
         const distance = countDownDate - now;
 
@@ -921,10 +922,12 @@ function showToast(message, type = 'info') {
             clearInterval(updateTimer);
             const day = document.createElement('h3');
             day.className = 'countdown-today';
-            day.textContent = 'COMPETITION DAY!';
+            day.textContent = 'Competition day';
             document.querySelector('.countdown-container').replaceChildren(day);
         }
-    }, 1000);
+    };
+    const updateTimer = setInterval(tick, 1000);
+    tick();
 })();
 /* ============================================
    SITE SEARCH

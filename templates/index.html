@@ -86,19 +86,19 @@
     </div>
     <div class="countdown-container">
         <div class="countdown-item">
-            <span id="days" class="countdown-number">00</span>
+            <span id="days" class="countdown-number">{{ countdown.days if countdown else '00' }}</span>
             <span class="countdown-label">Days</span>
         </div>
         <div class="countdown-item">
-            <span id="hours" class="countdown-number">00</span>
+            <span id="hours" class="countdown-number">{{ countdown.hours if countdown else '00' }}</span>
             <span class="countdown-label">Hours</span>
         </div>
         <div class="countdown-item">
-            <span id="minutes" class="countdown-number">00</span>
+            <span id="minutes" class="countdown-number">{{ countdown.minutes if countdown else '00' }}</span>
             <span class="countdown-label">Mins</span>
         </div>
         <div class="countdown-item">
-            <span id="seconds" class="countdown-number">00</span>
+            <span id="seconds" class="countdown-number">{{ countdown.seconds if countdown else '00' }}</span>
             <span class="countdown-label">Secs</span>
         </div>
     </div>
