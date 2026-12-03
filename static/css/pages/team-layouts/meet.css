@@ -4,8 +4,8 @@
 
 /* Shorter than the Classic hero: the roster right under it is the main event. */
 .crew-header {
-    background: linear-gradient(135deg, rgba(148, 69, 71, 0.88) 0%, rgba(90, 0, 0, 0.94) 100%),
-        var(--team-hero-image) center/cover;
+    background: var(--hero-scrim),
+        var(--team-hero-image) center/cover, var(--maroon-dark);
     color: #fff;
     padding: 6.5rem var(--spacing-md) var(--spacing-lg);
     border-bottom: 4px solid var(--accent-gold);
@@ -237,7 +237,7 @@
 
     .team-layout--meet .roster-card {
         padding: 0.5rem 0.5rem var(--spacing-sm);
-        box-shadow: 5px 5px 0px rgba(148, 69, 71, 0.2);
+        box-shadow: var(--shadow-card);
     }
 
     .team-layout--meet .roster-initials {

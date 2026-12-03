@@ -161,12 +161,12 @@
     align-items: center;
     gap: 1.75rem;
     padding: 2.25rem 2.5rem;
-    border: 3px solid var(--pf-edge);
+    border: 1px solid var(--card-line);
     border-radius: 22px;
     background:
         radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.09) 1px, transparent 0) 0 0 / 18px 18px,
         linear-gradient(135deg, var(--maroon-light) 0%, var(--maroon-dark) 60%, #4a0000 100%);
-    box-shadow: 8px 8px 0 var(--pf-edge);
+    box-shadow: var(--shadow-card);
     color: #fff;
     overflow: hidden;
 }
@@ -204,7 +204,7 @@
     border-radius: 28px;
     background: var(--avatar-bg, var(--accent-gold));
     color: var(--avatar-ink, var(--ink-on-gold));
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-card);
     font-family: var(--font-display);
     font-size: 3.2rem;
     font-weight: 700;
@@ -260,11 +260,11 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.35rem 0.8rem 0.35rem 0.55rem;
-    border: 2px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 999px;
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
     font-size: 0.92rem;
     text-decoration: none;
     transition: transform var(--transition-fast);
@@ -322,11 +322,11 @@
 
 .pf-stat {
     padding: 0.7rem 0.9rem;
-    border: 2px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 14px;
     background: #fff;
     color: #1a1414;
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
 }
 
 .pf-stat:nth-child(odd) {
@@ -463,13 +463,13 @@ button.pf-visibility[aria-busy="true"] {
     column-gap: 0.9rem;
     align-items: center;
     padding: 1rem 1.1rem;
-    border: 3px solid var(--pf-edge);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
     background:
         linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%) -200% 0 / 250% 100% no-repeat,
         linear-gradient(160deg, #ffe55c 0%, var(--accent-gold) 55%, #e6b800 100%);
     color: var(--ink-on-gold);
-    box-shadow: 5px 5px 0 var(--pf-edge);
+    box-shadow: var(--shadow-card);
     animation: pf-shine 5s ease-in-out 1s infinite;
 }
 
@@ -484,7 +484,7 @@ button.pf-visibility[aria-busy="true"] {
     place-items: center;
     width: 2.8rem;
     height: 2.8rem;
-    border: 2px solid #1a1a1a;
+    border: 1px solid var(--card-line);
     border-radius: 50%;
     background: #1a1a1a;
     color: var(--accent-gold);
@@ -533,10 +533,10 @@ button.pf-visibility[aria-busy="true"] {
 
 .pf-card {
     padding: 1.6rem;
-    border: 3px solid var(--pf-edge);
+    border: 1px solid var(--card-line);
     border-radius: 18px;
     background: var(--pf-paper);
-    box-shadow: 8px 8px 0 var(--pf-shadow);
+    box-shadow: var(--shadow-card);
     scroll-margin-top: 5rem;
 }
 
@@ -562,7 +562,7 @@ button.pf-visibility[aria-busy="true"] {
     border-radius: 12px;
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    box-shadow: 3px 3px 0 var(--pf-edge);
+    box-shadow: var(--shadow-card);
 }
 
 .pf-card-icon svg {
@@ -785,8 +785,8 @@ button.pf-visibility[aria-busy="true"] {
 .pf-team:hover,
 .pf-team:focus-visible {
     border-color: var(--pf-edge);
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--pf-edge);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .pf-team-badge {
@@ -986,7 +986,7 @@ button.pf-visibility[aria-busy="true"] {
 /* A little glass-fronted case per team. */
 .pf-case {
     padding: 0.9rem 1rem;
-    border: 3px solid var(--pf-edge);
+    border: 1px solid var(--card-line);
     border-radius: 14px;
     background: linear-gradient(180deg, var(--pf-soft) 0%, var(--pf-paper) 100%);
 }
@@ -1052,7 +1052,7 @@ button.pf-visibility[aria-busy="true"] {
     border: 2px solid var(--pf-edge);
     border-radius: 6px;
     background: var(--pf-paper);
-    box-shadow: 4px 4px 0 var(--pf-shadow);
+    box-shadow: var(--shadow-card);
     transition: transform var(--transition-fast);
 }
 
@@ -1626,7 +1626,7 @@ button.pf-visibility[aria-busy="true"] {
 
 [data-theme="dark"] .pf-hero {
     border-color: #2a0000;
-    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-card);
 }
 
 [data-theme="dark"] .pf-team-badge {

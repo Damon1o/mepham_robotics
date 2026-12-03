@@ -136,7 +136,7 @@
     text-transform: uppercase;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 2px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 999px;
     padding: 0.15rem 0.7rem;
 }
@@ -273,12 +273,12 @@
     text-align: left;
     padding: var(--spacing-sm);
     border-radius: 12px;
-    box-shadow: 5px 5px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
 }
 
 .team-layout--scoreboard .roster-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 7px 7px 0px rgba(148, 69, 71, 0.25);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .team-layout--scoreboard .roster-photo,

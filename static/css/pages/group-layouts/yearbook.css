@@ -16,7 +16,7 @@
     display: block;
     aspect-ratio: 1;
     width: 100%;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 10px;
     overflow: hidden;
     background: var(--maroon-dark);
@@ -62,9 +62,9 @@
     align-items: center;
     padding: var(--spacing-sm);
     background: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
-    box-shadow: 8px 8px 0 var(--accent-gold);
+    box-shadow: var(--shadow-card);
 }
 
 .gy-lead .gy-portrait {
@@ -121,13 +121,13 @@
 }
 
 .gy-tile .gy-portrait {
-    box-shadow: 5px 5px 0 rgba(148, 69, 71, 0.25);
+    box-shadow: var(--shadow-card);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .gy-tile:hover .gy-portrait {
-    transform: translate(-3px, -3px);
-    box-shadow: 8px 8px 0 rgba(148, 69, 71, 0.3);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .gy-tile h3 {
@@ -172,7 +172,7 @@
     width: 30px;
     height: 30px;
     margin-top: 0.1rem;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 8px;
     background: #fff;
     display: grid;

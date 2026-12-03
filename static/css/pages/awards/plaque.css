@@ -21,9 +21,9 @@
     background:
         repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 9px),
         linear-gradient(135deg, var(--plaque-wood-light), var(--plaque-wood));
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 18px;
-    box-shadow: 10px 10px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
 }
 
 .plaque-plate {

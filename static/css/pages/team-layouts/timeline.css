@@ -60,16 +60,16 @@
 
 .tl-card {
     background: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
-    box-shadow: 8px 8px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     transition: var(--transition-base);
 }
 
 .tl-card:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 11px 11px 0px rgba(148, 69, 71, 0.25);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .tl-item--milestone .tl-card {
@@ -102,7 +102,7 @@
 .tl-kind {
     margin-left: auto;
     padding: 0.1rem 0.6rem;
-    border: 2px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 999px;
     color: var(--text-dark);
     background: #fff;
@@ -165,7 +165,7 @@
 .tl-award {
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    border: 2px solid var(--text-dark);
+    border: 1px solid var(--card-line);
 }
 
 .tl-record {
@@ -189,7 +189,7 @@
     aspect-ratio: 1;
     padding: 0;
     overflow: hidden;
-    border: 2px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 8px;
     background: none;
     cursor: zoom-in;

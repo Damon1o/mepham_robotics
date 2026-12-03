@@ -26,22 +26,22 @@
     gap: var(--spacing-sm);
     align-items: flex-start;
     background: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 16px;
-    box-shadow: 6px 6px 0 rgba(148, 69, 71, 0.25);
+    box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .gm-goal:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0 rgba(148, 69, 71, 0.3);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
 }
 
 /* A finished goal reads at a glance: the tile itself turns gold. */
 .gm-goal--done {
     background: #fff8d6;
-    box-shadow: 6px 6px 0 var(--accent-gold);
+    box-shadow: var(--shadow-card);
 }
 
 .gm-goal-body {
@@ -95,13 +95,13 @@
 
 .gm-person .g-face--lg {
     margin-bottom: 0.3rem;
-    box-shadow: 5px 5px 0 rgba(148, 69, 71, 0.25);
+    box-shadow: var(--shadow-card);
 }
 
 /* Leads get a gold rim. */
 .gm-person--lead .g-face--lg {
     border-color: var(--accent-gold);
-    box-shadow: 5px 5px 0 var(--maroon-dark);
+    box-shadow: var(--shadow-card);
 }
 
 .gm-person h3 {

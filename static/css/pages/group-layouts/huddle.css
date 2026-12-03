@@ -22,13 +22,13 @@
     margin-bottom: var(--spacing-md);
     padding: var(--spacing-md);
     background: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 18px;
-    box-shadow: 6px 6px 0 rgba(148, 69, 71, 0.25);
+    box-shadow: var(--shadow-card);
 }
 
 .gh-card--lead {
-    box-shadow: 6px 6px 0 var(--maroon-dark);
+    box-shadow: var(--shadow-card);
 }
 
 /* A lead's name block sits on a gold strip across the top of the card. */
@@ -124,9 +124,9 @@
     padding: var(--spacing-lg) var(--spacing-md);
     background: var(--maroon-dark);
     color: #fff;
-    border: 3px solid var(--text-dark);
+    border: 1px solid var(--card-line);
     border-radius: 24px;
-    box-shadow: 8px 8px 0 var(--accent-gold);
+    box-shadow: var(--shadow-card);
 }
 
 .gh-grabs-inner {
@@ -192,7 +192,7 @@
 }
 
 [data-theme="dark"] .gh-card--lead {
-    box-shadow: 6px 6px 0 #d4a0a1;
+    box-shadow: var(--shadow-card);
 }
 
 [data-theme="dark"] .gh-card--lead .gh-who {
