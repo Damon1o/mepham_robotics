@@ -1,4 +1,5 @@
 """Admin-editable site content (api/site_content.py and the /admin/site editor)."""
+import datetime
 import io
 
 import pytest
@@ -145,6 +146,20 @@ def test_sections_can_be_hidden(admin):
 def test_countdown_hides_itself_with_no_events(admin):
     save(admin, 'home.countdown_mode', 'scheduled')
     assert 'countdown-section' not in admin.get('/').get_data(as_text=True)
+
+
+def test_countdown_parts_split_the_time_left():
+    now = datetime.datetime(2026, 12, 2, 20, 0, 0)
+    later = now + datetime.timedelta(days=37, hours=4, minutes=5, seconds=9)
+    assert app_module.countdown_parts(later, now) == {'days': '37', 'hours': '04', 'minutes': '05', 'seconds': '09'}
+    assert app_module.countdown_parts(now - datetime.timedelta(minutes=1), now)['days'] == '00'
+
+
+def test_countdown_is_filled_in_before_scripts_run(client, db):
+    db['competitions'].insert_one({'name': 'Kennedy Robotics Competition', 'kind': 'competition',
+                                   'date': app_module.club_now() + datetime.timedelta(days=12, hours=3)})
+    page = client.get('/').get_data(as_text=True)
+    assert '<span id="days" class="countdown-number">12</span>' in page
 
 
 def test_meeting_schedule_feeds_the_contact_page(admin):
