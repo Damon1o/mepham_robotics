@@ -45,7 +45,16 @@ db['competitions'].insert_many([
      'details': 'Doors at 7.', 'link': 'https://robotevents.com/x'},
     {'name': 'Library Robot Day', 'date': soon - dt.timedelta(days=7), 'location': 'Bellmore Library',
      'kind': 'outreach'},
+    # Over, so the homepage "Latest from the club" has a last competition.
+    {'name': 'Winter Scrimmage', 'date': soon - dt.timedelta(days=40), 'location': 'Mepham Gym', 'kind': 'competition'},
 ])
+# A club-wide award row and an upcoming fundraiser, so the homepage board fills both columns.
+db['awards'].insert_one({'title': 'Excellence Award', 'count': 2})
+db['site_metadata'].insert_one({'_id': 'site_content', 'values': {'fundraisers': {'entries': [{
+    'name': 'Bake Sale', 'starts': (soon + dt.timedelta(days=3)).strftime('%Y-%m-%dT%H:%M'), 'ends': '',
+    'location': 'Mepham High School', 'description': 'Cookies and cupcakes to help pay for parts.',
+    'image': None, 'link_label': '', 'link_url': '', 'goal': None, 'raised': None,
+    'featured': False, 'hidden': False}]}}})
 
 # Fixed id: scripts/a11y.mjs checks this member's page. Public, so it renders signed out,
 # and linked to Ada's roster card so the team page links to it.

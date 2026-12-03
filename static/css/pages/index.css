@@ -1314,3 +1314,127 @@
 [data-motion="reduce"] .countdown-section::after {
     animation: none;
 }
+
+/* --- HOME BOARD: events on the left, news and the next fundraiser on the right --- */
+.home-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--spacing-xl);
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: var(--spacing-xl) 2rem;
+}
+
+.home-board--solo {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 880px;
+}
+
+.home-board > .timeline {
+    padding: 0;
+    background: none;
+}
+
+.home-board h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    margin-bottom: var(--spacing-lg);
+}
+
+.home-board .timeline-wrapper {
+    max-width: none;
+}
+
+.home-board-news {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.home-board .latest-section {
+    padding: 0;
+}
+
+.home-board .latest-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    max-width: none;
+}
+
+.home-board .latest-card a {
+    padding: 1.1rem 1.2rem 1rem;
+}
+
+.home-board .latest-title {
+    font-size: 1.2rem;
+}
+
+/* The fundraiser sits in its own tinted panel under the news cards. */
+.home-board .fundraisers-section {
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-lg);
+    border-top: 0;
+    border-radius: 12px;
+}
+
+.home-board .fundraisers-section h2 {
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+    margin-bottom: var(--spacing-md);
+}
+
+.home-board .fundraiser-feature {
+    max-width: none;
+}
+
+.home-board .fundraiser-photo picture,
+.home-board .fundraiser-photo img {
+    min-height: 12rem;
+}
+
+.home-board .fundraiser-body {
+    padding: var(--spacing-md);
+}
+
+.home-board .fundraiser-body h3 {
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+}
+
+.home-board .fundraiser-description {
+    font-size: 0.95rem;
+}
+
+.home-board .fundraiser-cta {
+    padding: 0.7rem 1.4rem;
+    font-size: 0.95rem;
+}
+
+.home-board .fundraisers-more {
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
+    font-size: 1.2rem;
+}
+
+.home-board .fundraiser-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    max-width: none;
+}
+
+@media (max-width: 1000px) {
+    .home-board {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 880px;
+        gap: var(--spacing-xl);
+    }
+}
+
+@media (max-width: 600px) {
+    .home-board {
+        padding: var(--spacing-lg) 1rem;
+    }
+
+    .home-board .fundraiser-feature {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-board .fundraiser-photo {
+        border-right: 0;
+        border-bottom: 3px solid var(--text-dark);
+    }
+}

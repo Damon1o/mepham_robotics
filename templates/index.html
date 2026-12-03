@@ -123,6 +123,11 @@
 </section>
 {% endif %}
 
+{% set fr = site.fundraisers %}
+{% set show_fundraisers = fr.mode == 'always' or (fr.mode == 'scheduled' and fundraisers) %}
+{#- The board: upcoming events on the left, club news and the next fundraiser on the right.
+    With nothing for the right column, the events take the full width. -#}
+<div class="home-board{% if not (latest or show_fundraisers) %} home-board--solo{% endif %}">
 <section class="timeline">
     <h2>{{ home.events_heading }}</h2>
     <div class="timeline-wrapper">
@@ -163,6 +168,8 @@
     <p class="timeline-more"><a href="{{ url_for('events_page') }}">See the full calendar <i data-lucide="arrow-right" aria-hidden="true"></i></a></p>
 </section>
 
+{% if latest or show_fundraisers %}
+<div class="home-board-news">
 {% if latest %}
 <!-- LATEST FROM THE CLUB: built from the events, achievements, alumni and fundraisers -->
 <section class="latest-section" aria-labelledby="latest-heading">
@@ -183,8 +190,7 @@
 </section>
 {% endif %}
 
-{% set fr = site.fundraisers %}
-{% if fr.mode == 'always' or (fr.mode == 'scheduled' and fundraisers) %}
+{% if show_fundraisers %}
 <!-- FUNDRAISERS -->
 <section class="fundraisers-section" aria-labelledby="fundraisers-heading">
     <h2 id="fundraisers-heading" class="ripple">{{ fr.heading }}</h2>
@@ -217,6 +223,9 @@
     {% endif %}
 </section>
 {% endif %}
+</div>
+{% endif %}
+</div>
 
 <!-- STATS SECTION -->
 {% if home.show_stats %}
