@@ -1271,6 +1271,42 @@
     border-top: 0;
 }
 
+/* The homepage hero ends in a swell rather than the inked scallops inner pages use:
+   three smooth, wide waves with no outline, light sea behind and the countdown's maroon
+   in front, so the photo settles into it. Each layer is one swell shape, used as a mask
+   over the layer's sea colour and stretched to its height, and set off from the others
+   so the crests never line up. */
+.hero-sea {
+    --swell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='40' viewBox='0 0 320 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20C53 0 107 0 160 20S267 40 320 20V40H0Z'/%3E%3C/svg%3E");
+}
+
+.hero-sea .sea-wave {
+    --swell-w: 320px;
+    --swell-x: 0px;
+    background: var(--wave-fill);
+    -webkit-mask: var(--swell) repeat-x var(--swell-x) 0 / var(--swell-w) 100%;
+    mask: var(--swell) repeat-x var(--swell-x) 0 / var(--swell-w) 100%;
+}
+
+.hero-sea .sea-wave--back {
+    --wave-h: 92px;
+    --swell-w: 460px;
+    --swell-x: 140px;
+    opacity: 0.55;
+}
+
+.hero-sea .sea-wave--mid {
+    --wave-h: 66px;
+    --swell-w: 380px;
+    --swell-x: 260px;
+    opacity: 0.85;
+}
+
+.hero-sea .sea-wave--front {
+    --wave-h: 42px;
+    --swell-w: 520px;
+}
+
 /* The countdown's wheel moves one notch a second, like the clock above it. */
 .countdown-section::before,
 .countdown-section::after {

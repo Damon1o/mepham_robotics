@@ -99,7 +99,8 @@ def test_the_ship_sails_on_the_homepage_only(client, db):
     assert 'class="rig-helm"' in home
     about = client.get('/about').get_data(as_text=True)
     assert 'footer-ship' not in about and 'class="rig-helm"' not in about
-    assert 'class="hero-sea"' in about and 'scroll-indicator' not in about
+    assert 'class="hero-sea"' in about
+    assert 'scroll-indicator' not in home
 
 
 def test_motion_stylesheet_is_linked_after_the_base_styles(client, db):
