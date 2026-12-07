@@ -725,6 +725,59 @@ SECTIONS = (
 SECTION_MAP = {s.key: s for s in SECTIONS}
 
 
+# How the site editor's menu and start page sort the sections. Every section is in one group.
+SECTION_GROUPS = (
+    ('Whole site', 'Shows on every page', ('general', 'meeting', 'social', 'announcement', 'construction',
+                                           'footer', 'assistant')),
+    ('Pages', 'One public page each', ('home', 'about', 'achievements', 'events', 'donate', 'contact',
+                                      'alumni', 'teams', 'people', 'gallery')),
+    ('Members & fundraising', 'The Member Hub and money', ('resources', 'fundraisers')),
+)
+
+# The editor's start page offers these: (icon, what it does, section.field it opens).
+COMMON_JOBS = (
+    ('megaphone', 'Post an announcement', 'announcement.enabled'),
+    ('clock', 'Change the meeting days or times', 'meeting.days'),
+    ('map-pin', 'Change the meeting room', 'meeting.room'),
+    ('image', 'Change the homepage photo', 'home.hero_image'),
+    ('type', 'Change the homepage title', 'home.hero_title'),
+    ('mail', 'Change the club email', 'general.contact_email'),
+    ('at-sign', 'Update social links', 'social.links'),
+    ('construction', 'Hide a page while it is rebuilt', 'construction.enabled'),
+)
+
+
+def _is_switch(field):
+    return field.kind == 'toggle' and (field.key == 'enabled' or field.key.startswith('show_')
+                                       or field.key.endswith('_show'))
+
+
+def _dependents():
+    """{'section.field': 'section.switch'}: settings that only matter while a switch is on.
+
+    A "Show ..." switch governs the settings under it in its group, up to the next switch,
+    so the editor can tuck them away while it is off. NOT_DEPENDENT lists the few that sit
+    under a switch but apply either way.
+    """
+    found = {}
+    for section in SECTIONS:
+        group, parent = object(), None
+        for field in section.fields:
+            if field.group != group:
+                group, parent = field.group, None
+            if _is_switch(field):
+                parent = field.key
+            elif parent and f'{section.key}.{field.key}' not in NOT_DEPENDENT:
+                found[f'{section.key}.{field.key}'] = f'{section.key}.{parent}'
+    return found
+
+
+NOT_DEPENDENT = {'fundraisers.max_shown', 'donate.sponsors_heading', 'donate.sponsors_empty'}
+DEPENDS = _dependents()
+# Every section in the order the editor's menu lists them.
+GROUPED_SECTIONS = tuple(SECTION_MAP[key] for _title, _note, keys in SECTION_GROUPS for key in keys)
+
+
 def field_for(key):
     """(section, field) for 'section.field', or (None, None)."""
     section_key, _, field_key = (key or '').partition('.')

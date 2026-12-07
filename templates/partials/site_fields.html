@@ -115,6 +115,7 @@
 {% set photo_list = field.key == 'photos' and field.items|selectattr('kind', 'equalto', 'image')|list %}
 <div class="setting-row{% if field.kind in ('textarea', 'rich', 'list', 'image') %} setting-row--top setting-row--wide{% endif %}"
     data-key="{{ key }}" data-kind="{{ field.kind }}"
+    {%- if site_depends.get(key) %} data-needs="{{ site_depends[key] }}"{% endif %}
     {%- if field.kind == 'image' %} data-drop data-drop-label="Use this photo"
     {%- elif photo_list %} data-drop="event" data-drop-multiple data-drop-accept="image/png,image/jpeg,image/webp,image/gif"
     data-drop-label="Drop photos to add them" data-drop-label-many="Drop {n} photos to add them"{% endif %}>

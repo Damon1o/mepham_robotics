@@ -735,3 +735,172 @@
         background: var(--admin-gold-soft);
     }
 }
+
+/* --- Menu groups and the Start here page ----------------------------------------------- */
+.settings-nav-group {
+    margin: 0.8rem 0.65rem 0.15rem;
+    color: var(--admin-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.settings-nav a.settings-nav-start {
+    margin-top: 0.3rem;
+    font-weight: 700;
+}
+
+.start-lede {
+    max-width: 62rem;
+    margin: 0 0 0.5rem;
+    color: var(--admin-muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.start-lede svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    vertical-align: -0.12rem;
+}
+
+.start-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0.6rem;
+    color: var(--admin-text);
+    font-size: 0.95rem;
+}
+
+.start-heading small {
+    color: var(--admin-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.start-jobs,
+.start-grid {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.start-jobs {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.start-grid {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.start-jobs a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface);
+    color: var(--admin-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.start-jobs a span {
+    flex: 1;
+}
+
+.start-jobs svg {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--admin-accent-ink);
+}
+
+.start-jobs svg:last-child {
+    color: var(--admin-muted);
+}
+
+.start-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.1rem 0.6rem;
+    height: 100%;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-card-bg);
+    color: var(--admin-text);
+    text-decoration: none;
+}
+
+.start-card svg {
+    grid-row: span 3;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.1rem;
+    color: var(--admin-accent-ink);
+}
+
+.start-card span {
+    color: var(--admin-muted);
+    font-size: 0.84rem;
+}
+
+.start-card em {
+    justify-self: start;
+    margin-top: 0.3rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--admin-gold-soft);
+    color: var(--admin-text);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.start-jobs a:hover,
+.start-card:hover {
+    border-color: var(--admin-accent);
+    background: var(--admin-surface-hover);
+}
+
+.start-jobs a:focus-visible,
+.start-card:focus-visible {
+    outline: none;
+    box-shadow: var(--admin-focus-ring);
+}
+
+/* A switch that is off says what it is hiding. */
+.needs-note {
+    margin: 0.35rem 0 0;
+    color: var(--admin-muted);
+    font-size: 0.8rem;
+}
+
+.needs-note[hidden] {
+    display: none;
+}
+
+.needs-show {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--admin-accent-ink);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .settings-nav-group {
+        display: none;
+    }
+}

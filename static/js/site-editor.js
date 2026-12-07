@@ -623,18 +623,64 @@
     const search = document.getElementById('settingsSearch');
     const searchEmpty = root.querySelector('[data-search-empty]');
     const changedToggle = root.querySelector('[data-only-changed]');
-    const LAST_SECTION = 'site-editor-section';
     let current = sections[0] || null;
 
     const onlyChanged = () => changedToggle?.getAttribute('aria-pressed') === 'true';
 
-    function remembered() {
-        try {
-            return sections.find(section => section.id === localStorage.getItem(LAST_SECTION));
-        } catch (err) {
-            return null;
-        }
+    // --- Settings behind a switch -------------------------------------------------------
+    // A "Show ..." switch that is off tucks away the settings under it (data-needs names the
+    // switch), with a note saying how many there are and a way to see them anyway. Search
+    // and "Changed only" still find them.
+    const revealed = new Set();
+
+    function switchRow(key) {
+        return root.querySelector(`.setting-row[data-key="${CSS.escape(key)}"]`);
     }
+
+    function switchOn(key) {
+        const box = switchRow(key)?.querySelector('input[type="checkbox"][data-value]');
+        return !box || box.checked;
+    }
+
+    function tucked(row) {
+        const key = row.dataset.needs;
+        return Boolean(key) && !switchOn(key) && !revealed.has(key);
+    }
+
+    function refreshNeedsNotes() {
+        const counts = new Map();
+        root.querySelectorAll('.setting-row[data-needs]').forEach(row => {
+            counts.set(row.dataset.needs, (counts.get(row.dataset.needs) || 0) + 1);
+        });
+        counts.forEach((count, key) => {
+            const row = switchRow(key);
+            if (!row) return;
+            let note = row.querySelector('[data-needs-note]');
+            if (!note) {
+                note = document.createElement('p');
+                note.className = 'needs-note';
+                note.dataset.needsNote = '';
+                const text = document.createElement('span');
+                const show = document.createElement('button');
+                show.type = 'button';
+                show.className = 'needs-show';
+                show.textContent = 'Show them anyway';
+                show.addEventListener('click', () => {
+                    revealed.add(key);
+                    applyView();
+                });
+                note.append(text, show);
+                row.querySelector('.setting-label').append(note);
+            }
+            note.firstChild.textContent = `${count} more setting${count === 1 ? "" : "s"} appear${count === 1 ? "s" : ""} when this is on. `;
+            note.hidden = switchOn(key) || revealed.has(key);
+        });
+    }
+
+    root.addEventListener('change', e => {
+        if (e.target.matches('.setting-row input[type="checkbox"][data-value]')) applyView();
+    });
+
 
     // What a row is found by: its section, group, label and hint, and the text it holds now,
     // so a setting can be found by the words it puts on the page.
@@ -669,8 +715,8 @@
                     const match = !filtering || (
                         (!changedOnly || node.querySelector('.custom-chip:not([hidden]), .draft-chip:not([hidden])'))
                         && (!words.length || words.every(word => rowText(node, sectionTitle, title?.textContent || '').includes(word))));
-                    node.hidden = !match;
-                    if (match) {
+                    node.hidden = !match || (!filtering && tucked(node));
+                    if (!node.hidden) {
                         shown++;
                         titleShown = true;
                     }
@@ -689,6 +735,7 @@
             if (shown) any = true;
         });
         root.classList.toggle('is-filtering', filtering);
+        refreshNeedsNotes();
         if (searchEmpty) {
             searchEmpty.hidden = any;
             searchEmpty.textContent = changedOnly && !words.length
@@ -725,10 +772,9 @@
         if (section) {
             current = section;
             clearFilters();
-            try {
-                localStorage.setItem(LAST_SECTION, section.id);
-            } catch (err) { /* private mode: it just will not be remembered */ }
         }
+        // A link straight to a tucked-away setting shows it.
+        if (row?.dataset.needs) revealed.add(row.dataset.needs);
         applyView();
         root.querySelector('.settings-layout').classList.add('is-ready');
         navLinks.find(a => a.classList.contains('is-current'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -739,12 +785,12 @@
         }
     }
 
-    if (paged && !location.hash) current = remembered() || current;
+    // With no address the editor opens on "Start here" (the first section).
     window.addEventListener('hashchange', () => route(true));
     // script.js smooth-scrolls in-page links without changing the address, and here the
     // address is what picks the section, so the menu and pager links set it themselves.
     root.addEventListener('click', e => {
-        const link = e.target.closest('.settings-nav a, .settings-pager a');
+        const link = e.target.closest('.settings-nav a, .settings-pager a, .settings-start a');
         if (!link || !paged) return;
         e.preventDefault();
         const hash = link.getAttribute('href');

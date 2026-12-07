@@ -142,12 +142,15 @@ def test_dashboard_reads_what_to_do_from_the_address():
 def test_site_editor_shows_one_section_at_a_time(admin):
     page = admin.get('/admin/site').get_data(as_text=True)
     assert 'settings-layout is-paged' in page and 'data-only-changed' in page
-    assert page.count('class="settings-pager"') == len(site_content.SECTIONS)
-    first, last = site_content.SECTIONS[0], site_content.SECTIONS[-1]
-    assert f'class="settings-pager-next" href="#{site_content.SECTIONS[1].key}"' in page
-    assert f'class="settings-pager-prev" href="#{site_content.SECTIONS[-2].key}"' in page
+    order = site_content.GROUPED_SECTIONS
+    assert page.count('class="settings-pager"') == len(order)
+    first, last = order[0], order[-1]
+    assert f'class="settings-pager-next" href="#{order[1].key}"' in page
+    assert f'class="settings-pager-prev" href="#{order[-2].key}"' in page
     assert f'class="settings-pager-prev" href="#{last.key}"' not in page
     assert f'class="settings-pager-next" href="#{first.key}"' not in page
+    # The first section leads back to the start page, which opens the editor.
+    assert 'class="settings-pager-prev" href="#start"' in page and 'id="start"' in page
     source = (ROOT / 'static/js/site-editor.js').read_text(encoding='utf-8')
     assert "addEventListener('hashchange'" in source and 'is-found' in source
 
