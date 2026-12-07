@@ -1,7 +1,31 @@
 {% from "admin/_macros.html" import card_head, empty %}
 {% from "partials/site_fields.html" import setting_row with context %}
+{% macro sheet_roles(s) -%}
+<ul class="sheet-roles" aria-label="Who signed up for {{ s.title }}">
+    {% for r in s.roles %}
+    <li class="sheet-role{% if r.full %} is-full{% endif %}">
+        <span class="sheet-role-name">{{ r.name }} <span class="sheet-role-count">{{ r.taken }}/{{ r.slots }}</span></span>
+        {%- if r.people %}
+        <span class="sheet-role-people">{% for p in r.people %}{{ p.name }}{% if p.note %} <em>({{ p.note }})</em>{% endif %}{{ ', ' if not loop.last }}{% endfor %}</span>
+        {%- else %}
+        <span class="sheet-role-people sheet-role-people--empty">Nobody yet</span>
+        {%- endif %}
+    </li>
+    {% endfor %}
+</ul>
+{%- endmacro %}
+{#- A sheet riding on an event or fundraiser row: its spots and who is on each role. -#}
+{% macro attached_sheet(s) -%}
+<div class="agenda-sheet">
+    <span class="sheet-fill{% if s.total and s.taken >= s.total %} is-full{% endif %}"
+        title="{{ s.people }} {{ 'person' if s.people == 1 else 'people' }} signed up">
+        <i data-lucide="clipboard-list" aria-hidden="true"></i> <strong>{{ s.taken }}</strong>/{{ s.total }} spots</span>
+    {{ sheet_roles(s) }}
+    <a class="agenda-sheet-link" href="{{ url_for('resources', _anchor='signups') }}">Roles in {{ site.resources.hero_title }}</a>
+</div>
+{%- endmacro %}
 {% macro event_row(comp) -%}
-<div class="data-item event-item event-inline" data-event-id="{{ comp._id }}">
+<div class="data-item event-item event-inline agenda-item agenda-k-{{ kind_of(comp) }}" data-event-id="{{ comp._id }}" data-kind="{{ kind_of(comp) }}">
     <input type="text" class="inline-input inline-input--title" value="{{ comp.name }}" maxlength="200"
         data-event-field="name" aria-label="Event name" required>
     <select class="inline-input" data-event-field="kind" aria-label="Type of {{ comp.name }}">
@@ -26,10 +50,11 @@
         <button type="submit" class="icon-btn icon-btn--danger"
             aria-label="Delete event: {{ comp.name }}"><i data-lucide="trash-2" aria-hidden="true"></i></button>
     </form>
+    {% if comp.sheet %}{{ attached_sheet(comp.sheet) }}{% endif %}
 </div>
 {%- endmacro %}
-{% macro sheet_row(s) -%}
-<div class="data-item event-item event-inline sheet-item" data-sheet-id="{{ s._id }}">
+{% macro sheet_row(s, kind='volunteer') -%}
+<div class="data-item event-item event-inline sheet-item agenda-item agenda-k-{{ kind }}" data-sheet-id="{{ s._id }}" data-kind="{{ kind }}">
     <input type="text" class="inline-input inline-input--title" value="{{ s.title }}" maxlength="{{ sheet_limits.TITLE_MAX }}"
         data-sheet-field="title" aria-label="Sheet title" required>
     <input type="text" class="inline-input" value="{{ s.location }}" maxlength="{{ sheet_limits.LOCATION_MAX }}"
@@ -43,18 +68,7 @@
     <input type="text" class="inline-input inline-input--details" value="{{ s.details }}" maxlength="{{ sheet_limits.DETAILS_MAX }}"
         data-sheet-field="details" aria-label="Details for {{ s.title }}"
         placeholder="Details for members (optional): drop-off time, what to bring">
-    <ul class="sheet-roles" aria-label="Who signed up for {{ s.title }}">
-        {% for r in s.roles %}
-        <li class="sheet-role{% if r.full %} is-full{% endif %}">
-            <span class="sheet-role-name">{{ r.name }} <span class="sheet-role-count">{{ r.taken }}/{{ r.slots }}</span></span>
-            {%- if r.people %}
-            <span class="sheet-role-people">{% for p in r.people %}{{ p.name }}{% if p.note %} <em>({{ p.note }})</em>{% endif %}{{ ', ' if not loop.last }}{% endfor %}</span>
-            {%- else %}
-            <span class="sheet-role-people sheet-role-people--empty">Nobody yet</span>
-            {%- endif %}
-        </li>
-        {% endfor %}
-    </ul>
+    {{ sheet_roles(s) }}
     <span class="field-status" aria-hidden="true"></span>
     <form class="form-flush" action="{{ url_for('admin_delete_sheet', sheet_id=s._id) }}" method="POST"
         data-confirm-delete="sheet" data-confirm-name="{{ s.title }}">
@@ -64,121 +78,150 @@
     </form>
 </div>
 {%- endmacro %}
+{#- A fundraiser lives in the Site settings list; its row here is a summary that opens it there. -#}
+{% macro fundraiser_row(f) -%}
+<div class="data-item event-item agenda-item agenda-k-fundraiser fund-item" data-kind="fundraiser">
+    <span class="agenda-kind" title="Fundraiser"><i data-lucide="piggy-bank" aria-hidden="true"></i><span class="visually-hidden">Fundraiser</span></span>
+    <span class="fund-name">{{ f.name }}{% if f.hidden %} <span class="count-chip">Draft</span>{% endif %}</span>
+    <span class="fund-where">{{ f.location or 'No place set' }}</span>
+    <span class="fund-when">{{ f.when }}</span>
+    {% if f.goal %}
+    <span class="fund-progress" title="${{ '{:,}'.format(f.raised or 0) }} of ${{ '{:,}'.format(f.goal) }}">
+        <progress class="fund-bar" max="{{ f.goal }}" value="{{ [f.raised or 0, f.goal]|min }}" aria-hidden="true"></progress>
+        <span class="fund-money"><strong>${{ '{:,}'.format(f.raised or 0) }}</strong> of ${{ '{:,}'.format(f.goal) }}</span>
+    </span>
+    {% else %}<span class="fund-money fund-money--none">No goal</span>{% endif %}
+    {% if can_plan_fundraiser %}
+    <button type="button" class="admin-btn admin-btn-secondary admin-btn-small" data-action="edit-fundraiser"
+        data-index="{{ f.index }}" aria-label="Edit {{ f.name }}"><i data-lucide="pencil" aria-hidden="true"></i> Edit</button>
+    {% endif %}
+    {% if f.sheet %}{{ attached_sheet(f.sheet) }}{% endif %}
+</div>
+{%- endmacro %}
+{% macro agenda_row(item) -%}
+{%- if item.type == 'event' %}{{ event_row(item.row) }}
+{%- elif item.type == 'sheet' %}{{ sheet_row(item.row, item.kind) }}
+{%- else %}{{ fundraiser_row(item.row) }}{% endif -%}
+{%- endmacro %}
 <section class="admin-panel" data-panel="events" id="panel-events" role="tabpanel" aria-labelledby="tab-events"
     tabindex="0" hidden>
-    <div class="admin-card">
-        {% call card_head('calendar-days', 'Upcoming events', upcoming|length) %}
-        <label class="visually-hidden" for="events_filter">Filter events</label>
-        <input type="search" id="events_filter" class="panel-filter panel-filter--compact" placeholder="Filter events…">
-        {% endcall %}
-        <p class="form-hint">Click any field to change it; it saves when you leave the field (Enter saves, Esc
-            undoes). Everything here is on the <a href="{{ url_for('events_page') }}">events page</a> and its
-            calendar feed. The soonest competition or scrimmage drives the homepage countdown. Add the RobotEvents
-            link so visitors can find the event page. To add or take members off an event, or record who came to a
-            past one, use <a href="{{ url_for('resources', _anchor='event-signups') }}">{{ site.resources.hero_title }} → Events</a>.
-            Bake sales, volunteer sign-ups and fundraisers are <a href="#signup-sheets">below</a>.</p>
-        <div class="event-head" aria-hidden="true"><span>Event</span><span>Type</span><span>Location</span><span>When</span><span>Link</span></div>
-        <div class="data-list list-events">
-            {% for comp in upcoming %}{{ event_row(comp) }}{% else %}
-            <p class="list-empty">No upcoming events. Add one below.</p>
-            {% endfor %}
-        </div>
-
-        <h3 class="form-section-title" id="event_form_title">Add an event</h3>
-        <form id="event_form" class="inline-create inline-create--event" action="{{ url_for('admin_add_competition') }}" method="POST">
+    {#- One place to plan anything: pick what it is, and the form asks only for what that kind needs.
+        Without scripts every field shows and the server ignores the ones a kind does not use. -#}
+    <div class="admin-card plan-card">
+        {% call card_head('calendar-plus', 'Plan something') %}{% endcall %}
+        <form id="event_form" class="plan-form" action="{{ url_for('admin_add_event') }}" method="POST" data-plan-form>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <label class="visually-hidden" for="f-comp_name">Event name</label>
-            <input id="f-comp_name" type="text" name="comp_name" placeholder="Event name" maxlength="200" required>
-            <label class="visually-hidden" for="f-comp_kind">Type</label>
-            <select id="f-comp_kind" name="comp_kind">
-                {% for key, (label, icon) in event_kinds.items() %}
-                <option value="{{ key }}" data-icon="{{ icon }}">{{ label }}</option>
+            <fieldset class="plan-kinds">
+                <legend class="visually-hidden">What are you planning?</legend>
+                {% for key, (label, icon) in plan_kinds.items() if key != 'fundraiser' or can_plan_fundraiser %}
+                <label class="plan-kind agenda-k-{{ key }}">
+                    <input type="radio" name="kind" value="{{ key }}"{% if loop.first %} checked{% endif %}
+                        data-hint="{{ plan_hints[key] }}">
+                    <i data-lucide="{{ icon }}" aria-hidden="true"></i> {{ label }}
+                </label>
                 {% endfor %}
-            </select>
-            <label class="visually-hidden" for="f-comp_location">Location</label>
-            <input id="f-comp_location" type="text" name="comp_location" placeholder="Location" maxlength="200"
-                list="dl-event-locations" autocomplete="off">
+            </fieldset>
+            <p class="form-hint plan-hint" data-plan-hint aria-live="polite">{{ plan_hints['competition'] }}</p>
             <datalist id="dl-event-locations">
                 {% for loc in event_locations %}<option value="{{ loc }}"></option>{% endfor %}
             </datalist>
-            <label class="visually-hidden" for="f-comp_date">Date and time</label>
-            <input id="f-comp_date" type="datetime-local" name="comp_date" required>
-            <label class="visually-hidden" for="f-comp_link">Event page link</label>
-            <input id="f-comp_link" type="url" name="comp_link" placeholder="https://www.robotevents.com/… (optional)" maxlength="500">
-            <label class="visually-hidden" for="f-comp_details">Details</label>
-            <input id="f-comp_details" class="inline-create-wide" type="text" name="comp_details" maxlength="300"
-                placeholder="Details for the events page (optional)">
-            <button type="submit" class="admin-btn admin-btn-success">Add</button>
+            <div class="plan-fields">
+                <label class="plan-field plan-field--name">
+                    <span>Name</span>
+                    <input id="f-plan_name" type="text" name="name" maxlength="200" required
+                        placeholder="Brookhaven Qualifier">
+                </label>
+                <label class="plan-field">
+                    <span>Where</span>
+                    <input type="text" name="location" maxlength="100" list="dl-event-locations" autocomplete="off"
+                        placeholder="Mepham High School">
+                </label>
+                <label class="plan-field">
+                    <span data-plan-label-date>Starts</span>
+                    <input type="datetime-local" name="date" required>
+                </label>
+                <label class="plan-field" data-for="fundraiser">
+                    <span>Ends <em>(optional)</em></span>
+                    <input type="datetime-local" name="ends">
+                </label>
+                <label class="plan-field" data-for="competition scrimmage outreach club bake_sale">
+                    <span>Event page <em>(optional)</em></span>
+                    <input type="url" name="link" maxlength="500" placeholder="https://www.robotevents.com/…">
+                </label>
+                <label class="plan-field" data-for="fundraiser">
+                    <span>Goal in dollars <em>(optional)</em></span>
+                    <input type="text" name="goal" inputmode="numeric" pattern="[0-9,]*" maxlength="9" placeholder="1500">
+                </label>
+                <label class="plan-field plan-field--wide">
+                    <span>Details <em>(optional)</em></span>
+                    <input type="text" name="details" maxlength="300"
+                        placeholder="What to expect, who can come, what to bring">
+                </label>
+            </div>
+            <div class="plan-actions">
+                <button type="submit" class="admin-btn admin-btn-success"><i data-lucide="plus" aria-hidden="true"></i>
+                    Add to the calendar</button>
+            </div>
         </form>
     </div>
 
-    {#- Bake sales and volunteer sign-ups: the same sheets as the Member Hub, so whatever
-        changes here or there shows on both. -#}
-    <div class="admin-card" id="signup-sheets">
-        {% call card_head('heart-handshake', 'Bake sales & volunteering', sheets|length) %}
-        <a class="admin-btn admin-btn-secondary admin-btn-small" href="{{ url_for('resources', _anchor='signups') }}">
-            <i data-lucide="external-link" aria-hidden="true"></i> Open in {{ site.resources.hero_title }}</a>
+    <div class="admin-card">
+        {% call card_head('calendar-days', 'Coming up', agenda|length) %}
+        <label class="visually-hidden" for="events_filter">Filter events</label>
+        <input type="search" id="events_filter" class="panel-filter panel-filter--compact" placeholder="Filter…">
         {% endcall %}
-        <p class="form-hint">These are the sign-up sheets members fill in at
-            <a href="{{ url_for('resources', _anchor='signups') }}">{{ site.resources.hero_title }} → Bake sales &amp; volunteering</a>.
-            Change a title, time, place or details here and it changes there. To change the roles or put
-            someone on a role, use <strong>Open in {{ site.resources.hero_title }}</strong>.</p>
-        <div class="event-head sheet-head" aria-hidden="true"><span>Sheet</span><span>Where</span><span>When</span><span>Spots</span></div>
-        <div class="data-list list-sheets">
-            {% for s in sheets %}{{ sheet_row(s) }}{% else %}
-            <p class="list-empty">No bake sales or volunteer sign-ups coming up. Add one below.</p>
+        {% if agenda_kinds|length > 1 %}
+        <div class="agenda-filters" role="group" aria-label="Show only">
+            <button type="button" class="agenda-chip is-active" data-agenda-kind="" aria-pressed="true">All</button>
+            {% for key, (label, icon) in agenda_kinds %}
+            <button type="button" class="agenda-chip agenda-k-{{ key }}" data-agenda-kind="{{ key }}" aria-pressed="false">
+                <i data-lucide="{{ icon }}" aria-hidden="true"></i> {{ label }}</button>
             {% endfor %}
         </div>
-
-        <h3 class="form-section-title" id="sheet_form_title">Add a sign-up sheet</h3>
-        <form id="sheet_form" class="inline-create inline-create--sheet" action="{{ url_for('admin_add_sheet') }}" method="POST">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <label class="visually-hidden" for="f-sheet_title">Title</label>
-            <input id="f-sheet_title" type="text" name="sheet_title" placeholder="Fall bake sale"
-                maxlength="{{ sheet_limits.TITLE_MAX }}" required>
-            <label class="visually-hidden" for="f-sheet_kind">Kind of sheet</label>
-            <select id="f-sheet_kind" name="sheet_kind">
-                {% for key, (label, roles) in sheet_kinds.items() %}
-                <option value="{{ key }}">{{ label }}: {{ roles|map(attribute='name')|join(', ') }}</option>
-                {% endfor %}
-            </select>
-            <label class="visually-hidden" for="f-sheet_location">Where</label>
-            <input id="f-sheet_location" type="text" name="sheet_location" placeholder="Where" maxlength="{{ sheet_limits.LOCATION_MAX }}"
-                list="dl-event-locations" autocomplete="off">
-            <label class="visually-hidden" for="f-sheet_date">Date and time</label>
-            <input id="f-sheet_date" type="datetime-local" name="sheet_date" required>
-            <label class="visually-hidden" for="f-sheet_details">Details</label>
-            <input id="f-sheet_details" class="inline-create-wide" type="text" name="sheet_details"
-                maxlength="{{ sheet_limits.DETAILS_MAX }}" placeholder="Details for members (optional): drop-off time, what to bring">
-            <button type="submit" class="admin-btn admin-btn-success">Add</button>
-        </form>
+        {% endif %}
+        <p class="form-hint">Everything the club has planned, by date: events, bake sales, volunteer sign-ups and
+            fundraisers. Click a field to change it; it saves when you leave it (Enter saves, Esc undoes).
+            Events show on the <a href="{{ url_for('events_page') }}">events page</a> and its calendar feed;
+            sign-ups and who came are in <a href="{{ url_for('resources', _anchor='event-signups') }}">{{ site.resources.hero_title }}</a>.</p>
+        <div class="data-list list-events agenda">
+            {% set ns = namespace(month='') %}
+            {% for item in agenda %}
+            {% if item.month != ns.month %}{% set ns.month = item.month %}
+            <h3 class="agenda-month" data-agenda-month>{{ item.month }}</h3>{% endif %}
+            {{ agenda_row(item) }}
+            {% else %}
+            <p class="list-empty">Nothing planned yet. Pick a kind above and add the first one.</p>
+            {% endfor %}
+        </div>
     </div>
 
-
-    {% if past_sheets %}
-    <details class="admin-card past-events" id="past-sheets">
-        <summary><i data-lucide="history" aria-hidden="true"></i> Recent sign-up sheets <span class="count-chip">{{ past_sheets|length }}</span>
-            <span class="summary-hint">Already happened; still open to editors to record who came.</span></summary>
-        <div class="data-list list-sheets list-events--past">
-            {% for s in past_sheets %}{{ sheet_row(s) }}{% endfor %}
+    {% if history %}
+    <details class="admin-card past-events" id="past-events">
+        <summary><i data-lucide="history" aria-hidden="true"></i> Already happened <span class="count-chip">{{ history|length }}</span>
+            <span class="summary-hint">Off the homepage; still open here to fix details or record who came.</span></summary>
+        {% if past_events %}
+        <div class="past-events-actions">
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-small" data-action="prune-events"
+                data-count="{{ past_events|length }}"><i data-lucide="eraser" aria-hidden="true"></i> Clear past events</button>
+        </div>
+        {% endif %}
+        <div class="data-list list-events list-events--past">
+            {% for item in history %}{{ agenda_row(item) }}{% endfor %}
         </div>
     </details>
     {% endif %}
 
-    {#- Fundraisers: stored with the site content and drawn with the site editor's controls
+    {#- Fundraiser details: stored with the site content and drawn with the site editor's controls
         (partials/site_fields.html, saved by site-editor.js), so every change checks and saves
-        exactly as it did in Site settings. -#}
-    <div class="admin-card site-editor site-editor--embedded" id="siteEditor">
-        {% call card_head('piggy-bank', 'Fundraisers', values.fundraisers.entries|length) %}
-        <span class="save-status" id="saveStatus" role="status" aria-live="polite">All changes saved</span>
-        <a class="admin-btn admin-btn-secondary admin-btn-small"
-            href="{{ url_for('admin_site', _anchor='fundraisers') if admin_access else url_for('manage_fundraisers') }}">
-            <i data-lucide="panels-top-left" aria-hidden="true"></i> Homepage section</a>
-        {% endcall %}
-        <p class="form-hint">Fundraisers show on the homepage, the <a href="{{ url_for('donate') }}">Donate page</a> and
-            the <a href="{{ url_for('events_page') }}">events calendar</a>. Every change saves on its own; a
-            fundraiser that has ended moves to the track record by itself. How the homepage shows them is under
-            <strong>Homepage section</strong>.</p>
+        exactly as it did in Site settings. New ones start in "Plan something" above. -#}
+    <details class="admin-card site-editor site-editor--embedded past-events" id="siteEditor">
+        <summary><i data-lucide="piggy-bank" aria-hidden="true"></i> Fundraiser details
+            <span class="count-chip">{{ values.fundraisers.entries|length }}</span>
+            <span class="summary-hint">Photos, buttons, pins and the Donate page track record.</span>
+            <span class="save-status" id="saveStatus" role="status" aria-live="polite">All changes saved</span></summary>
+        <p class="form-hint">Every change saves on its own; a fundraiser that has ended moves to the track record by
+            itself. How the homepage shows them is under
+            <a href="{{ url_for('admin_site', _anchor='fundraisers') if admin_access else url_for('manage_fundraisers') }}">Homepage section</a>.</p>
         {% if draft_mode %}
         <p class="form-hint form-hint--warn"><i data-lucide="pencil-ruler" aria-hidden="true"></i>
             Draft mode is on: changes here wait in the draft until it is published.</p>
@@ -193,19 +236,5 @@
         {% if field.group %}<h3 class="settings-group-title">{{ field.group }}</h3>{% endif %}
         {{ setting_row(fundraiser_section, field) }}
         {% endfor %}
-    </div>
-
-    {% if past_events %}
-    <details class="admin-card past-events" id="past-events">
-        <summary><i data-lucide="calendar-x" aria-hidden="true"></i> Past events <span class="count-chip">{{ past_events|length }}</span>
-            <span class="summary-hint">Already happened; no longer on the homepage.</span></summary>
-        <div class="past-events-actions">
-            <button type="button" class="admin-btn admin-btn-danger admin-btn-small" data-action="prune-events"
-                data-count="{{ past_events|length }}"><i data-lucide="eraser" aria-hidden="true"></i> Clear all past events</button>
-        </div>
-        <div class="data-list list-events list-events--past">
-            {% for comp in past_events %}{{ event_row(comp) }}{% endfor %}
-        </div>
     </details>
-    {% endif %}
 </section>

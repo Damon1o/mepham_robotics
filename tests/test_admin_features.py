@@ -148,7 +148,7 @@ def test_dashboard_separates_past_events(admin, db):
     db['competitions'].insert_many([{'name': 'Kickoff', 'date': now - datetime.timedelta(days=3)},
                                     {'name': 'Regionals', 'date': now + datetime.timedelta(days=3)}])
     page = admin.get('/admin').get_data(as_text=True)
-    assert 'Past events' in page
+    assert 'Already happened' in page
     assert page.index('Regionals') < page.index('Kickoff')
 
 
