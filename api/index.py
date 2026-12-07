@@ -2330,21 +2330,48 @@ def _hub_event(row, uid, now, sheet_ids=None):
 
 
 def _events_context(user):
+    """The hub's "Sign up for events" carousel: events, plus fundraisers and the sign-up
+    sheets that are not tied to an event, so bake sales and volunteering show here too."""
     now = club_now()
     keeper, uid = _can_keep_sheets(user), str(user['_id'])
     upcoming = db['competitions'].find({'date': {'$gte': now - datetime.timedelta(hours=12)}}).sort('date', 1)
+    show_sheets = site().resources.show_sheets
     # A bake sale's sign-up is its sheet (bake or sell), so its card points there instead.
-    sheet_ids = {s['event_id']: str(s['_id']) for s in db['signup_sheets'].find(
-        {'event_id': {'$exists': True}, 'date': {'$gte': now - datetime.timedelta(hours=12)}},
-        {'event_id': 1})} if site().resources.show_sheets else {}
+    open_sheets = list(db['signup_sheets'].find(
+        {'date': {'$gte': now - datetime.timedelta(hours=12)}}).sort('date', 1)) if show_sheets else []
+    sheet_ids = {s['event_id']: str(s['_id']) for s in open_sheets if s.get('event_id')}
     shown = [e for e in (_hub_event(r, uid, now, sheet_ids) for r in upcoming if events.event_item(r)) if e['open']]
+
+    entries = site().fundraisers.entries or []
+    for item in events.fundraiser_items(entries):
+        if item['end'] < now:
+            continue
+        entry = entries[int(item['id'].split('-')[1])]
+        key = f"fundraiser:{entry.get('starts')}"
+        shown.append(dict(item, open=True, going=[], maybe=0, mine=None, sheet=sheet_ids.get(key, ''),
+                          url=item['link'] or url_for('donate'), goal=entry.get('goal'), raised=entry.get('raised') or 0,
+                          bake_sales=[e for e in shown if e['fundraiser'] == item['name']]))
+    # Sheets an event or fundraiser card already points at are not shown twice.
+    on_cards = {e['sheet'] for e in shown if e['sheet']}
+    for sheet in open_sheets:
+        if str(sheet['_id']) in on_cards:
+            continue
+        bake = sheet.get('event_id') or sheets.is_bake_sale(None, sheet.get('title'))
+        kind = 'bake_sale' if bake else 'volunteer'
+        label, icon = ('Bake sale', 'cake-slice') if kind == 'bake_sale' else ('Volunteering', 'heart-handshake')
+        shown.append({'source': 'sheet', 'id': f"sheet-{sheet['_id']}", 'kind': kind, 'label': label, 'icon': icon,
+                      'name': sheet['title'], 'start': sheet['date'], 'end': sheet['date'],
+                      'location': sheet.get('location') or '', 'details': sheet.get('details') or '',
+                      'fundraiser': '', 'open': True, 'going': [], 'maybe': 0, 'mine': None,
+                      'sheet': str(sheet['_id']), 'url': f"#sheet-{sheet['_id']}"})
+    shown.sort(key=lambda e: e['start'])
     past = []
     if keeper:
         rows = db['competitions'].find({'date': {'$lt': now}}).sort('date', -1).limit(PAST_EVENTS_SHOWN * 2)
         past = [e for e in (_hub_event(r, uid, now) for r in rows if events.event_item(r)) if not e['open']]
     names = sorted(_member_names().items(), key=lambda p: p[1].lower()) if keeper else []
     return {'hub_events': shown[:HUB_EVENTS_SHOWN], 'past_events': past[:PAST_EVENTS_SHOWN], 'keeper': keeper,
-            'member_choices': names, 'event_url': lambda e: url_for('event_page', event_id=e['id'])}
+            'member_choices': names, 'event_url': lambda e: e.get('url') or url_for('event_page', event_id=e['id'])}
 
 
 def _events_reply(user):
@@ -3038,6 +3065,8 @@ def _events_panel_context():
         c['sheet'] = by_source.pop(c['_id'], None)
         agenda.append({'type': 'event', 'kind': events.kind_of(c), 'start': c['date'], 'row': c})
     for f in funds:
+        f['bake_sales'] = [c['name'] for c in upcoming
+                           if events.kind_of(c) == 'bake_sale' and c.get('fundraiser') == f['name']]
         f['sheet'] = by_source.pop(f'fundraiser:{entries[f["index"]].get("starts")}', None)
         agenda.append({'type': 'fundraiser', 'kind': 'fundraiser', 'start': f['start'], 'row': f})
     unclaimed = {id(s) for s in by_source.values()}
@@ -3070,6 +3099,8 @@ def _events_panel_context():
             'past_events': past, 'plan_kinds': PLAN_KINDS, 'plan_hints': PLAN_HINTS,
             'agenda_kinds': [(k, v) for k, v in PLAN_KINDS.items() if k in present],
             'can_plan_fundraiser': _can_edit_fundraisers(),
+            'fundraiser_choices': _fundraiser_choices(),
+            'all_fundraisers': _fundraiser_choices(upcoming_only=False),
             'event_kinds': events.KINDS, 'kind_of': events.kind_of,
             'event_locations': sorted({c['location'] for c in db['competitions'].find(
                 {'location': {'$nin': [None, '']}}, {'location': 1})}),
@@ -3314,12 +3345,40 @@ def _add_event(form, kind, prefix=''):
     details = _clean_text(get('details'), events.DETAILS_MAX, 'Details')
     if details:
         event['details'] = details
+    fundraiser = _bake_sale_fundraiser(get('fundraiser')) if event['kind'] == 'bake_sale' else ''
+    if fundraiser:
+        event['fundraiser'] = fundraiser
     db['competitions'].insert_one(event)
     _sync_bake_sale_sheets()
     log_activity('competition_add', f'Added new competition: {event["name"]}',
                  details={'name': event['name'], 'location': event['location'],
                           'date': event['date'].strftime('%Y-%m-%d %H:%M')})
     return event
+
+
+def _fundraiser_entries():
+    """The fundraiser list as this request sees it (the draft while drafting)."""
+    return site_content.merged(_site_view_overrides())['fundraisers'].get('entries') or []
+
+
+def _fundraiser_choices(upcoming_only=True):
+    """Names of the fundraisers a bake sale can raise money for: running or coming up, by default."""
+    today = datetime.datetime.combine(club_now().date(), datetime.time())
+    names = []
+    for entry in _fundraiser_entries():
+        start = events._moment(entry.get('starts'))
+        end = events._moment(entry.get('ends')) or start
+        if entry.get('name') and start and (not upcoming_only or end >= today) and entry['name'] not in names:
+            names.append(entry['name'])
+    return names
+
+
+def _bake_sale_fundraiser(value):
+    """A bake sale's fundraiser: empty, or the name of one in the fundraiser list."""
+    value = ' '.join(str(value or '').split())
+    if value and value not in _fundraiser_choices(upcoming_only=False):
+        raise UserFacingError('Pick a fundraiser from the list.')
+    return value
 
 
 def _event_added(event):
@@ -4576,7 +4635,7 @@ def admin_api_award(id):
     return jsonify({'ok': True, 'count': count})
 
 
-EVENT_FIELDS = ('name', 'kind', 'location', 'date', 'link', 'details')
+EVENT_FIELDS = ('name', 'kind', 'location', 'date', 'link', 'details', 'fundraiser')
 
 
 @app.route('/admin/api/events/<id>', methods=['POST'])
@@ -4600,13 +4659,15 @@ def admin_api_event(id):
             value = _event_kind(body.get('value'))
         elif field == 'details':
             value = _clean_text(body.get('value'), events.DETAILS_MAX, 'Details')
+        elif field == 'fundraiser':
+            value = _bake_sale_fundraiser(body.get('value'))
         else:
             value = parse_event_date(body.get('value'))
     except UserFacingError as e:
         return _json_error(str(e))
     old = event.get(field)
     db['competitions'].update_one({'_id': event['_id']}, {'$set': {field: value}})
-    if field != 'link':
+    if field not in ('link', 'fundraiser'):
         _sync_bake_sale_sheets()
     log_activity('competition_update', f'Updated {field} of {event.get("name", "an event")}',
                  details={'name': event.get('name'), 'field': field,

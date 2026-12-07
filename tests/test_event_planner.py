@@ -118,3 +118,44 @@ def test_bad_kind_is_refused(client, make_user, db, clock):
     login(client, make_user, 'ed', 'editor')
     plan(client, 'party')
     assert db['competitions'].count_documents({}) == 0
+
+
+# --- Bake sales for a fundraiser, and the hub's one list of everything --------------------
+
+def test_bake_sale_can_raise_money_for_a_fundraiser(client, make_user, db, clock):
+    login(client, make_user, 'ad', 'admin')
+    plan(client, 'fundraiser', name='Worlds trip', date='2026-10-20T09:00', ends='2026-11-30T17:00', goal='5000')
+    plan(client, 'bake_sale', name='Halloween bake sale', fundraiser='Worlds trip')
+    event = db['competitions'].find_one({'kind': 'bake_sale'})
+    assert event['fundraiser'] == 'Worlds trip'
+    page = client.get('/admin').get_data(as_text=True)
+    assert 'Bake sales for it: Halloween bake sale' in page
+    # Only fundraisers on the list can be picked; clearing it unlinks.
+    url = f"/admin/api/events/{event['_id']}"
+    assert client.post(url, json={'field': 'fundraiser', 'value': 'Made up'}).status_code == 400
+    assert client.post(url, json={'field': 'fundraiser', 'value': ''}).status_code == 200
+    assert db['competitions'].find_one({'_id': event['_id']})['fundraiser'] == ''
+
+
+def test_unknown_fundraiser_is_refused_when_planning(client, make_user, db, clock):
+    login(client, make_user, 'ad', 'admin')
+    plan(client, 'bake_sale', name='Bake sale', fundraiser='Nope')
+    assert db['competitions'].count_documents({}) == 0
+
+
+def test_hub_events_include_fundraisers_and_sheets(client, make_user, db, clock):
+    login(client, make_user, 'ad', 'admin')
+    plan(client, 'fundraiser', name='Worlds trip', date='2026-10-20T09:00', ends='2026-11-30T17:00', goal='5000')
+    plan(client, 'bake_sale', name='Halloween bake sale', fundraiser='Worlds trip', date='2026-10-31T09:00')
+    plan(client, 'volunteer', name='Robot demo helpers', date='2026-10-22T10:00')
+    hub = client.get('/resources').get_data(as_text=True)
+    events_part = hub[hub.index('Sign up for events'):hub.index('Bake sales & volunteering')]
+    for name in ('Worlds trip', 'Halloween bake sale', 'Robot demo helpers'):
+        assert name in events_part, name
+    import re
+    cards = re.findall(r'<h3><a href="[^"]*">([^<]+)</a></h3>', events_part)
+    assert cards == ['Worlds trip', 'Robot demo helpers', 'Halloween bake sale']
+    assert 'Raises money for Worlds trip' in events_part and '$0</strong> of $5,000 raised' in events_part
+    # The sign-up sheets below turn like the events.
+    sheets_part = hub[hub.index('Bake sales & volunteering'):]
+    assert 'hub-carousel--sheets' in sheets_part

@@ -43,6 +43,15 @@
     <input type="text" class="inline-input inline-input--details" value="{{ comp.details or '' }}" maxlength="300"
         data-event-field="details" aria-label="Details for {{ comp.name }}"
         placeholder="Details for the events page (optional): what to expect, who can come">
+    {% if kind_of(comp) == 'bake_sale' and (all_fundraisers or comp.fundraiser) %}
+    <label class="agenda-fund">
+        <i data-lucide="piggy-bank" aria-hidden="true"></i> <span>Raises money for</span>
+        <select class="inline-input" data-event-field="fundraiser" aria-label="Fundraiser {{ comp.name }} raises money for">
+            <option value="">No fundraiser</option>
+            {% for name in all_fundraisers %}<option value="{{ name }}"{% if comp.fundraiser == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+    </label>
+    {% endif %}
     <span class="field-status" aria-hidden="true"></span>
     <form class="form-flush" action="{{ url_for('admin_delete_competition', comp_id=comp._id) }}" method="POST"
         data-confirm-delete="event" data-confirm-name="{{ comp.name }}">
@@ -94,6 +103,9 @@
     {% if can_plan_fundraiser %}
     <button type="button" class="admin-btn admin-btn-secondary admin-btn-small" data-action="edit-fundraiser"
         data-index="{{ f.index }}" aria-label="Edit {{ f.name }}"><i data-lucide="pencil" aria-hidden="true"></i> Edit</button>
+    {% endif %}
+    {% if f.bake_sales %}
+    <p class="fund-bakes"><i data-lucide="cake-slice" aria-hidden="true"></i> Bake sales for it: {{ f.bake_sales|join(', ') }}</p>
     {% endif %}
     {% if f.sheet %}{{ attached_sheet(f.sheet) }}{% endif %}
 </div>
@@ -148,6 +160,15 @@
                     <span>Event page <em>(optional)</em></span>
                     <input type="url" name="link" maxlength="500" placeholder="https://www.robotevents.com/…">
                 </label>
+                {% if fundraiser_choices %}
+                <label class="plan-field" data-for="bake_sale">
+                    <span>Raises money for <em>(optional)</em></span>
+                    <select name="fundraiser">
+                        <option value="">No fundraiser</option>
+                        {% for name in fundraiser_choices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+                    </select>
+                </label>
+                {% endif %}
                 <label class="plan-field" data-for="fundraiser">
                     <span>Goal in dollars <em>(optional)</em></span>
                     <input type="text" name="goal" inputmode="numeric" pattern="[0-9,]*" maxlength="9" placeholder="1500">

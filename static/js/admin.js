@@ -1553,7 +1553,7 @@ const EventPlanner = (function () {
         form.querySelectorAll('[data-for]').forEach(field => {
             const on = field.dataset.for.split(' ').includes(kind);
             field.hidden = !on;
-            field.querySelectorAll('input').forEach(input => { input.disabled = !on; });
+            field.querySelectorAll('input, select').forEach(input => { input.disabled = !on; });
         });
         form.querySelector('[data-plan-hint]').textContent = radio.dataset.hint;
         form.querySelector('input[name="name"]').placeholder = EXAMPLES[kind] || '';

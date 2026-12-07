@@ -2575,6 +2575,47 @@ body:has(.admin-container) #custom-chatbot-container {
     display: none;
 }
 
+/* A bake sale can raise money for one of the fundraisers. */
+.agenda-fund {
+    display: flex;
+    grid-column: 1 / 6;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--admin-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.agenda-fund svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--k);
+}
+
+.agenda-fund span {
+    flex: none;
+}
+
+.admin-container .agenda-fund .inline-input {
+    width: auto;
+    min-width: 12rem;
+}
+
+.fund-bakes {
+    grid-column: 2 / -1;
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 0.84rem;
+}
+
+.fund-bakes svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    vertical-align: -0.12rem;
+    color: var(--admin-text);
+}
+
 /* A bake sale's sheet: its spots and roles on a line of their own under the event. */
 .agenda-sheet {
     display: flex;

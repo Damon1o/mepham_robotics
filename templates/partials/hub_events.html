@@ -2,7 +2,8 @@
     past events included. Drawn in resources.html and again by /api/hub/events. -#}
 {% macro event_card(e) %}
 {% set going_ids = e.going|map(attribute='user_id')|list %}
-<article class="hub-event{% if e.mine == 'going' %} is-going{% endif %}{% if not e.open %} is-past{% endif %}" data-event="{{ e.id }}">
+{% set is_event = e.source == 'event' %}
+<article class="hub-event hub-event--{{ e.source }}{% if e.mine == 'going' %} is-going{% endif %}{% if not e.open %} is-past{% endif %}" data-event="{{ e.id }}">
     <div class="hub-sheet-date" aria-hidden="true">
         <span>{{ e.start.strftime('%b') }}</span><strong>{{ e.start.day }}</strong>
     </div>
@@ -10,7 +11,25 @@
         <p class="hub-event-kind"><i data-lucide="{{ e.icon }}" aria-hidden="true"></i> {{ e.label }}</p>
         <h3><a href="{{ event_url(e) }}">{{ e.name }}</a></h3>
         <p class="hub-event-meta">{{ e.start.strftime('%A') }} · {{ fmt_time(e.start.strftime('%H:%M')) }}{% if e.location %} · {{ e.location }}{% endif %}</p>
+        {% if e.fundraiser %}
+        <p class="hub-event-fund"><i data-lucide="piggy-bank" aria-hidden="true"></i> Raises money for {{ e.fundraiser }}</p>
+        {% endif %}
+        {% if e.source == 'fundraiser' %}
+        {% if e.goal %}
+        <div class="hub-sheet-fill">
+            <progress max="{{ e.goal }}" value="{{ [e.raised, e.goal]|min }}" aria-label="Raised so far">${{ e.raised }} of ${{ e.goal }}</progress>
+            <span><strong>${{ '{:,}'.format(e.raised) }}</strong> of ${{ '{:,}'.format(e.goal) }} raised</span>
+        </div>
+        {% endif %}
+        {% if e.bake_sales %}
+        <p class="hub-event-fund"><i data-lucide="cake-slice" aria-hidden="true"></i> Bake sales for it:
+            {% for b in e.bake_sales %}<a href="{{ '#sheet-' ~ b.sheet if b.sheet else event_url(b) }}">{{ b.name }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
+        {% endif %}
+        {% elif e.source == 'sheet' %}
+        {% if e.details %}<p class="hub-event-meta">{{ e.details }}</p>{% endif %}
+        {% else %}
         <p class="hub-event-count"><strong>{{ e.going|length }}</strong> going{% if e.maybe %} · {{ e.maybe }} maybe{% endif %}</p>
+        {% endif %}
         {% if e.going %}
         <ul class="hub-role-people">
             {% for p in e.going %}
@@ -21,7 +40,7 @@
             {% endfor %}
         </ul>
         {% endif %}
-        {% if keeper %}
+        {% if keeper and is_event %}
         {% set others = member_choices|rejectattr(0, 'in', going_ids)|list %}
         {% if others %}
         <form class="hub-keeper-add" data-event-add>
@@ -36,8 +55,12 @@
         {% endif %}
         {% endif %}
     </div>
-    {% if e.open and e.sheet %}
+    {% if e.open and e.sheet and e.kind == 'volunteer' %}
+    <a class="hub-event-toggle" href="#sheet-{{ e.sheet }}"><i data-lucide="hand" aria-hidden="true"></i> Volunteer</a>
+    {% elif e.open and e.sheet %}
     <a class="hub-event-toggle" href="#sheet-{{ e.sheet }}"><i data-lucide="cake-slice" aria-hidden="true"></i> Bake or sell</a>
+    {% elif e.source == 'fundraiser' %}
+    <a class="hub-event-toggle" href="{{ e.url }}"><i data-lucide="heart-handshake" aria-hidden="true"></i> {{ e.link_label or 'Help out' }}</a>
     {% elif e.open %}
     <button type="button" class="hub-event-toggle{% if e.mine == 'going' %} is-on{% endif %}" data-event-toggle
         aria-pressed="{{ 'true' if e.mine == 'going' else 'false' }}">
@@ -52,6 +75,7 @@
     <div>
         <p class="hub-kicker"><i data-lucide="calendar-days" aria-hidden="true"></i> Events</p>
         <h2 class="hub-heading hub-heading--big">Sign up for events</h2>
+        <p class="hub-sheets-sub">Competitions, outreach, bake sales, volunteering and fundraisers, soonest first.</p>
     </div>
     <a class="hub-guide-btn" href="{{ url_for('events_page') }}"><i data-lucide="calendar" aria-hidden="true"></i> Full calendar</a>
 </div>
