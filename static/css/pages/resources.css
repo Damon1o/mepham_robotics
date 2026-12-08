@@ -1999,13 +1999,14 @@
     flex: 0 0 max(0px, calc((100% - var(--hub-card-w)) / 2 - 1rem));
 }
 
-.hub-carousel-track > .hub-event {
+.hub-carousel-track > .hub-event,
+.hub-carousel-track > .hub-sheet {
     flex: 0 0 var(--hub-card-w);
     scroll-snap-align: center;
     transition: opacity 0.35s ease, transform 0.45s var(--ctl-ease-out, ease), box-shadow 0.35s ease;
 }
 
-.hub-carousel.is-ready .hub-event:not(.is-current) {
+.hub-carousel.is-ready .hub-carousel-track > :not(.is-current) {
     opacity: 0.5;
     transform: scale(0.92);
     box-shadow: none;
@@ -2454,5 +2455,65 @@
     .hub-guide-btn:hover,
     .hub-rosters a:hover {
         transform: none;
+    }
+}
+
+/* Sign-up sheets turn like the events, with a wider card for their roles. */
+.hub-carousel--sheets {
+    --hub-card-w: min(34rem, 90%);
+}
+
+.hub-carousel-track > .hub-sheet {
+    scroll-margin-top: 6rem;
+}
+
+.hub-sheets-sub {
+    margin: 0.25rem 0 0;
+    color: var(--hub-muted);
+    font-size: 0.95rem;
+}
+
+.hub-event-fund {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.hub-event-fund svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--maroon-light);
+}
+
+.hub-event .hub-sheet-fill {
+    margin-top: 0.5rem;
+}
+
+/* On a phone the sheet's tools drop under its title, so the title keeps whole words. */
+@media (max-width: 520px) {
+    .hub-carousel--sheets {
+        --hub-card-w: 92%;
+    }
+
+    .hub-carousel--sheets .hub-sheet {
+        padding: 1.1rem;
+    }
+
+    .hub-carousel--sheets .hub-sheet-head {
+        flex-wrap: wrap;
+    }
+
+    .hub-carousel--sheets .hub-sheet-title {
+        flex: 1 1 10rem;
+        min-width: 0;
+    }
+
+    .hub-carousel--sheets .hub-sheet-title h3 {
+        overflow-wrap: break-word;
     }
 }

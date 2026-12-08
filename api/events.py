@@ -45,7 +45,7 @@ def _item(source, kind, name, start, end, **extra):
     label, icon = ALL_KINDS[kind]
     item = {'source': source, 'id': '', 'kind': kind, 'label': label, 'icon': icon, 'name': name,
             'start': start, 'end': end, 'location': '', 'link': '', 'link_label': '', 'details': '',
-            'all_day': False}
+            'fundraiser': '', 'all_day': False}
     item.update({k: v or '' for k, v in extra.items()})
     return item
 
@@ -59,7 +59,7 @@ def event_item(event):
     kind = kind_of(event)
     return _item('event', kind, event['name'], start, start + datetime.timedelta(hours=DURATION_HOURS[kind]),
                  id=str(event.get('_id') or ''), location=event.get('location'), link=event.get('link'),
-                 details=event.get('details'))
+                 details=event.get('details'), fundraiser=event.get('fundraiser') if kind == 'bake_sale' else '')
 
 
 def _moment(value):

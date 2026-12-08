@@ -821,7 +821,11 @@ function prunePastEvents(button) {
         label: `Deleting ${plural(count, 'past event')}`,
         run: () => api('/admin/api/events/prune')
             .then(data => {
-                document.getElementById('past-events')?.remove();
+                // Only the events go: past sign-up sheets stay to record who came.
+                const past = document.getElementById('past-events');
+                past?.querySelectorAll('[data-event-id]').forEach(row => row.remove());
+                button.closest('.past-events-actions')?.remove();
+                if (past && !past.querySelector('.agenda-item')) past.remove();
                 Admin.notify(`Deleted ${plural(data.deleted, 'past event')}.`, 'success');
             })
             .catch(err => Admin.notify(err.message, 'error')),
@@ -1531,6 +1535,86 @@ function showHelp() {
     });
 }
 
+// --- Events tab: one planner for every kind, and the merged agenda ------------------------------
+
+const EventPlanner = (function () {
+    const SUBMIT = { fundraiser: 'Add fundraiser', volunteer: 'Add sign-up sheet' };
+    const EXAMPLES = {
+        competition: 'Brookhaven Qualifier', scrimmage: 'Friday scrimmage at Kennedy', outreach: 'Library robot day',
+        club: 'Season kickoff party', bake_sale: 'Halloween bake sale', volunteer: 'Robot demo helpers',
+        fundraiser: 'Spring car wash',
+    };
+
+    // Show only the fields the picked kind uses; hidden ones are disabled so they are not sent.
+    function pick(form) {
+        const radio = form.querySelector('input[name="kind"]:checked');
+        if (!radio) return;
+        const kind = radio.value;
+        form.querySelectorAll('[data-for]').forEach(field => {
+            const on = field.dataset.for.split(' ').includes(kind);
+            field.hidden = !on;
+            field.querySelectorAll('input, select').forEach(input => { input.disabled = !on; });
+        });
+        form.querySelector('[data-plan-hint]').textContent = radio.dataset.hint;
+        form.querySelector('input[name="name"]').placeholder = EXAMPLES[kind] || '';
+        const button = form.querySelector('button[type="submit"]');
+        button.lastChild.textContent = ` ${SUBMIT[kind] || 'Add to the calendar'}`;
+    }
+
+    // Kind chips and the search box both hide rows; a month with nothing left hides too.
+    function refreshMonths() {
+        document.querySelectorAll('#panel-events [data-agenda-month]').forEach(heading => {
+            let next = heading.nextElementSibling;
+            let shown = false;
+            while (next && !next.matches('[data-agenda-month]')) {
+                if (next.matches('.agenda-item') && !next.classList.contains('is-hidden')
+                    && !next.classList.contains('is-kind-hidden')) shown = true;
+                next = next.nextElementSibling;
+            }
+            heading.hidden = !shown;
+        });
+    }
+
+    function filter(chip) {
+        const kind = chip.dataset.agendaKind;
+        chip.parentElement.querySelectorAll('[data-agenda-kind]').forEach(other => {
+            const active = other === chip;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('#panel-events .agenda .agenda-item').forEach(row => {
+            row.classList.toggle('is-kind-hidden', kind !== '' && row.dataset.kind !== kind);
+        });
+        refreshMonths();
+    }
+
+    // A fundraiser's row opens its full entry in Fundraiser details.
+    function editFundraiser(button) {
+        const details = document.getElementById('siteEditor');
+        const name = document.getElementById(`c-fundraisers-entries-${button.dataset.index}-name`);
+        if (!details || !name) return;
+        details.open = true;
+        name.closest('.list-row')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        name.focus({ preventScroll: true });
+    }
+
+    function init() {
+        const form = document.querySelector('[data-plan-form]');
+        if (form) {
+            form.addEventListener('change', e => {
+                if (e.target.name === 'kind') pick(form);
+            });
+            pick(form);
+        }
+        document.querySelectorAll('#panel-events [data-agenda-kind]').forEach(chip => {
+            chip.addEventListener('click', () => filter(chip));
+        });
+        document.getElementById('events_filter')?.addEventListener('input', () => requestAnimationFrame(refreshMonths));
+    }
+
+    return { init, editFundraiser };
+})();
+
 // --- Delegated wiring -------------------------------------------------------------------------
 
 // Quick-action links: switch tab and start a blank form, asking first if the
@@ -1601,6 +1685,8 @@ document.addEventListener('click', function (e) {
         Awards.remove(trigger);
     } else if (action === 'prune-events') {
         prunePastEvents(trigger);
+    } else if (action === 'edit-fundraiser') {
+        EventPlanner.editFundraiser(trigger);
     } else if (action === 'new-season') {
         startNewSeason(trigger);
     } else if (action === 'remove-subscriber') {
@@ -1686,6 +1772,7 @@ document.addEventListener('DOMContentLoaded', function () {
     AdminTabs.init();
     Messages.init();
     Autosave.init();
+    EventPlanner.init();
     TeamAwards.init();
     Roster.init();
     Activity.init();

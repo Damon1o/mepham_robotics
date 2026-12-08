@@ -2330,21 +2330,48 @@ def _hub_event(row, uid, now, sheet_ids=None):
 
 
 def _events_context(user):
+    """The hub's "Sign up for events" carousel: events, plus fundraisers and the sign-up
+    sheets that are not tied to an event, so bake sales and volunteering show here too."""
     now = club_now()
     keeper, uid = _can_keep_sheets(user), str(user['_id'])
     upcoming = db['competitions'].find({'date': {'$gte': now - datetime.timedelta(hours=12)}}).sort('date', 1)
+    show_sheets = site().resources.show_sheets
     # A bake sale's sign-up is its sheet (bake or sell), so its card points there instead.
-    sheet_ids = {s['event_id']: str(s['_id']) for s in db['signup_sheets'].find(
-        {'event_id': {'$exists': True}, 'date': {'$gte': now - datetime.timedelta(hours=12)}},
-        {'event_id': 1})} if site().resources.show_sheets else {}
+    open_sheets = list(db['signup_sheets'].find(
+        {'date': {'$gte': now - datetime.timedelta(hours=12)}}).sort('date', 1)) if show_sheets else []
+    sheet_ids = {s['event_id']: str(s['_id']) for s in open_sheets if s.get('event_id')}
     shown = [e for e in (_hub_event(r, uid, now, sheet_ids) for r in upcoming if events.event_item(r)) if e['open']]
+
+    entries = site().fundraisers.entries or []
+    for item in events.fundraiser_items(entries):
+        if item['end'] < now:
+            continue
+        entry = entries[int(item['id'].split('-')[1])]
+        key = f"fundraiser:{entry.get('starts')}"
+        shown.append(dict(item, open=True, going=[], maybe=0, mine=None, sheet=sheet_ids.get(key, ''),
+                          url=item['link'] or url_for('donate'), goal=entry.get('goal'), raised=entry.get('raised') or 0,
+                          bake_sales=[e for e in shown if e['fundraiser'] == item['name']]))
+    # Sheets an event or fundraiser card already points at are not shown twice.
+    on_cards = {e['sheet'] for e in shown if e['sheet']}
+    for sheet in open_sheets:
+        if str(sheet['_id']) in on_cards:
+            continue
+        bake = sheet.get('event_id') or sheets.is_bake_sale(None, sheet.get('title'))
+        kind = 'bake_sale' if bake else 'volunteer'
+        label, icon = ('Bake sale', 'cake-slice') if kind == 'bake_sale' else ('Volunteering', 'heart-handshake')
+        shown.append({'source': 'sheet', 'id': f"sheet-{sheet['_id']}", 'kind': kind, 'label': label, 'icon': icon,
+                      'name': sheet['title'], 'start': sheet['date'], 'end': sheet['date'],
+                      'location': sheet.get('location') or '', 'details': sheet.get('details') or '',
+                      'fundraiser': '', 'open': True, 'going': [], 'maybe': 0, 'mine': None,
+                      'sheet': str(sheet['_id']), 'url': f"#sheet-{sheet['_id']}"})
+    shown.sort(key=lambda e: e['start'])
     past = []
     if keeper:
         rows = db['competitions'].find({'date': {'$lt': now}}).sort('date', -1).limit(PAST_EVENTS_SHOWN * 2)
         past = [e for e in (_hub_event(r, uid, now) for r in rows if events.event_item(r)) if not e['open']]
     names = sorted(_member_names().items(), key=lambda p: p[1].lower()) if keeper else []
     return {'hub_events': shown[:HUB_EVENTS_SHOWN], 'past_events': past[:PAST_EVENTS_SHOWN], 'keeper': keeper,
-            'member_choices': names, 'event_url': lambda e: url_for('event_page', event_id=e['id'])}
+            'member_choices': names, 'event_url': lambda e: e.get('url') or url_for('event_page', event_id=e['id'])}
 
 
 def _events_reply(user):
@@ -2958,46 +2985,134 @@ def _admin_sheet_row(sheet, names):
             'people': len({p['user_id'] for r in roles for p in r['people']})}
 
 
-def _events_panel_context():
-    """What the admin Events tab draws: events, plus the Member Hub's bake sale and volunteer sheets.
+# Kinds the admin Events tab can make, in the order its picker shows them. Event kinds go on the
+# calendar; a volunteer sign-up is a Member Hub sheet; a fundraiser is a Site settings entry.
+PLAN_KINDS = {**events.KINDS,
+              'volunteer': ('Volunteering', 'heart-handshake'),
+              'fundraiser': ('Fundraiser', 'piggy-bank')}
+PLAN_HINTS = {
+    'competition': 'Goes on the events page and drives the homepage countdown.',
+    'scrimmage': 'Goes on the events page and counts toward the homepage countdown.',
+    'outreach': 'Goes on the events page: demos, school visits, community days.',
+    'club': 'Goes on the events page: socials, kickoffs, end-of-season parties.',
+    'bake_sale': 'Goes on the events page and gets a Baker and Seller sign-up sheet in the Member Hub.',
+    'volunteer': 'A sign-up sheet in the Member Hub with Volunteer slots. It stays off the public calendar.',
+    'fundraiser': 'Shows on the homepage, the Donate page and the events calendar. Add a photo and button below.',
+}
 
-    The sheets are the same signup_sheets rows the hub shows, so a change on either page shows on both.
+
+def _month_label(day):
+    return day.strftime('%B %Y')
+
+
+def _fundraiser_agenda(entries, today):
+    """Fundraisers still running or coming up, as agenda rows. `index` is its place in the list."""
+    rows = []
+    for index, entry in enumerate(entries or ()):
+        start = events._moment(entry.get('starts'))
+        if not start or not entry.get('name'):
+            continue
+        end = events._moment(entry.get('ends'))
+        if (end or start) < today:
+            continue
+        goal, raised = entry.get('goal'), entry.get('raised')
+        rows.append({'index': index, 'name': entry['name'], 'location': entry.get('location') or '',
+                     'start': start, 'end': end, 'hidden': bool(entry.get('hidden')),
+                     'goal': goal, 'raised': raised,
+                     'when': _short_when(start) + (f' – {_short_when(end)}' if end else '')})
+    return rows
+
+
+def _short_when(moment):
+    return moment.strftime('%a %b ') + str(moment.day) + moment.strftime(' · %I:%M %p').replace(' 0', ' ')
+
+
+def _events_panel_context():
+    """What the admin Events tab draws: one agenda of everything the club has planned.
+
+    Events, the Member Hub's sign-up sheets and the fundraisers each keep their own storage
+    (so the hub, homepage and Donate page read them as before), but the tab merges them into
+    one list by date. A bake sale's sheet rides on its event's row instead of a row of its own.
     """
-    # Events: upcoming first (soonest first), past newest first. Undated rows count as past.
     now = club_now()
+    today = datetime.datetime.combine(now.date(), datetime.time())
+    names = _member_names()
+    _sync_bake_sale_sheets()
+
     upcoming, past = [], []
     for c in db['competitions'].find().sort('date', 1):
         c['_id'] = str(c['_id'])
         if isinstance(c.get('date'), datetime.datetime):
             c['date_str'] = c['date'].strftime('%Y-%m-%dT%H:%M')
-            c['display_date'] = (c['date'].strftime('%a %b ') + str(c['date'].day) + c['date'].strftime(', %Y · ')
-                                  + c['date'].strftime('%I:%M %p').lstrip('0'))
-            c['days_away'] = (c['date'].date() - now.date()).days
             (upcoming if c['date'] >= now else past).append(c)
         else:
-            c['date_str'], c['display_date'] = '', 'No date'
+            c['date_str'] = ''
             past.append(c)
-    past.reverse()
 
-    today = datetime.datetime.combine(now.date(), datetime.time())
-    names = _member_names()
-    _sync_bake_sale_sheets()
-    rows = db['signup_sheets'].find({'date': {'$gte': today}}).sort('date', 1)
-    old = db['signup_sheets'].find({'date': {'$lt': today}}).sort('date', -1).limit(ADMIN_PAST_SHEETS_SHOWN)
-    # Fundraisers are stored with the site content (the homepage, Donate page and calendar read them
-    # there) and drawn with the site editor's own controls, so they save and check the same way.
+    sheet_rows = [_admin_sheet_row(s, names) | {'event_id': s.get('event_id') or '', 'date': s['date']}
+                  for s in db['signup_sheets'].find({'date': {'$gte': today}}).sort('date', 1)]
+    old_sheets = [_admin_sheet_row(s, names) | {'event_id': s.get('event_id') or '', 'date': s['date']}
+                  for s in db['signup_sheets'].find({'date': {'$lt': today}}).sort('date', -1)
+                  .limit(ADMIN_PAST_SHEETS_SHOWN)]
+    by_source = {s['event_id']: s for s in sheet_rows + old_sheets if s['event_id']}
+
     fundraisers = site_content.SECTION_MAP['fundraisers']
+    entries = site_content.merged(_site_view_overrides())['fundraisers'].get('entries') or []
+    funds = _fundraiser_agenda(entries, today)
+
+    agenda = []
+    for c in upcoming:
+        c['sheet'] = by_source.pop(c['_id'], None)
+        agenda.append({'type': 'event', 'kind': events.kind_of(c), 'start': c['date'], 'row': c})
+    for f in funds:
+        f['bake_sales'] = [c['name'] for c in upcoming
+                           if events.kind_of(c) == 'bake_sale' and c.get('fundraiser') == f['name']]
+        f['sheet'] = by_source.pop(f'fundraiser:{entries[f["index"]].get("starts")}', None)
+        agenda.append({'type': 'fundraiser', 'kind': 'fundraiser', 'start': f['start'], 'row': f})
+    unclaimed = {id(s) for s in by_source.values()}
+    for s in sheet_rows:
+        if not s['event_id'] or id(s) in unclaimed:
+            agenda.append({'type': 'sheet', 'kind': 'volunteer' if not s['event_id'] else 'bake_sale',
+                           'start': s['date'], 'row': s})
+    agenda.sort(key=lambda item: item['start'])
+    for item in agenda:
+        item['month'] = _month_label(item['start'])
+
+    # Already happened: events and sheets together, newest first. Undated events sit last.
+    history = [{'type': 'event', 'kind': events.kind_of(c), 'start': c.get('date'), 'row': c} for c in past]
+    for c in past:
+        c['sheet'] = by_source.pop(c['_id'], None)
+    loose = {id(s) for s in by_source.values()}
+    history += [{'type': 'sheet', 'kind': 'volunteer' if not s['event_id'] else 'bake_sale', 'start': s['date'],
+                 'row': s} for s in old_sheets if not s['event_id'] or id(s) in loose]
+    history.sort(key=lambda item: item['start'] or datetime.datetime.min, reverse=True)
+
+    # The fundraiser list is still drawn with the site editor's own controls, for photos,
+    # buttons, pins and the track record, so it saves and checks exactly as in Site settings.
     editor = _site_editor_context((fundraisers,))
     editor.pop('sections')
+    present = {item['kind'] for item in agenda}
     return {**editor, 'fundraiser_section': fundraisers,
             'fundraiser_fields': [f for f in fundraisers.fields if f'fundraisers.{f.key}' in FUNDRAISER_LIST_KEYS],
             'can_pick_group': False,
-            'upcoming': upcoming, 'past_events': past, 'event_kinds': events.KINDS, 'kind_of': events.kind_of,
+            'agenda': agenda, 'history': history, 'upcoming': upcoming,
+            'past_events': past, 'plan_kinds': PLAN_KINDS, 'plan_hints': PLAN_HINTS,
+            'agenda_kinds': [(k, v) for k, v in PLAN_KINDS.items() if k in present],
+            'can_plan_fundraiser': _can_edit_fundraisers(),
+            'fundraiser_choices': _fundraiser_choices(),
+            'all_fundraisers': _fundraiser_choices(upcoming_only=False),
+            'event_kinds': events.KINDS, 'kind_of': events.kind_of,
             'event_locations': sorted({c['location'] for c in db['competitions'].find(
                 {'location': {'$nin': [None, '']}}, {'location': 1})}),
-            'sheets': [_admin_sheet_row(s, names) for s in rows],
-            'past_sheets': [_admin_sheet_row(s, names) for s in old],
-            'sheet_kinds': sheets.SHEET_KINDS, 'sheet_limits': sheets}
+            'sheets': sheet_rows, 'past_sheets': old_sheets, 'sheet_limits': sheets}
+
+
+def _can_edit_fundraisers():
+    try:
+        _check_site_access(*_site_field('fundraisers.entries'))
+    except UserFacingError:
+        return False
+    return True
 
 
 @app.route('/admin')
@@ -3187,31 +3302,133 @@ def _dismiss_bake_sale_sheet(sheet):
         db['sheet_dismissals'].update_one({'_id': sheet['event_id']}, {'$set': {'at': _utcnow()}}, upsert=True)
 
 
+@app.route('/admin/add-event', methods=['POST'])
+@role_required('editor')
+def admin_add_event():
+    """The Events tab's one "Plan something" form: every kind is made here.
+
+    Calendar kinds go to the competitions collection (a bake sale gets its sheet from
+    _sync_bake_sale_sheets), volunteering becomes a Member Hub sheet, and a fundraiser is
+    added to the Site settings list, into the draft while drafting.
+    """
+    form = request.form
+    kind = form.get('kind') or events.DEFAULT_KIND
+    try:
+        if kind == 'fundraiser':
+            name = _add_fundraiser(form)
+            flash(f'Added {name}. Give it a photo and a button under Fundraiser details.', 'success')
+        elif kind == 'volunteer':
+            name = _add_sheet(form, 'volunteer')
+            flash(f"Added {name}. Members can sign up for it in {site().resources['hero_title']}.", 'success')
+        else:
+            flash(_event_added(_add_event(form, kind)), 'success')
+    except (UserFacingError, site_content.ContentError) as e:
+        flash(str(e), 'error')
+    except Exception:
+        logger.exception('Error adding %s', kind)
+        flash('That could not be added. The details were logged for the site maintainer.', 'error')
+    return _admin_redirect('events')
+
+
+def _add_event(form, kind, prefix=''):
+    """Insert one calendar event from a form. `prefix` reads the older comp_* field names."""
+    get = (lambda key: form.get(f'comp_{key}')) if prefix else (lambda key: form.get(key))
+    event = {
+        'name': _clean_text(get('name'), EVENT_TEXT_MAX, 'Event name', required=True),
+        'location': _clean_text(get('location'), EVENT_TEXT_MAX, 'Location'),
+        'date': parse_event_date(get('date')),
+        'kind': _event_kind(kind),
+    }
+    link = _clean_url(get('link'), 'Event link')
+    if link:
+        event['link'] = link
+    details = _clean_text(get('details'), events.DETAILS_MAX, 'Details')
+    if details:
+        event['details'] = details
+    fundraiser = _bake_sale_fundraiser(get('fundraiser')) if event['kind'] == 'bake_sale' else ''
+    if fundraiser:
+        event['fundraiser'] = fundraiser
+    db['competitions'].insert_one(event)
+    _sync_bake_sale_sheets()
+    log_activity('competition_add', f'Added new competition: {event["name"]}',
+                 details={'name': event['name'], 'location': event['location'],
+                          'date': event['date'].strftime('%Y-%m-%d %H:%M')})
+    return event
+
+
+def _fundraiser_entries():
+    """The fundraiser list as this request sees it (the draft while drafting)."""
+    return site_content.merged(_site_view_overrides())['fundraisers'].get('entries') or []
+
+
+def _fundraiser_choices(upcoming_only=True):
+    """Names of the fundraisers a bake sale can raise money for: running or coming up, by default."""
+    today = datetime.datetime.combine(club_now().date(), datetime.time())
+    names = []
+    for entry in _fundraiser_entries():
+        start = events._moment(entry.get('starts'))
+        end = events._moment(entry.get('ends')) or start
+        if entry.get('name') and start and (not upcoming_only or end >= today) and entry['name'] not in names:
+            names.append(entry['name'])
+    return names
+
+
+def _bake_sale_fundraiser(value):
+    """A bake sale's fundraiser: empty, or the name of one in the fundraiser list."""
+    value = ' '.join(str(value or '').split())
+    if value and value not in _fundraiser_choices(upcoming_only=False):
+        raise UserFacingError('Pick a fundraiser from the list.')
+    return value
+
+
+def _event_added(event):
+    if event['kind'] == 'bake_sale':
+        return f'Added {event["name"]}. Members can sign up to bake or sell in {site().resources["hero_title"]}.'
+    return f'Added {event["name"]}.'
+
+
+def _add_sheet(form, kind):
+    """Make a Member Hub sign-up sheet with the starting roles of `kind`; returns its title."""
+    user = _session_user()
+    _label, roles = sheets.SHEET_KINDS.get(kind, sheets.SHEET_KINDS['bake_sale'])
+    fields, error = sheets.clean_sheet({
+        'title': form.get('name'), 'date': form.get('date'),
+        'location': form.get('location'), 'details': form.get('details'),
+        'roles': [dict(r) for r in roles]})
+    if error:
+        raise UserFacingError(error)
+    db['signup_sheets'].insert_one(dict(fields, signups={}, created_by=user['username'], created_at=_utcnow()))
+    log_activity('signup_sheet', f"{user['username']} made the sign-up sheet {fields['title']}", user=user['username'])
+    return fields['title']
+
+
+def _add_fundraiser(form):
+    """Add a fundraiser to the Site settings list; returns its name."""
+    section, field = _site_field('fundraisers.entries')
+    _check_site_access(section, field)
+    current = site_content.merged(_site_view_overrides())['fundraisers'].get('entries') or []
+    goal = (form.get('goal') or '').strip().replace(',', '').lstrip('$')
+    if goal and not goal.isdigit():
+        raise UserFacingError('The goal must be a whole number of dollars.')
+    entry = {'name': form.get('name'), 'starts': form.get('date'), 'ends': form.get('ends') or '',
+             'location': form.get('location') or '', 'description': form.get('details') or '',
+             'goal': int(goal) if goal else None}
+    try:
+        value = site_content.clean_value(field, [*current, entry])
+    except site_content.ContentError as e:
+        # Only the new row can be wrong, so drop the "Entry 4:" the list check puts in front.
+        raise UserFacingError(str(e).split(': ', 1)[-1]) from None
+    _store_site_value(section, field, value)
+    return value[-1]['name']
+
+
 @app.route('/admin/add-competition', methods=['POST'])
 @role_required('editor')
 def admin_add_competition():
+    """The older form posting (comp_* names). The Events tab now posts to admin_add_event."""
     try:
-        event = {
-            'name': _clean_text(request.form.get('comp_name'), EVENT_TEXT_MAX, 'Event name', required=True),
-            'location': _clean_text(request.form.get('comp_location'), EVENT_TEXT_MAX, 'Location'),
-            'date': parse_event_date(request.form.get('comp_date')),
-        }
-        link = _clean_url(request.form.get('comp_link'), 'Event link')
-        if link:
-            event['link'] = link
-        event['kind'] = _event_kind(request.form.get('comp_kind') or events.DEFAULT_KIND)
-        details = _clean_text(request.form.get('comp_details'), events.DETAILS_MAX, 'Details')
-        if details:
-            event['details'] = details
-        db['competitions'].insert_one(event)
-        if _sync_bake_sale_sheets():
-            flash(f'Added {event["name"]}. Members can sign up to bake or sell in {site().resources["hero_title"]}.',
-                  'success')
-        else:
-            flash(f'Added {event["name"]}.', 'success')
-        log_activity('competition_add', f'Added new competition: {event["name"]}',
-                     details={'name': event['name'], 'location': event['location'],
-                              'date': event['date'].strftime('%Y-%m-%d %H:%M')})
+        event = _add_event(request.form, request.form.get('comp_kind') or events.DEFAULT_KIND, prefix='comp')
+        flash(_event_added(event), 'success')
     except UserFacingError as e:
         flash(str(e), 'error')
     except Exception:
@@ -4418,7 +4635,7 @@ def admin_api_award(id):
     return jsonify({'ok': True, 'count': count})
 
 
-EVENT_FIELDS = ('name', 'kind', 'location', 'date', 'link', 'details')
+EVENT_FIELDS = ('name', 'kind', 'location', 'date', 'link', 'details', 'fundraiser')
 
 
 @app.route('/admin/api/events/<id>', methods=['POST'])
@@ -4442,13 +4659,15 @@ def admin_api_event(id):
             value = _event_kind(body.get('value'))
         elif field == 'details':
             value = _clean_text(body.get('value'), events.DETAILS_MAX, 'Details')
+        elif field == 'fundraiser':
+            value = _bake_sale_fundraiser(body.get('value'))
         else:
             value = parse_event_date(body.get('value'))
     except UserFacingError as e:
         return _json_error(str(e))
     old = event.get(field)
     db['competitions'].update_one({'_id': event['_id']}, {'$set': {field: value}})
-    if field != 'link':
+    if field not in ('link', 'fundraiser'):
         _sync_bake_sale_sheets()
     log_activity('competition_update', f'Updated {field} of {event.get("name", "an event")}',
                  details={'name': event.get('name'), 'field': field,

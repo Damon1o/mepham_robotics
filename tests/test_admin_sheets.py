@@ -31,7 +31,7 @@ def test_editor_gets_only_the_events_tab(client, make_user, db, clock):
     db['users'].insert_one({'username': 'secret-person', 'email': 'hidden@example.com', 'password': b'x',
                             'role': 'member'})
     page = client.get('/admin').get_data(as_text=True)
-    assert 'id="tab-events"' in page and 'Bake sales &amp; volunteering' in page
+    assert 'id="tab-events"' in page and 'Plan something' in page
     assert 'id="tab-users"' not in page and 'id="panel-users"' not in page
     assert 'hidden@example.com' not in page
     assert 'Manage Events' in page

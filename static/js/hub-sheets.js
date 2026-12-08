@@ -158,7 +158,9 @@
         const play = root.querySelector('[data-carousel-play]');
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const EVERY = 6000;
-        let index = Math.max(0, cards.findIndex(c => from && c.dataset.event === from.event));
+        const CARD = '[data-event], [data-sheet]';
+        const key = card => card && (card.dataset.event || card.dataset.sheet);
+        let index = Math.max(0, cards.findIndex(c => from && key(c) === from.key));
         let held = Boolean(from && from.held) || still;
         let hovering = false;
         let timer = null;
@@ -214,8 +216,8 @@
 
         const onClick = e => {
             // A card peeking in at the side comes to the middle before anything on it works.
-            const card = e.target.closest('[data-event]');
-            if (card && !card.classList.contains('is-current')) {
+            const card = e.target.closest(CARD);
+            if (card && cards.includes(card) && !card.classList.contains('is-current')) {
                 e.preventDefault();
                 go(cards.indexOf(card));
                 restart();
@@ -245,8 +247,8 @@
         root.addEventListener('pointerenter', enter);
         root.addEventListener('pointerleave', leave);
         root.addEventListener('focusin', e => {
-            const card = e.target.closest('[data-event]');
-            if (card && card !== cards[index]) go(cards.indexOf(card));
+            const card = e.target.closest(CARD);
+            if (card && cards.includes(card) && card !== cards[index]) go(cards.indexOf(card));
             restart();
         });
         root.addEventListener('focusout', focusOut);
@@ -259,14 +261,27 @@
         const resized = 'ResizeObserver' in window && new ResizeObserver(() => go(index, false));
         if (resized) resized.observe(track);
 
+        // A link to one card (#sheet-…, from an event or a fundraiser) brings it to the middle.
+        function toHash() {
+            const id = decodeURIComponent(location.hash.slice(1));
+            const card = id && cards.find(c => c.id === id);
+            if (!card) return;
+            held = true;
+            go(cards.indexOf(card), false);
+            restart();
+        }
+        window.addEventListener('hashchange', toHash);
+
         root.classList.add('is-ready');
         go(index, false);
+        toHash();
         restart();
 
         return {
-            state: () => ({ event: cards[index] && cards[index].dataset.event, held: held && !still }),
+            state: () => ({ key: key(cards[index]), held: held && !still }),
             stop() {
                 clearInterval(timer);
+                window.removeEventListener('hashchange', toHash);
                 cancelAnimationFrame(frame);
                 document.removeEventListener('visibilitychange', restart);
                 if (resized) resized.disconnect();
@@ -277,6 +292,12 @@
     // --- Sign-up sheets -----------------------------------------------------------------
 
     if (!signups) return;
+    let sheetRing = carousel(signups.querySelector('[data-carousel]'));
+    signups.addEventListener('hub:swap', () => sheetRing && sheetRing.stop());
+    signups.addEventListener('hub:swapped', () => {
+        const was = sheetRing;
+        sheetRing = carousel(signups.querySelector('[data-carousel]'), was && was.state());
+    });
     let editing = null;  // the sheet id being edited, or null for a new sheet
 
     const form = () => signups.querySelector('[data-sheet-form]');
