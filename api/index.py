@@ -654,6 +654,8 @@ def site():
 
 
 app.jinja_env.globals['site_draft_mode'] = site_draft_mode
+# Settings that only matter while a "Show ..." switch is on (the site editor tucks them away).
+app.jinja_env.globals['site_depends'] = site_content.DEPENDS
 
 
 @app.after_request
@@ -4963,7 +4965,9 @@ def _blob_srcs(value):
 @role_required('admin')
 def admin_site():
     return render_template('site_editor.html', active_page='admin',
-                           **_site_editor_context(site_content.SECTIONS),
+                           **_site_editor_context(site_content.GROUPED_SECTIONS),
+                           section_groups=site_content.SECTION_GROUPS, section_map=site_content.SECTION_MAP,
+                           common_jobs=site_content.COMMON_JOBS,
                            gallery_keys=sorted(k for k in image_manifest if k.startswith('photos/carousel')),
                            group_choices=_group_choices(), can_pick_group=True, moved_keys=FUNDRAISER_LIST_KEYS)
 
