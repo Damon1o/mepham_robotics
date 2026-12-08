@@ -1011,26 +1011,6 @@ h2::after {
     box-shadow: 9px 9px 0px rgba(255, 255, 255, 0.3);
 }
 
-.scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: float 3s ease-in-out infinite;
-    z-index: 10;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    justify-content: center;
-}
-
-.scroll-indicator::before {
-    content: '↓';
-    font-size: 2.5rem;
-    color: rgba(255, 255, 255, 0.7);
-    display: block;
-}
-
 /* --- FOOTER --- */
 footer {
     background: linear-gradient(180deg, var(--maroon-dark) 0%, #5a0000 100%);
@@ -4697,10 +4677,6 @@ summary,
         width: auto;
         padding: 0.7rem 1.6rem;
         font-size: 0.95rem;
-    }
-
-    .scroll-indicator {
-        display: none;
     }
 
 }
