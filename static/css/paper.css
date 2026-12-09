@@ -1,0 +1,413 @@
+/*
+ ============================================
+   PAPER AND INK
+   The site's look: cut paper pinned to a cream sheet, drawn with the flat
+   colour, thick ink outlines and hard offset shadows of neobrutalism.
+
+   The colours, edges and shadows live as tokens in styles.css (:root and the
+   dark theme), so every page picks most of this up on its own. This file is
+   loaded last and adds what a token cannot: the paper grain, the cut-paper
+   heading strips, the tilt of pinned cards, tape on photos, torn edges on the
+   coloured bands, and one shared press for buttons.
+
+     1. The sheet
+     2. Type
+     3. Buttons
+     4. Cards
+     5. Photos
+     6. Bands with torn edges
+     7. Forms and focus
+     8. Menu and footer
+     9. Reduced motion
+ ============================================
+*/
+
+/* 1. The sheet ============================================================== */
+body {
+    background-color: var(--paper);
+    background-image: var(--paper-grain);
+    background-size: 220px 220px;
+}
+
+/* The old dotted backdrop pulsed forever; the grain replaces it. */
+body::before {
+    content: none;
+}
+
+::selection {
+    background: var(--accent-gold);
+    color: var(--ink-on-gold);
+}
+
+[data-theme="dark"] body {
+    background-blend-mode: soft-light;
+}
+
+/* 2. Type =================================================================== */
+h1,
+h2,
+h3 {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* The section underline is a strip of gold card, inked and set a little crooked. */
+h2::after {
+    bottom: -16px;
+    width: 76px;
+    height: 10px;
+    background: var(--accent-gold);
+    border: var(--edge) solid var(--ink);
+    border-radius: 2px;
+    transform: translateX(-50%) rotate(-2.5deg);
+}
+
+.photo-carousel-section h2::after {
+    background: var(--accent-gold);
+}
+
+/* Hero titles are cut out and lifted off the photo. */
+.hero-content h1,
+.hero-image h1 {
+    text-shadow: 4px 4px 0 var(--ink);
+    letter-spacing: -0.015em;
+}
+
+/* 3. Buttons ================================================================ */
+/* One press for every button: lift on hover, flatten onto the page when pushed. */
+.cta-button,
+.account-btn,
+.pf-btn,
+.ev-btn,
+.al-btn,
+.guide-btn,
+.hub-guide-btn,
+.hub-sign-btn,
+.page-back-cta,
+.hero-cta,
+.auth-submit,
+.admin-btn {
+    border-radius: var(--r-sm);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.cta-primary {
+    background: var(--accent-gold);
+    border: var(--edge-bold) solid var(--ink);
+    box-shadow: var(--shadow-md);
+}
+
+.cta-primary:hover {
+    background: #ffd24d;
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+.cta-button:active,
+.account-btn:active,
+.pf-btn:active,
+.ev-btn:active,
+.al-btn:active,
+.guide-btn:active,
+.hub-guide-btn:active,
+.hub-sign-btn:active,
+.page-back-cta:active,
+.hero-cta:active,
+.auth-submit:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* On a photo the outline button is a sheet of cream card, not a ghost. */
+.cta-secondary {
+    background: var(--paper-card);
+    color: var(--ink);
+    border: var(--edge-bold) solid var(--ink);
+    box-shadow: var(--shadow-md);
+}
+
+.cta-secondary:hover {
+    background: var(--paper-card);
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+[data-theme="dark"] .cta-primary,
+[data-theme="dark"] .cta-secondary {
+    border-color: var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+}
+
+[data-theme="dark"] .cta-secondary {
+    background: #efe6d6;
+    color: #1f1712;
+}
+
+/* 4. Cards ================================================================== */
+/* Grid cards are pinned up by hand, so none sits quite straight. They square up
+   and lift when you point at them. */
+.feature-card,
+.team-card,
+.subteam-card,
+.safety-card,
+.about-value-card,
+.about-subteam-card,
+.about-culture-card,
+.pf-card,
+.gh-card,
+.tl-card,
+.cc-card,
+.bento-tile,
+.hub-tile {
+    background-image: var(--paper-grain);
+    background-size: 220px 220px;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+:is(.feature-card, .team-card, .subteam-card, .safety-card, .about-value-card,
+    .about-subteam-card, .about-culture-card, .pf-card, .gh-card, .tl-card):nth-child(odd) {
+    transform: rotate(-0.7deg);
+}
+
+:is(.feature-card, .team-card, .subteam-card, .safety-card, .about-value-card,
+    .about-subteam-card, .about-culture-card, .pf-card, .gh-card, .tl-card):nth-child(3n) {
+    transform: rotate(0.6deg);
+}
+
+:is(.feature-card, .team-card, .subteam-card, .safety-card, .about-value-card,
+    .about-subteam-card, .about-culture-card, .pf-card, .gh-card, .tl-card):hover {
+    transform: translate(-3px, -3px) rotate(0deg);
+    box-shadow: var(--shadow-card-hover);
+}
+
+/* Icons in cards sit on a gold paper chip. */
+.about-value-card > svg:first-child,
+.about-value-card > i:first-child,
+.about-culture-card > svg:first-child,
+.about-subteam-card > svg:first-child {
+    padding: 6px;
+    box-sizing: content-box;
+    background: var(--accent-gold);
+    color: var(--ink);
+    border: var(--edge) solid var(--ink);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 5. Photos ================================================================= */
+/* Photos are prints taped onto the page: an inked edge, a white border and a
+   strip of tape across the top. */
+.about-photo,
+.hero-side-photo,
+.pf-gallery figure,
+.carousel-item {
+    position: relative;
+    border: var(--edge-bold) solid var(--ink);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-md);
+}
+
+.about-photo::before,
+.pf-gallery figure::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: -14px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: rgba(255, 228, 140, 0.72);
+    border-left: 2px dashed rgba(31, 23, 18, 0.18);
+    border-right: 2px dashed rgba(31, 23, 18, 0.18);
+    pointer-events: none;
+}
+
+.about-photo {
+    transform: rotate(1.2deg);
+}
+
+/* 6. Bands with torn edges ================================================== */
+/* The full-width coloured bands are torn from a bigger sheet: a ragged strip of
+   the band's own colour sticks up over the section above. */
+.about-values,
+.donation-cta,
+.photo-carousel-section {
+    position: relative;
+}
+
+.about-values::before,
+.donation-cta::before,
+.photo-carousel-section::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -15px;
+    height: 16px;
+    background: inherit;
+    background-position: top;
+    -webkit-mask: var(--torn-edge) repeat-x 0 100% / 160px 16px;
+    mask: var(--torn-edge) repeat-x 0 100% / 160px 16px;
+    pointer-events: none;
+}
+
+:root {
+    --torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'%3E%3Cpath d='M0 16V9l7-4 9 5 8-7 11 6 7-3 10 5 9-8 8 6 12-4 7 5 10-6 9 6 8-3 11 4 8-7 9 6 5-2V16Z'/%3E%3C/svg%3E");
+}
+
+/* 7. Forms and focus ======================================================== */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="number"],
+textarea,
+select {
+    border-radius: var(--r-sm);
+}
+
+/* Keyboard focus is a thick ink ring set off the control, easy to spot on any colour. */
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] :focus-visible {
+    outline-color: var(--accent-gold);
+}
+
+/* 8. Menu and footer ======================================================== */
+/* The MENU button is a gold tag stuck on the corner. */
+.menu-toggle {
+    background: var(--accent-gold);
+    border: var(--edge-bold) solid var(--ink);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-md);
+    transform: rotate(-2deg);
+}
+
+.menu-toggle:hover {
+    transform: translate(-2px, -2px) rotate(0deg);
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+.menu-toggle:active {
+    transform: translate(3px, 3px) rotate(0deg);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.sidenav {
+    background:
+        var(--paper-grain),
+        linear-gradient(180deg, #7f1420 0%, #520c15 100%);
+    background-size: 220px 220px, auto;
+    background-blend-mode: soft-light, normal;
+}
+
+footer {
+    background:
+        var(--paper-grain),
+        linear-gradient(180deg, var(--maroon-dark) 0%, #520c15 100%);
+    background-size: 220px 220px, auto;
+    background-blend-mode: soft-light, normal;
+}
+
+/* Small buttons across the pages share the same inked edge and a short shadow,
+   and flatten when pressed. */
+.ev-btn,
+.al-btn,
+.pf-btn,
+.account-btn,
+.hub-mini-btn,
+.hub-guide-btn,
+.guide-btn,
+.admin-btn {
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--card-line);
+    box-shadow: var(--shadow-sm);
+}
+
+:is(.ev-btn, .al-btn, .pf-btn, .account-btn, .hub-mini-btn, .hub-guide-btn, .guide-btn, .admin-btn):hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+:is(.ev-btn, .al-btn, .pf-btn, .account-btn, .hub-mini-btn, .hub-guide-btn, .guide-btn, .admin-btn):active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+}
+
+[data-theme="dark"] :is(.ev-btn, .al-btn, .pf-btn, .account-btn, .hub-mini-btn, .hub-guide-btn, .guide-btn, .admin-btn):hover {
+    box-shadow: 4px 4px 0 #7f1420;
+}
+
+/* Filter chips and round icon buttons are inked too, without a shadow. */
+.ev-chip,
+.ev-icon-btn,
+.ev-today-btn {
+    border: 2px solid var(--card-line);
+}
+
+/* Listed events are index cards: inked all round, the kind's colour kept on the left. */
+.ev-item {
+    border: var(--edge) solid var(--card-line);
+    border-left: 6px solid var(--k);
+    box-shadow: var(--shadow-sm);
+}
+
+/* The breadcrumb is a paper label, not frosted glass. */
+.breadcrumb {
+    background: var(--paper-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Panels that were drawn with a hairline get the same inked edge as cards. */
+.hub-shelf,
+.al-form,
+.al-school-list li,
+.hub-recent a,
+.list-row,
+.start-jobs a {
+    border: var(--edge) solid var(--card-line);
+    box-shadow: var(--shadow-sm);
+}
+
+.hub-shelf,
+.al-form {
+    box-shadow: var(--shadow-card);
+}
+
+.hub-chip,
+.hub-mini-btn,
+.hub-carousel-btn,
+.acct-nav a,
+.channel-option span {
+    border: 2px solid var(--card-line);
+}
+
+/* 9. Reduced motion ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+
+    .cta-button,
+    .menu-toggle,
+    .feature-card,
+    .team-card,
+    .subteam-card,
+    .safety-card,
+    .about-value-card,
+    .about-subteam-card,
+    .about-culture-card,
+    .pf-card,
+    .gh-card,
+    .tl-card {
+        transition: none;
+    }
+}

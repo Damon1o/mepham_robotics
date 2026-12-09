@@ -6,9 +6,9 @@
     width: min(1200px, calc(100% - 2 * var(--spacing-md)));
     margin: var(--spacing-md) auto var(--spacing-lg);
     padding: var(--spacing-md) clamp(var(--spacing-sm), 3vw, var(--spacing-lg)) var(--spacing-lg);
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 24px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
 }
 
@@ -137,8 +137,8 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.55rem 1.1rem;
-    border: 1px solid var(--card-line);
-    border-radius: 12px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--maroon-dark);
     color: #fff;
     font-weight: 700;
@@ -161,7 +161,7 @@
 }
 
 .cc-link--season {
-    background: #fff;
+    background: var(--paper-card);
     color: var(--text-dark);
 }
 
@@ -242,7 +242,7 @@
 @media (max-width: 600px) {
     .cc-card {
         width: calc(100% - 2 * var(--spacing-sm));
-        border-radius: 18px;
+        border-radius: var(--r-md);
         box-shadow: var(--shadow-card);
     }
 

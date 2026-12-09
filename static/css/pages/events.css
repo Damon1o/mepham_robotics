@@ -19,11 +19,11 @@
    ================================================================ */
 
 .ev {
-    --ev-ink: #1a1414;
+    --ev-ink: var(--ink);
     --ev-muted: #6b5f5f;
-    --ev-paper: #ffffff;
-    --ev-rule: rgba(128, 0, 0, 0.12);
-    --ev-soft: #fbf6f6;
+    --ev-paper: var(--paper-card);
+    --ev-rule: rgba(31, 23, 18, 0.22);
+    --ev-soft: #f8efdf;
     max-width: 1200px;
     margin: 0 auto;
     padding: 3rem 1.25rem 5rem;
@@ -194,7 +194,7 @@
 }
 
 .ev-btn--gold:hover {
-    background: #fff;
+    background: var(--paper-card);
     color: var(--ink-on-gold);
 }
 
@@ -223,10 +223,10 @@
     display: grid;
     min-width: 15rem;
     padding: 0.4rem;
-    border: 1px solid var(--ev-rule);
-    border-radius: 14px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--ev-paper);
-    box-shadow: 0 18px 40px rgba(40, 0, 0, 0.16);
+    box-shadow: var(--shadow-card);
     animation: ev-pop 0.18s ease-out;
 }
 
@@ -235,7 +235,7 @@
     align-items: center;
     gap: 0.55rem;
     padding: 0.65rem 0.75rem;
-    border-radius: 9px;
+    border-radius: var(--r-sm);
     color: var(--ev-ink);
     font-size: 0.92rem;
     text-decoration: none;
@@ -312,10 +312,10 @@
 .ev-cal {
     position: relative;
     min-width: 0;
-    border: 1px solid var(--ev-rule);
-    border-radius: 22px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--ev-paper);
-    box-shadow: 0 12px 32px rgba(80, 0, 0, 0.06);
+    box-shadow: var(--shadow-card);
 }
 
 .ev-spot {
@@ -346,7 +346,7 @@
     justify-items: center;
     width: 5.5rem;
     padding: 0.7rem 0 0.8rem;
-    border-radius: 18px;
+    border-radius: var(--r-md);
     background: var(--k, var(--maroon-dark));
     color: #fff;
     font-family: var(--font-label);
@@ -358,6 +358,7 @@
 
 .ev-spot-date strong {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2.6rem;
     letter-spacing: -1px;
     line-height: 1.05;
@@ -386,7 +387,7 @@
     display: grid;
     justify-items: center;
     padding: 0.7rem 0.25rem;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--ev-soft);
     color: var(--ev-muted);
     font-family: var(--font-label);
@@ -398,6 +399,7 @@
 .ev-countdown b {
     color: var(--maroon-dark);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.5rem, 3.5vw, 2.1rem);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
@@ -467,7 +469,7 @@
     gap: 0.45rem;
     margin: 0.85rem 0 0;
     padding: 0.55rem 0.8rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--ev-soft);
     font-size: 0.92rem;
 }
@@ -503,7 +505,7 @@
     gap: 0.45rem;
     min-height: 2.4rem;
     padding: 0.45rem 0.95rem;
-    border: 1.5px solid var(--ev-rule);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--ev-paper);
     color: var(--ev-ink);
@@ -627,7 +629,7 @@
     place-items: center;
     min-width: 2.5rem;
     height: 2.5rem;
-    border: 1.5px solid var(--ev-rule);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     color: var(--ev-ink);
     text-decoration: none;
@@ -669,7 +671,7 @@
     padding: 0;
     list-style: none;
     border: 1px solid var(--ev-rule);
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--ev-rule);
     overflow: hidden;
 }
@@ -751,7 +753,7 @@ button.ev-day-num:hover {
     min-width: 0;
     padding: 0.15rem 0.4rem;
     border-left: 3px solid var(--k);
-    border-radius: 5px;
+    border-radius: var(--r-sm);
     background: color-mix(in srgb, var(--k) 13%, var(--ev-paper));
     color: var(--ev-ink);
     font-size: calc(0.72rem * var(--ev-zoom));
@@ -860,7 +862,7 @@ html.ev-cal-locked {
 .ev-dayview-panel {
     margin-top: 1rem;
     padding: 1rem 1.15rem;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--ev-soft);
     animation: ev-pop 0.2s ease-out;
 }
@@ -951,7 +953,7 @@ html.ev-cal-locked {
     padding: 1rem 1.1rem;
     border: 1px solid var(--ev-rule);
     border-left: 4px solid var(--k);
-    border-radius: 16px;
+    border-radius: var(--r-md);
     background: var(--ev-paper);
     scroll-margin-top: calc(var(--nav-height, 60px) + 1rem);
 }
@@ -974,6 +976,7 @@ html.ev-cal-locked {
 .ev-item-date strong {
     color: var(--k);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.9rem;
     letter-spacing: -0.5px;
     line-height: 1.1;
@@ -1061,7 +1064,7 @@ html.ev-cal-locked {
     font: inherit;
     font-size: 0.9rem;
     font-weight: 800;
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 2px 2px 0 var(--ink);
     cursor: pointer;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
@@ -1098,10 +1101,10 @@ html.ev-cal-locked {
     gap: 1.5rem;
     align-items: center;
     padding: 2rem 2.25rem;
-    border-radius: 24px;
+    border-radius: var(--r-md);
     background: linear-gradient(135deg, #800000 0%, #5e0000 100%);
     color: #fff;
-    box-shadow: 0 18px 40px rgba(80, 0, 0, 0.18);
+    box-shadow: var(--shadow-card);
 }
 
 .ev-invite h2 {
@@ -1207,6 +1210,7 @@ html.ev-cal-locked {
     margin-right: 0.3rem;
     color: var(--maroon-dark);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.6rem;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
@@ -1303,7 +1307,7 @@ html.ev-cal-locked {
 [data-theme="dark"] .ev {
     --ev-ink: #f1e9e9;
     --ev-muted: #b3a5a5;
-    --ev-paper: #1e1a1a;
+    --ev-paper: var(--paper-card);
     --ev-rule: rgba(255, 255, 255, 0.1);
     --ev-soft: rgba(255, 255, 255, 0.05);
 }
@@ -1438,7 +1442,7 @@ html.ev-cal-locked {
 
     .ev-cal {
         padding: 0.9rem 0.6rem;
-        border-radius: 18px;
+        border-radius: var(--r-md);
     }
 
     .ev-cal-head h2 {

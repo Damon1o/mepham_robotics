@@ -28,19 +28,19 @@
 
 /* 1. Tokens ================================================================= */
 :root {
-    --admin-bg: #f6f3f1;
-    --admin-card-bg: #ffffff;
-    --admin-surface: #faf7f5;
-    --admin-surface-hover: #f4eeeb;
-    --admin-line: #e6e0dc;
-    --admin-line-strong: #cbc2bd;
-    --admin-text: #1f1b1a;
-    --admin-muted: #5c5451;
-    --admin-accent: #800000;
-    --admin-accent-ink: #800000;
+    --admin-bg: var(--paper);
+    --admin-card-bg: var(--paper-card);
+    --admin-surface: #f8f0e1;
+    --admin-surface-hover: #f1e5cf;
+    --admin-line: #d9c9ae;
+    --admin-line-strong: var(--ink);
+    --admin-text: var(--ink);
+    --admin-muted: #5d5148;
+    --admin-accent: #7f1420;
+    --admin-accent-ink: #7f1420;
     --admin-accent-soft: #f8eded;
     --admin-on-accent: #ffffff;
-    --admin-gold: #ffd700;
+    --admin-gold: #ffc72c;
     --admin-gold-soft: #fff7cc;
     --admin-success: #1f7a36;
     --admin-success-soft: #e7f4e9;
@@ -50,27 +50,27 @@
     --admin-warn-soft: #fff4cf;
     --admin-info: #1b4f8a;
     --admin-info-soft: #e8f0fb;
-    --admin-field-bg: #ffffff;
-    --admin-field-border: #c9c0bb;
-    --admin-ink: #1a1a1a;
-    --admin-shadow: 0 1px 2px rgba(60, 20, 20, 0.06), 0 4px 14px rgba(60, 20, 20, 0.05);
-    --admin-shadow-lift: 0 2px 4px rgba(60, 20, 20, 0.08), 0 10px 24px rgba(60, 20, 20, 0.08);
-    --admin-shadow-hard: 3px 3px 0 rgba(26, 26, 26, 0.9);
-    --admin-focus-ring: 0 0 0 3px rgba(128, 0, 0, 0.2);
-    --admin-radius: 14px;
-    --admin-radius-sm: 9px;
+    --admin-field-bg: var(--paper-card);
+    --admin-field-border: var(--ink);
+    --admin-ink: var(--ink);
+    --admin-shadow: 4px 4px 0 var(--ink);
+    --admin-shadow-lift: 6px 6px 0 var(--ink);
+    --admin-shadow-hard: 3px 3px 0 var(--ink);
+    --admin-focus-ring: 3px 3px 0 var(--accent-gold);
+    --admin-radius: 7px;
+    --admin-radius-sm: 4px;
     --admin-gap: 1rem;
 }
 
 [data-theme="dark"] {
-    --admin-bg: #121212;
-    --admin-card-bg: #1e1e1e;
-    --admin-surface: #252222;
-    --admin-surface-hover: #2d2828;
-    --admin-line: #393434;
-    --admin-line-strong: #564e4c;
-    --admin-text: #ece7e4;
-    --admin-muted: #b8aeaa;
+    --admin-bg: var(--paper);
+    --admin-card-bg: var(--paper-card);
+    --admin-surface: #2b241e;
+    --admin-surface-hover: #332a23;
+    --admin-line: #4a3e33;
+    --admin-line-strong: #e8dcc6;
+    --admin-text: #efe6d6;
+    --admin-muted: #bcae9c;
     --admin-accent: #9e2a2b;
     --admin-accent-ink: #efbcbd;
     --admin-accent-soft: #3a2425;
@@ -84,12 +84,12 @@
     --admin-warn-soft: #3a3310;
     --admin-info: #9cc4ff;
     --admin-info-soft: #1b2a3f;
-    --admin-field-bg: #161414;
-    --admin-field-border: #5a5250;
-    --admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-    --admin-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 10px 24px rgba(0, 0, 0, 0.4);
-    --admin-shadow-hard: 3px 3px 0 rgba(0, 0, 0, 0.85);
-    --admin-focus-ring: 0 0 0 3px rgba(239, 188, 189, 0.3);
+    --admin-field-bg: #201b17;
+    --admin-field-border: #e8dcc6;
+    --admin-shadow: 4px 4px 0 #5e121c;
+    --admin-shadow-lift: 6px 6px 0 #7f1420;
+    --admin-shadow-hard: 3px 3px 0 #5e121c;
+    --admin-focus-ring: 3px 3px 0 var(--accent-gold);
 }
 
 /* 2. Page frame ============================================================= */
@@ -142,7 +142,7 @@ body:has(.admin-container) #custom-chatbot-container {
     padding: 0.05rem 0.4rem;
     border: 1px solid var(--admin-line-strong);
     border-bottom-width: 2px;
-    border-radius: 5px;
+    border-radius: var(--r-sm);
     background: var(--admin-surface);
     font-family: var(--font-label);
     font-size: 0.8em;
@@ -248,7 +248,7 @@ body:has(.admin-container) #custom-chatbot-container {
     margin-bottom: 1.25rem;
     padding: 0.3rem;
     overflow-x: auto;
-    border: 1px solid var(--admin-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--admin-card-bg);
     box-shadow: var(--admin-shadow);
@@ -327,7 +327,7 @@ body:has(.admin-container) #custom-chatbot-container {
 .admin-card {
     min-width: 0;
     padding: 1.1rem 1.25rem 1.25rem;
-    border: 1px solid var(--admin-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: var(--admin-radius);
     background: var(--admin-card-bg);
     box-shadow: var(--admin-shadow);
@@ -409,6 +409,7 @@ body:has(.admin-container) #custom-chatbot-container {
     box-shadow: var(--admin-shadow-hard);
     color: var(--ink-on-gold);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 0.92rem;
     font-weight: 700;
     line-height: 1.2;
@@ -425,7 +426,7 @@ body:has(.admin-container) #custom-chatbot-container {
 
 .admin-btn:hover {
     transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0 rgba(26, 26, 26, 0.9);
+    box-shadow: 2px 2px 0 var(--ink);
 }
 
 .admin-btn:active {
@@ -563,6 +564,7 @@ body:has(.admin-container) #custom-chatbot-container {
     background: transparent;
     color: var(--admin-accent-ink);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
@@ -796,7 +798,7 @@ body:has(.admin-container) #custom-chatbot-container {
     display: inline-block;
     padding: 0.3rem 0.8rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: transparent;
     color: var(--admin-text);
     font: inherit;
@@ -869,8 +871,8 @@ body:has(.admin-container) #custom-chatbot-container {
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    background: var(--paper-card);
+    box-shadow: var(--shadow-sm);
     transition: transform var(--transition-fast);
 }
 
@@ -902,7 +904,7 @@ body:has(.admin-container) #custom-chatbot-container {
     max-height: 5rem;
     margin-top: 0.4rem;
     border: 1px solid var(--admin-line);
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     object-fit: contain;
     background: var(--admin-surface);
 }
@@ -1095,7 +1097,7 @@ body:has(.admin-container) #custom-chatbot-container {
 .toast-action {
     padding: 0.2rem 0.6rem;
     border: 1px solid var(--admin-accent-ink);
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: transparent;
     color: var(--admin-accent-ink);
     font: inherit;
@@ -1138,7 +1140,7 @@ body:has(.admin-container) #custom-chatbot-container {
     border: 2px solid var(--admin-ink);
     border-radius: var(--admin-radius);
     background: var(--admin-card-bg);
-    box-shadow: 6px 6px 0 rgba(26, 26, 26, 0.85);
+    box-shadow: 6px 6px 0 var(--ink);
     color: var(--admin-text);
     text-align: left;
     animation: admin-toast-in 0.2s ease;
@@ -1604,6 +1606,7 @@ body:has(.admin-container) #custom-chatbot-container {
 .glance-value {
     color: var(--admin-accent-ink);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.7rem;
     font-weight: 700;
     line-height: 1.1;
@@ -2359,7 +2362,7 @@ body:has(.admin-container) #custom-chatbot-container {
     max-width: 100%;
     padding: 0.25rem 0.6rem;
     border: 1px solid var(--admin-line);
-    border-radius: 10px;
+    border-radius: var(--r-md);
     font-size: 0.8rem;
 }
 
@@ -2750,7 +2753,7 @@ body:has(.admin-container) #custom-chatbot-container {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: var(--admin-surface-hover);
     color: var(--admin-muted);
 }
@@ -2806,7 +2809,7 @@ body:has(.admin-container) #custom-chatbot-container {
     overflow: hidden;
     border: 1px solid var(--admin-line);
     border-radius: var(--admin-radius-sm);
-    background: #ffffff;
+    background: var(--paper-card);
     color: #5c5451;
 }
 
@@ -3058,7 +3061,7 @@ body:has(.admin-container) #custom-chatbot-container {
     align-items: center;
     gap: 0.75rem;
     padding: 0.85rem 0.9rem;
-    border: 1px solid var(--admin-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: var(--admin-radius);
     background: var(--admin-card-bg);
     box-shadow: var(--admin-shadow);
@@ -3280,7 +3283,7 @@ body:has(.admin-container) #custom-chatbot-container {
 
 .settings-section {
     padding: 1rem 1.25rem;
-    border: 1px solid var(--admin-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: var(--admin-radius);
     background: var(--admin-card-bg);
     box-shadow: var(--admin-shadow);
@@ -3410,7 +3413,7 @@ html.ctl-dragging .admin-editor .setting-row[data-drop] {
     padding: 0.5rem 0.75rem;
     overflow: hidden;
     border: 2px dashed var(--admin-field-border);
-    border-radius: 10px;
+    border-radius: var(--r-md);
     color: var(--admin-muted);
     cursor: pointer;
     transition: border-color var(--transition-fast), background var(--transition-fast);
@@ -3436,7 +3439,7 @@ html.ctl-dragging .admin-editor .setting-row[data-drop] {
 .drop-zone-preview {
     height: 3.5rem;
     max-width: 9rem;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     object-fit: cover;
 }
 

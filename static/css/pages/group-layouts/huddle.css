@@ -21,9 +21,9 @@
     break-inside: avoid;
     margin-bottom: var(--spacing-md);
     padding: var(--spacing-md);
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 18px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
 }
 
@@ -73,6 +73,7 @@
 
 .gh-card h3 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.35rem;
     line-height: 1.15;
     color: var(--maroon-dark);
@@ -124,8 +125,8 @@
     padding: var(--spacing-lg) var(--spacing-md);
     background: var(--maroon-dark);
     color: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 24px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
 }
 
@@ -172,7 +173,7 @@
     gap: 0.2rem;
     padding: 0.9rem 1.1rem;
     border: 3px dashed rgba(255, 215, 0, 0.7);
-    border-radius: 14px;
+    border-radius: var(--r-md);
 }
 
 .gh-grab-list strong {
@@ -187,7 +188,7 @@
 /* --- DARK THEME --- */
 
 [data-theme="dark"] .gh-card {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
 }
 

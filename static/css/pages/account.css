@@ -25,11 +25,11 @@
 .acct {
     --acct-ink: #1a1414;
     --acct-muted: #6b5f5f;
-    --acct-paper: #ffffff;
+    --acct-paper: var(--paper-card);
     --acct-soft: #fbf6f6;
     --acct-rule: rgba(128, 0, 0, 0.14);
     --acct-edge: var(--text-dark);
-    --acct-shadow: rgba(148, 69, 71, 0.22);
+    --acct-shadow: var(--ink);
     --acct-good: #1f7a3a;
     --acct-good-soft: #e6f5ea;
     --acct-warn: #a15c00;
@@ -66,7 +66,7 @@
 .acct-hist-stats div {
     padding: 0.8rem 1rem;
     border: 1px solid var(--acct-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--acct-soft);
 }
 
@@ -82,6 +82,7 @@
     margin: 0.2rem 0 0;
     color: var(--acct-ink);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.8rem;
     font-weight: 700;
     line-height: 1;
@@ -144,7 +145,7 @@
     align-items: center;
     padding: 0.7rem 0.9rem;
     border: 1px solid var(--acct-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     color: var(--acct-ink);
     text-decoration: none;
     transition: border-color var(--transition-fast);
@@ -243,7 +244,7 @@
     margin: 0;
     padding: 1.25rem;
     border: 2px dashed var(--acct-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     color: var(--acct-muted);
     text-align: center;
 }
@@ -264,8 +265,8 @@
     gap: 1.5rem;
     margin: 0 0 1.75rem;
     padding: 2rem 2.25rem;
-    border: 1px solid var(--card-line);
-    border-radius: 20px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background:
         radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.09) 1px, transparent 0) 0 0 / 18px 18px,
         linear-gradient(135deg, var(--maroon-light) 0%, var(--maroon-dark) 60%, #4a0000 100%);
@@ -301,11 +302,12 @@
     flex: none;
     width: 5.5rem;
     height: 5.5rem;
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
     background: var(--avatar-bg, var(--accent-gold));
     color: var(--avatar-ink, var(--ink-on-gold));
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2rem;
     font-weight: 700;
     box-shadow: var(--shadow-card);
@@ -319,6 +321,7 @@
 .acct-name {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.6rem, 4vw, 2.3rem);
     line-height: 1.1;
     color: #fff;
@@ -372,7 +375,7 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.15rem 0.65rem;
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--accent-gold);
     color: var(--ink-on-gold);
@@ -528,8 +531,8 @@
     gap: 0.25rem;
     margin: 0;
     padding: 0.6rem;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--acct-paper);
     box-shadow: var(--shadow-card);
     list-style: none;
@@ -540,7 +543,7 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.6rem 0.75rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     color: var(--acct-ink);
     font-weight: 700;
     text-decoration: none;
@@ -609,8 +612,8 @@
     max-width: none;
     margin: 0;
     padding: 1.75rem;
-    border: 1px solid var(--card-line);
-    border-radius: 18px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--acct-paper);
     box-shadow: var(--shadow-card);
     /* Leave room under a jump link for the sticky mobile nav. */
@@ -636,7 +639,7 @@
     width: 2.6rem;
     height: 2.6rem;
     border: 2px solid var(--acct-edge);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--accent-gold);
     color: var(--ink-on-gold);
     box-shadow: var(--shadow-card);
@@ -651,6 +654,7 @@
     width: auto;
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.3rem;
     color: var(--maroon-dark);
     text-align: left;
@@ -683,7 +687,7 @@
     gap: 0.45rem;
     padding: 0.7rem 1.1rem;
     border: 2px solid var(--acct-edge);
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--acct-paper);
     color: var(--acct-ink);
     font: inherit;
@@ -796,7 +800,7 @@
     box-sizing: border-box;
     padding: 0.85rem 1rem;
     border: 2px solid var(--acct-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--acct-warn-soft);
     color: var(--acct-ink);
     text-decoration: none;
@@ -885,7 +889,7 @@
     gap: 0.4rem;
     padding: 0.75rem 1rem;
     border: 2px dashed var(--acct-rule);
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--acct-soft);
     color: var(--acct-muted);
     overflow-wrap: anywhere;
@@ -965,7 +969,7 @@
     margin-bottom: 1.5rem;
     padding: 1rem;
     border: 2px dashed var(--acct-rule);
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--acct-soft);
 }
 
@@ -977,7 +981,7 @@
     gap: 0.6rem;
     flex: none;
     margin: 0;
-    border-radius: 14px;
+    border-radius: var(--r-md);
 }
 
 .acct-photo-preview {
@@ -985,11 +989,12 @@
     place-items: center;
     width: 6rem;
     height: 6rem;
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
     background: var(--avatar-bg, var(--accent-gold));
     color: var(--avatar-ink, var(--ink-on-gold));
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2rem;
     font-weight: 700;
     box-shadow: var(--shadow-card);
@@ -1122,7 +1127,7 @@
 .acct-callout {
     padding: 1.25rem;
     border: 2px dashed var(--acct-rule);
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--acct-soft);
 }
 
@@ -1172,7 +1177,7 @@
     gap: 0.75rem;
     margin-bottom: 1.25rem;
     padding: 0.85rem 1rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--acct-soft);
 }
 
@@ -1222,9 +1227,9 @@
     height: 200px;
     margin: 0.75rem 0;
     padding: 0.5rem;
-    border: 1px solid var(--card-line);
-    border-radius: 12px;
-    background: #fff;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--paper-card);
     box-shadow: var(--shadow-card);
 }
 
@@ -1250,7 +1255,7 @@
     display: inline-block;
     margin-top: 0.5rem;
     padding: 0.4rem 0.6rem;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     background: var(--acct-soft);
     overflow-wrap: anywhere;
 }
@@ -1274,7 +1279,7 @@
     display: block;
     padding: 0.5rem;
     border: 2px dashed var(--acct-edge);
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     text-align: center;
     font-size: 1.05rem;
 }
@@ -1297,7 +1302,7 @@
     gap: 0.9rem;
     padding: 0.85rem 1rem;
     border: 2px solid var(--acct-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
 }
 
 .acct-device.is-current {
@@ -1311,7 +1316,7 @@
     flex: none;
     width: 2.6rem;
     height: 2.6rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--acct-soft);
     color: var(--maroon-dark);
 }
@@ -1349,7 +1354,7 @@
     gap: 1rem;
     padding: 1rem 1.1rem;
     border: 2px solid var(--maroon-dark);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: #fdecea;
 }
 
@@ -1489,11 +1494,11 @@
 [data-theme="dark"] .acct {
     --acct-ink: #f1e9e9;
     --acct-muted: #b3a5a5;
-    --acct-paper: #1e1a1a;
+    --acct-paper: var(--paper-card);
     --acct-soft: rgba(255, 255, 255, 0.05);
     --acct-rule: rgba(255, 255, 255, 0.12);
-    --acct-edge: #555;
-    --acct-shadow: rgba(0, 0, 0, 0.45);
+    --acct-edge: #e8dcc6;
+    --acct-shadow: var(--ink);
     --acct-good: #86d493;
     --acct-good-soft: #1d3421;
     --acct-warn: #f0b04a;

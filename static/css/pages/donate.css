@@ -11,7 +11,7 @@
 }
 
 :root {
-    --dn-surface: #fff;
+    --dn-surface: var(--paper-card);
     --dn-ink: #1a1a1a;
     --dn-muted: #5c5c5c;
     --dn-line: #1a1a1a;
@@ -25,10 +25,10 @@
 }
 
 [data-theme="dark"] {
-    --dn-surface: #1e1e1e;
+    --dn-surface: var(--paper-card);
     --dn-ink: #f1f1f1;
     --dn-muted: #bbb;
-    --dn-line: #444;
+    --dn-line: #e8dcc6;
     --dn-soft: #262626;
     --dn-heading: #e8b4b5;
     --dn-shadow: var(--shadow-card);
@@ -77,6 +77,7 @@
 .dn-band h2 {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.75rem, 4vw, 2.6rem);
     line-height: 1.15;
     color: var(--dn-ink);
@@ -105,6 +106,7 @@
 .dn-give-sub {
     margin: 0.6rem 0 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.15rem;
     color: var(--dn-heading);
 }
@@ -143,7 +145,7 @@
     padding: 0.55rem 0.9rem 0.55rem 0.55rem;
     background: var(--dn-surface);
     border: 2px solid var(--dn-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -161,8 +163,8 @@
     font-weight: 700;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 1px solid var(--card-line);
-    border-radius: 8px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
 }
 
 .dn-impact-text {
@@ -190,8 +192,8 @@
 /* The Givebutter form sits in a framed card so it reads as part of the page. */
 .dn-embed {
     background: var(--dn-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 20px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--dn-shadow);
     overflow: hidden;
 }
@@ -280,9 +282,9 @@ svg.dn-embed-fallback-icon {
     min-width: 0;
     padding: 1.25rem 1.35rem 1.4rem;
     background: var(--dn-surface);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-top: 10px solid var(--accent-gold);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     box-shadow: var(--dn-shadow);
 }
 
@@ -362,6 +364,7 @@ svg.dn-embed-fallback-icon {
 .dn-now-goal strong {
     color: var(--dn-heading);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.35rem;
 }
 
@@ -431,8 +434,8 @@ svg.dn-embed-fallback-icon {
     margin: 0;
     padding: 1.2rem 1.4rem 1.3rem;
     background: var(--dn-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 20px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--dn-shadow);
 }
 
@@ -453,6 +456,7 @@ svg.dn-embed-fallback-icon {
 .dn-spend-season figcaption strong {
     color: var(--dn-ink);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.5rem;
     letter-spacing: 0;
 }
@@ -522,6 +526,7 @@ svg.dn-embed-fallback-icon {
 .dn-past-total strong {
     color: var(--dn-heading);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.6rem;
 }
 
@@ -539,8 +544,8 @@ svg.dn-embed-fallback-icon {
     flex-direction: column;
     min-width: 0;
     background: var(--dn-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 20px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--dn-shadow);
     overflow: hidden;
 }
@@ -642,7 +647,7 @@ svg.dn-embed-fallback-icon {
     width: fit-content;
     margin: 0 auto var(--spacing-md);
     padding: 0.6rem 1.25rem;
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--dn-surface);
     color: var(--dn-ink);
@@ -672,8 +677,8 @@ svg.dn-embed-fallback-icon {
     display: flex;
     flex-direction: column;
     background: var(--dn-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 20px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--dn-shadow);
     overflow: hidden;
     transition: transform var(--transition-base), box-shadow var(--transition-base);
@@ -707,13 +712,14 @@ svg.dn-tier-icon {
     height: 2.6rem;
     padding: 0.5rem;
     background: rgba(255, 255, 255, 0.55);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
 }
 
 .dn-tier h3 {
     margin: 0.25rem 0 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.3rem;
     color: var(--ink-on-gold);
 }
@@ -721,6 +727,7 @@ svg.dn-tier-icon {
 .dn-tier-amount {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2rem;
     font-weight: 700;
     line-height: 1.1;
@@ -763,12 +770,13 @@ svg.dn-tier-icon {
     margin: 0 var(--spacing-md) var(--spacing-md);
     padding: 0.7rem 1rem;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight: 700;
     text-decoration: none;
     color: var(--dn-ink);
     background: var(--dn-soft);
     border: 2px solid var(--dn-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
@@ -853,7 +861,7 @@ svg.dn-tier-icon {
     font-weight: 700;
     color: var(--ink-on-gold);
     background: var(--accent-gold);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
 }
 
@@ -911,9 +919,9 @@ svg.dn-tier-icon {
     text-decoration: none;
     color: var(--dn-ink);
     background: var(--dn-surface);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-top: 8px solid var(--tier);
-    border-radius: 16px;
+    border-radius: var(--r-md);
     transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
@@ -939,8 +947,8 @@ a.dn-sponsor-link:focus-visible {
 
 [data-theme="dark"] .dn-sponsor-logo img {
     padding: 0.4rem;
-    background: #fff;
-    border-radius: 8px;
+    background: var(--paper-card);
+    border-radius: var(--r-sm);
 }
 
 .dn-sponsor-initial {
@@ -949,17 +957,19 @@ a.dn-sponsor-link:focus-visible {
     display: grid;
     place-items: center;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2.2rem;
     font-weight: 700;
     color: #fff;
     background: var(--maroon-dark);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
 }
 
 .dn-sponsor-name {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight: 700;
     font-size: 1.1rem;
 }
@@ -985,12 +995,13 @@ a.dn-sponsor-link:focus-visible {
     text-align: center;
     background: var(--dn-soft);
     border: 3px dashed var(--dn-line);
-    border-radius: 20px;
+    border-radius: var(--r-md);
 }
 
 .dn-sponsors-empty p {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.2rem;
     color: var(--dn-ink);
 }

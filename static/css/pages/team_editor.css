@@ -391,8 +391,8 @@ select[data-member-field] {
     gap: 0.75rem;
     padding: 0.75rem;
     border: 1px solid #e6e0dc;
-    border-radius: 12px;
-    background: #ffffff;
+    border-radius: var(--r-md);
+    background: var(--paper-card);
     color: var(--text-dark);
     text-decoration: none;
     transition: border-color var(--transition-fast), transform var(--transition-fast);
@@ -412,7 +412,7 @@ select[data-member-field] {
     flex: none;
     min-width: 5.2rem;
     padding: 0.5rem 0.6rem;
-    border-radius: 9px;
+    border-radius: var(--r-sm);
     background: var(--maroon-dark);
     color: #ffffff;
     font-family: var(--font-label);
@@ -525,7 +525,7 @@ select[data-member-field] {
 
 [data-theme="dark"] .team-picker-list a {
     border-color: #3a3a3a;
-    background: #1e1e1e;
+    background: var(--paper-card);
     color: #e0e0e0;
 }
 
@@ -582,18 +582,18 @@ select[data-member-field] {
 .team-picker-extra .cta-secondary {
     color: var(--maroon-dark);
     border-color: var(--maroon-dark);
-    box-shadow: 6px 6px 0 rgba(128, 0, 0, 0.18);
+    box-shadow: 6px 6px 0 var(--ink);
 }
 
 .team-picker-extra .cta-secondary:hover {
     background: rgba(128, 0, 0, 0.06);
-    box-shadow: 9px 9px 0 rgba(128, 0, 0, 0.22);
+    box-shadow: 8px 8px 0 var(--ink);
 }
 
 [data-theme="dark"] .team-picker-extra .cta-secondary {
     color: #fff;
     border-color: #fff;
-    box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: 6px 6px 0 var(--ink);
 }
 
 /* --- Page layout picker ------------------------------------------------------------ */

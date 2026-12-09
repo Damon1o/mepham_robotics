@@ -68,6 +68,7 @@
 
 .team-titlebar h1 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(2.2rem, 5vw, 3.6rem);
     font-weight: 700;
     line-height: 1;
@@ -120,7 +121,7 @@
     font-size: 0.8rem;
     text-decoration: none;
     color: var(--text-dark);
-    background: #fff;
+    background: var(--paper-card);
     border: 3px solid var(--text-dark);
     border-radius: 999px;
     padding: 0.3rem 0.9rem;
@@ -131,7 +132,7 @@
 .season-pill:focus-visible {
     background: var(--accent-gold);
     transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: 4px 4px 0 var(--ink);
 }
 
 .season-pill.is-active {
@@ -144,7 +145,7 @@
 }
 
 [data-theme="dark"] .season-pill {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
     color: #f1f1f1;
 }
@@ -167,9 +168,9 @@
 }
 
 .roster-card {
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     text-align: center;
@@ -198,6 +199,7 @@
     background: var(--maroon-dark);
     color: var(--accent-gold);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2rem;
     font-weight: 700;
 }
@@ -293,7 +295,7 @@
 }
 
 [data-theme="dark"] .roster-card {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
 }
 
@@ -306,7 +308,7 @@
 }
 
 [data-theme="dark"] .roster-role-chip {
-    background: #2a2a2a;
+    background: #322a23;
     border-color: #444;
     color: #f1f1f1;
 }
@@ -370,7 +372,7 @@
     height: 16px;
     border-radius: 50%;
     background: var(--accent-gold);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
 }
 
 .journey-date {
@@ -506,7 +508,7 @@
 .skills-tile {
     background: rgba(255, 255, 255, 0.08);
     border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 16px;
+    border-radius: var(--r-md);
     padding: var(--spacing-md);
     text-align: center;
     transition: var(--transition-base);
@@ -534,6 +536,7 @@
 .skills-value {
     display: block;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2.2rem;
     font-weight: 700;
     color: #fff;
@@ -594,9 +597,9 @@
 }
 
 .scoreboard-stat {
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     text-align: center;
@@ -605,6 +608,7 @@
 .scoreboard-value {
     display: block;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2.6rem;
     font-weight: 700;
     color: var(--maroon-dark);
@@ -637,7 +641,7 @@
 }
 
 [data-theme="dark"] .scoreboard-stat {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
 }
 
@@ -668,9 +672,9 @@
 }
 
 .results-row {
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     transition: var(--transition-base);
@@ -735,7 +739,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     background: var(--accent-gold);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     padding: 0.15rem 0.6rem;
     color: var(--ink-on-gold);
@@ -764,7 +768,7 @@
     padding: 0;
     background: none;
     border: 3px solid var(--text-dark);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     cursor: pointer;
     overflow: hidden;
     line-height: 0;
@@ -782,7 +786,7 @@
 }
 
 [data-theme="dark"] .results-row {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
 }
 
@@ -820,7 +824,7 @@
     max-width: 92vw;
     max-height: 88vh;
     border: 3px solid #fff;
-    border-radius: 12px;
+    border-radius: var(--r-md);
 }
 
 .team-lightbox-close {
@@ -831,9 +835,9 @@
     height: 44px;
     font-size: 1.8rem;
     line-height: 1;
-    background: #fff;
+    background: var(--paper-card);
     color: var(--text-dark);
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
     cursor: pointer;
 }
@@ -876,8 +880,8 @@ body.has-lightbox {
     padding: 0.6rem;
     background: rgba(255, 255, 255, 0.04);
     border: 2px solid rgba(255, 255, 255, 0.14);
-    border-radius: 20px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-card);
 }
 
 .viewer-shell {
@@ -892,7 +896,7 @@ body.has-lightbox {
     background:
         radial-gradient(circle at 50% 40%, #fff 0%, var(--accent-light) 70%);
     border: 2px solid var(--accent-gold);
-    border-radius: 14px;
+    border-radius: var(--r-md);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1018,8 +1022,8 @@ body.has-lightbox {
     padding: 1.1rem 1.2rem;
     background: rgba(255, 255, 255, 0.04);
     border: 2px solid rgba(255, 255, 255, 0.14);
-    border-radius: 20px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-card);
     text-align: left;
 }
 
@@ -1061,6 +1065,7 @@ body.has-lightbox {
 .cad-spec dd {
     margin: 0.15rem 0 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.1rem;
     font-weight: 700;
     color: #fff;
@@ -1093,8 +1098,8 @@ body.has-lightbox {
     width: 100%;
     height: 200px;
     object-fit: cover;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
 }
 
@@ -1143,7 +1148,7 @@ body.has-lightbox {
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(10px);
     border: 2px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 1.5rem;
     text-align: center;
     transition: all 0.3s ease;
@@ -1172,7 +1177,7 @@ body.has-lightbox {
 
 .goals-section {
     padding: 4rem 2rem;
-    background: white;
+    background: var(--paper-card);
 }
 
 .goals-section h2 {
@@ -1208,15 +1213,15 @@ body.has-lightbox {
 .progress-bar {
     height: 24px;
     background: #e0e0e0;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     overflow: hidden;
-    border: 1px solid var(--card-line);
+    border: var(--edge) solid var(--card-line);
 }
 
 .progress-fill {
     height: 100%;
     background: linear-gradient(90deg, var(--maroon-dark), var(--accent-gold));
-    border-radius: 10px;
+    border-radius: var(--r-md);
     transition: width 1s ease-out;
     position: relative;
 }
@@ -1253,17 +1258,18 @@ body.has-lightbox {
     background: linear-gradient(135deg, var(--accent-gold), #ffed4e);
     color: #1a1a1a;
     text-decoration: none;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     border: 3px solid #1a1a1a;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight: 700;
-    box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.2);
+    box-shadow: 6px 6px 0 var(--ink);
     transition: all 0.3s ease;
 }
 
 .download-btn:hover {
     transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0px rgba(0, 0, 0, 0.25);
+    box-shadow: 8px 8px 0 var(--ink);
 }
 
 .download-icon {
@@ -1345,20 +1351,20 @@ body.has-lightbox {
 /* .cta-secondary in styles.css is white-on-dark; this band is light, so the
    secondary action gets the site's dark-outline treatment instead. */
 .teamcta-actions .cta-button:not(.cta-primary) {
-    background: #fff;
+    background: var(--paper-card);
     color: var(--text-dark);
     border: 3px solid var(--text-dark);
-    box-shadow: 6px 6px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: 6px 6px 0 var(--ink);
 }
 
 .teamcta-actions .cta-button:not(.cta-primary):hover {
     background: var(--accent-gold);
     transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0px rgba(148, 69, 71, 0.25);
+    box-shadow: 8px 8px 0 var(--ink);
 }
 
 [data-theme="dark"] .teamcta-actions .cta-button:not(.cta-primary) {
-    background: #1e1e1e;
+    background: var(--paper-card);
     color: #f1f1f1;
     border-color: #444;
 }

@@ -26,7 +26,7 @@
     padding: 34px clamp(12px, 3vw, 32px) 30px;
     background: radial-gradient(ellipse at 50% 0%, #6a0a0a 0%, var(--case-back) 45%, var(--case-back-deep) 100%);
     border: 3px solid var(--case-frame);
-    border-radius: 18px;
+    border-radius: var(--r-md);
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 10px 10px 0px rgba(148, 69, 71, 0.2);
     overflow: hidden;
 }
@@ -114,6 +114,7 @@
     overflow: hidden;
     color: #fff;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 0.95rem;
     font-weight: 700;
     line-height: 1.2;

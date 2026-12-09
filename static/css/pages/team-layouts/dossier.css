@@ -25,13 +25,14 @@
     text-transform: uppercase;
     color: var(--accent-gold);
     border: 2px solid var(--accent-gold);
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     padding: 0.2rem 0.6rem;
     transform: rotate(-2deg);
 }
 
 .dossier-head h1 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(2.2rem, 5vw, 3.6rem);
     font-weight: 700;
     line-height: 1;
@@ -77,9 +78,9 @@
 /* --- RAIL CARDS --- */
 
 .dossier-card {
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
 }
@@ -128,6 +129,7 @@
 .dossier-facts dd {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--text-dark);
@@ -169,10 +171,11 @@
 .dossier-honor {
     margin: var(--spacing-sm) 0 0;
     padding: 0.6rem 0.8rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--maroon-dark);
     color: #fff;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight: 700;
     line-height: 1.25;
 }
@@ -205,8 +208,8 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.4rem 0.75rem;
-    border: 1px solid var(--card-line);
-    border-radius: 10px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--text-dark);
@@ -232,8 +235,8 @@
 .dossier-rail .skills-panel {
     margin: 0;
     padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
 }
 
@@ -250,7 +253,7 @@
 
 .dossier-rail .skills-tile {
     padding: 0.5rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
 }
 
 .dossier-rail .skills-label {
@@ -383,7 +386,7 @@
 /* The robot keeps its dark stage, as a card inside the column. */
 .dossier-main > .robot-showcase {
     background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
-    border-radius: 16px;
+    border-radius: var(--r-md);
     padding: var(--spacing-lg);
     margin-bottom: var(--spacing-lg);
     text-align: left;
@@ -415,7 +418,7 @@
 }
 
 [data-theme="dark"] .dossier-card {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
 }
 

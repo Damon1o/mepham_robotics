@@ -40,7 +40,7 @@
 
 .tour-spot {
     position: fixed;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     outline: 3px solid var(--accent-gold, #f2c200);
     outline-offset: 2px;
     box-shadow: 0 0 0 200vmax rgba(20, 8, 8, 0.6);
@@ -55,10 +55,10 @@
     position: fixed;
     width: min(360px, calc(100vw - 2rem));
     padding: 1.1rem 1.2rem 1rem;
-    border-radius: 18px;
+    border-radius: var(--r-md);
     background: var(--tour-paper);
     color: var(--tour-ink);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 5px 5px 0 rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-lg);
     pointer-events: auto;
     overflow: hidden;
     transition: left 0.35s ease, top 0.35s ease;
@@ -151,7 +151,7 @@
     padding: 0 0.4em;
     border: 1px solid var(--tour-rule);
     border-bottom-width: 3px;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     font-family: var(--font-label);
     font-size: 0.8em;
     text-align: center;
@@ -223,7 +223,7 @@
     border-radius: 999px;
     background: #1a1414;
     color: #fff;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
 }
 
 .tour-pill .tour-btn {
@@ -241,7 +241,7 @@
 
 .tour-toast {
     padding: 0.7rem 1.1rem;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     font-size: 0.92rem;
 }
 

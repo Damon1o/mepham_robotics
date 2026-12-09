@@ -4,12 +4,14 @@
 
 .specimen-text.specimen-display-body {
     font-family:var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight:400;
     font-size:1.5rem;
 }
 
 .specimen-text.specimen-display-bold {
     font-family:var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight:700;
 }
 

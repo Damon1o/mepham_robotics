@@ -22,8 +22,8 @@
 .hub {
     --hub-ink: #1a1414;
     --hub-muted: #6b5f5f;
-    --hub-paper: #ffffff;
-    --hub-rule: rgba(128, 0, 0, 0.12);
+    --hub-paper: var(--paper-card);
+    --hub-rule: rgba(31, 23, 18, 0.22);
     --hub-soft: #fbf6f6;
     --hub-gold: #f2c200;
     max-width: 1200px;
@@ -153,9 +153,9 @@
     min-width: 0;
     padding: 1.5rem 1.5rem 1.4rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
-    box-shadow: 0 12px 32px rgba(80, 0, 0, 0.06);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
 }
 
@@ -269,7 +269,7 @@
 .hub-rosters a {
     display: inline-block;
     padding: 0.45rem 0.85rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--maroon-dark);
     color: #fff;
     font-family: var(--font-label);
@@ -316,11 +316,11 @@
     gap: 0.85rem;
     padding: 0.85rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 10px 30px rgba(80, 0, 0, 0.08);
+    box-shadow: var(--shadow-card);
 }
 
 .hub-search {
@@ -329,7 +329,7 @@
     gap: 0.75rem;
     padding: 0 0.9rem;
     border: 1.5px solid var(--hub-rule);
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -362,7 +362,7 @@
     padding: 0.1rem 0.5rem;
     border: 1px solid var(--hub-rule);
     border-bottom-width: 3px;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     font-family: var(--font-label);
     font-size: 0.8rem;
     color: var(--hub-muted);
@@ -455,7 +455,7 @@
     margin: 0;
     padding: 2.5rem 1rem;
     border: 2px dashed var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     text-align: center;
     color: var(--hub-muted);
 }
@@ -491,21 +491,22 @@
     gap: 0.35rem;
     height: 100%;
     padding: 1.25rem 3rem 1.25rem 1.25rem;
-    border-radius: 18px;
+    border-radius: var(--r-md);
     background: linear-gradient(150deg, var(--maroon-dark), #4d0000);
     color: #fff;
     text-decoration: none;
-    box-shadow: 0 12px 26px rgba(80, 0, 0, 0.18);
+    box-shadow: var(--shadow-card);
     transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .hub-step > a:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 36px rgba(80, 0, 0, 0.26);
+    box-shadow: var(--shadow-card);
 }
 
 .hub-step-num {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2rem;
     font-weight: 700;
     line-height: 1;
@@ -536,10 +537,10 @@
     align-items: center;
     gap: 1rem 1.25rem;
     padding: 1.25rem 1.5rem;
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: linear-gradient(150deg, var(--maroon-dark), #4d0000);
     color: #fff;
-    box-shadow: 0 12px 26px rgba(80, 0, 0, 0.18);
+    box-shadow: var(--shadow-card);
 }
 
 .hub-guide-icon {
@@ -548,7 +549,7 @@
     place-items: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--accent-gold);
     color: #1a1414;
 }
@@ -612,14 +613,14 @@
     font-size: 0.95rem;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 3px 3px 0 var(--ink);
     cursor: pointer;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .hub-guide-btn:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 4px 4px 0 var(--ink);
 }
 
 .hub-guide-btn--ghost {
@@ -654,7 +655,7 @@
 .hub-shelf {
     padding: 1.25rem 0.75rem 0.75rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
 }
 
@@ -685,7 +686,7 @@
     display: grid;
     gap: 0.15rem;
     padding: 0.7rem 3rem 0.7rem 0.75rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     color: var(--hub-ink);
     text-decoration: none;
     transition: background var(--transition-fast);
@@ -785,13 +786,13 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 1.5rem 2.5rem;
     padding: clamp(1.5rem, 4vw, 2.75rem);
-    border-radius: 28px;
+    border-radius: var(--r-md);
     background:
         radial-gradient(circle at 100% 0%, rgba(255, 215, 0, 0.14), transparent 45%),
         repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 14px),
         linear-gradient(160deg, #2a0707, #120303);
     color: var(--calc-ink);
-    box-shadow: 0 24px 60px rgba(40, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
     scroll-margin-top: 6rem;
 }
 
@@ -883,7 +884,7 @@
     gap: 0.15rem;
     padding: 0.75rem 0.5rem;
     border: 1.5px solid rgba(255, 255, 255, 0.16);
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: rgba(255, 255, 255, 0.04);
     font-family: var(--font-body);
     font-size: 1rem;
@@ -922,7 +923,7 @@
     width: 100%;
     padding: 0.7rem 0.8rem;
     border: 1.5px solid rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: rgba(255, 255, 255, 0.06);
     color: #fff;
     font: inherit;
@@ -944,7 +945,7 @@
     gap: 0.25rem;
     padding: 1rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border-radius: var(--r-md);
     background: rgba(0, 0, 0, 0.25);
 }
 
@@ -958,6 +959,7 @@
 
 .hub-readout strong {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.3rem, 3vw, 1.7rem);
     line-height: 1.1;
     color: #fff;
@@ -1020,7 +1022,7 @@
     border: 4px solid #fff;
     border-radius: 50%;
     background: #120303;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-sm);
     transform: translate(-50%, -50%);
     transition: left 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
@@ -1153,7 +1155,7 @@
     width: 100%;
     padding: 0.6rem 0.75rem;
     border: 1.5px solid var(--hub-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--hub-soft);
     color: var(--hub-ink);
     font: inherit;
@@ -1189,9 +1191,9 @@
     gap: 1.5rem;
     padding: 1.75rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 24px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
-    box-shadow: 0 12px 32px rgba(80, 0, 0, 0.06);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
 }
 
@@ -1260,19 +1262,19 @@
     font: inherit;
     font-size: 1.1rem;
     font-weight: 800;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 3px 3px 0 var(--ink);
     cursor: pointer;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .hub-sign-btn:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 4px 4px 0 var(--ink);
 }
 
 .hub-sign-btn:active {
     transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 .hub-sign-btn svg {
@@ -1339,7 +1341,7 @@
 .hub-roll {
     padding: 1.5rem;
     border: 1px dashed var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: var(--hub-soft);
 }
 
@@ -1405,7 +1407,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.55rem 0.6rem 0.55rem 0.9rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
 }
 
@@ -1480,7 +1482,7 @@
     margin: 0;
     padding: 1.5rem;
     border: 1px dashed var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     color: var(--hub-muted);
     text-align: center;
 }
@@ -1497,9 +1499,9 @@
     align-content: start;
     padding: 1.5rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 24px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
-    box-shadow: 0 12px 32px rgba(80, 0, 0, 0.06);
+    box-shadow: var(--shadow-card);
 }
 
 .hub-sheet.is-past {
@@ -1518,7 +1520,7 @@
     display: grid;
     flex: none;
     width: 3.5rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--maroon-dark);
     color: #fff;
     text-align: center;
@@ -1623,7 +1625,7 @@
     gap: 0.55rem;
     padding: 0.85rem 1rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 16px;
+    border-radius: var(--r-md);
 }
 
 .hub-role.is-mine {
@@ -1803,7 +1805,7 @@
     gap: 0.35rem 1rem;
     max-height: 16rem;
     padding: 0.75rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
     overflow-y: auto;
 }
@@ -1857,9 +1859,9 @@
     align-content: start;
     padding: 1.25rem;
     border: 1px solid var(--hub-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
-    box-shadow: 0 12px 32px rgba(80, 0, 0, 0.06);
+    box-shadow: var(--shadow-card);
 }
 
 .hub-event.is-going {
@@ -1939,7 +1941,7 @@
     font: inherit;
     font-weight: 800;
     text-decoration: none;
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 2px 2px 0 var(--ink);
     cursor: pointer;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -1951,7 +1953,7 @@
 
 .hub-event-toggle:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 3px 3px 0 var(--ink);
 }
 
 .hub-event-toggle.is-on {
@@ -2115,7 +2117,7 @@
     gap: 1.1rem;
     padding: 1.5rem;
     border: 1.5px solid var(--maroon-dark);
-    border-radius: 24px;
+    border-radius: var(--r-md);
     background: var(--hub-paper);
     scroll-margin-top: calc(var(--nav-height, 60px) + 1rem);
 }
@@ -2171,7 +2173,7 @@
 .hub-sheet-error {
     margin: 0;
     padding: 0.6rem 0.9rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: rgba(192, 57, 43, 0.1);
     color: #a83226;
     font-weight: 700;
@@ -2196,7 +2198,7 @@
 [data-theme="dark"] .hub {
     --hub-ink: #f1e9e9;
     --hub-muted: #b3a5a5;
-    --hub-paper: #1e1a1a;
+    --hub-paper: var(--paper-card);
     --hub-rule: rgba(255, 255, 255, 0.1);
     --hub-soft: rgba(255, 255, 255, 0.05);
 }
@@ -2391,7 +2393,7 @@
     .hub-bar {
         top: calc(var(--nav-height, 60px) + 0.25rem);
         padding: 0.6rem;
-        border-radius: 16px;
+        border-radius: var(--r-md);
     }
 
     .hub-search kbd {
