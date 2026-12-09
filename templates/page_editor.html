@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Site settings | {{ site.general.club_name }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/site_editor.css') }}">
+{% endblock %}
+
+{% from "partials/site_fields.html" import setting_row with context %}
+
+{#- Site settings, a page at a time: pick a page on the left, change its settings in the
+    order they appear on it, and watch the preview on the right. site-editor.js shows one
+    page at a time, scrolls the preview to the part being edited and reloads it after a save. -#}
+{% block content %}
+<div class="admin-container admin-editor site-editor page-editor" id="siteEditor">
+    <header class="editor-bar">
+        <div class="editor-bar-title">
+            <h1>Site settings</h1>
+            <p>Pick a page, change what it says, and watch the preview update beside you. Changes save as you go.</p>
+        </div>
+        <div class="editor-bar-actions">
+            <span class="save-status" id="saveStatus" role="status" aria-live="polite">All changes saved</span>
+            <button type="button" class="admin-btn admin-btn-secondary admin-btn-small" data-open-search
+                aria-keyshortcuts="Control+K" title="Search every setting, person and page (Ctrl+K)">
+                <i data-lucide="search" aria-hidden="true"></i> Search everything</button>
+            <a class="admin-btn admin-btn-secondary admin-btn-small" href="{{ url_for('admin_dashboard', _anchor='site') }}">
+                <i data-lucide="arrow-left" aria-hidden="true"></i> Dashboard</a>
+        </div>
+    </header>
+
+    <div class="draft-bar{% if draft_mode %} is-on{% endif %}" id="draftBar">
+        <label class="switch">
+            <input type="checkbox" data-draft-toggle{% if draft_mode %} checked{% endif %}>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-text">Draft mode</span>
+        </label>
+        <p class="draft-bar-text">
+            {% if draft_mode %}Changes wait in a draft. The preview shows them; nobody else sees them until you publish.
+            {% elif draft_count %}{{ draft_count }} change{{ 's' if draft_count != 1 }} waiting in a draft. Turn on draft mode to see or publish {{ 'them' if draft_count != 1 else 'it' }}.
+            {% else %}Turn on to collect changes and check them in the preview before they go live.{% endif %}
+        </p>
+        {% if draft_mode %}
+        <span class="draft-bar-actions">
+            <button type="button" class="admin-btn admin-btn-small" data-action="draft-publish" data-count="{{ draft_count }}"
+                {%- if not draft_count %} disabled{% endif %}>
+                <i data-lucide="send" aria-hidden="true"></i> Publish <span data-draft-count>{{ draft_count }}</span></button>
+            <button type="button" class="admin-btn admin-btn-secondary admin-btn-small" data-action="draft-discard"
+                {%- if not draft_count %} disabled{% endif %}>
+                <i data-lucide="trash-2" aria-hidden="true"></i> Discard</button>
+        </span>
+        {% endif %}
+    </div>
+
+    <div id="toast-stack" class="toast-stack" role="status" aria-live="polite"></div>
+
+    <datalist id="dl-site-links">
+        {% for endpoint in ['index', 'about', 'achievements', 'events_page', 'donate', 'contact', 'alumni', 'safety_quiz', 'signup'] %}
+        <option value="{{ url_for(endpoint) }}"></option>
+        {% endfor %}
+        <option value="/donate#donate"></option>
+        <option value="/contact#find-us"></option>
+    </datalist>
+
+    <div class="settings-layout is-paged has-preview">
+        <nav class="settings-nav" aria-label="Pages">
+            <div class="settings-search">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input type="search" id="settingsSearch" placeholder="Find a setting  ( / )" autocomplete="off"
+                    aria-label="Find a setting by its name or the words it shows" aria-controls="settingsMain">
+            </div>
+            <button type="button" class="settings-filter" data-only-changed aria-pressed="false"
+                title="Show only the settings that differ from the original">
+                <i data-lucide="pencil-line" aria-hidden="true"></i> Changed only</button>
+            <p class="settings-search-empty" data-search-empty hidden>No setting matches.</p>
+            <a href="#start" class="settings-nav-start"><i data-lucide="panels-top-left" aria-hidden="true"></i> All pages</a>
+            {% for group_title, _note, keys in page_groups %}
+            <p class="settings-nav-group" aria-hidden="true">{{ group_title }}</p>
+            {% for key in keys %}
+            {% set page = page_map[key] %}
+            {% set changed = page_changes[key] %}
+            <a href="#{{ key }}" title="{{ page.blurb }}"><i data-lucide="{{ page.icon }}" aria-hidden="true"></i> {{ page.title }}
+                {% if changed %}<span class="settings-nav-count" title="{{ changed }} changed">{{ changed }}</span>{% endif %}</a>
+            {% endfor %}
+            {% endfor %}
+        </nav>
+
+        <div class="settings-main" id="settingsMain">
+            {#- The page the editor opens on: every page as a card, then the usual jobs. -#}
+            <section class="settings-section settings-start" id="start" aria-labelledby="h-start">
+                <div class="settings-section-head">
+                    <h2 id="h-start"><i data-lucide="panels-top-left" aria-hidden="true"></i> Which page?</h2>
+                </div>
+                <p class="start-lede">Each page lists its settings top to bottom, in the order they show on the page,
+                    with a live preview beside them on a wide screen. <i data-lucide="rotate-ccw" aria-hidden="true"></i> puts a setting
+                    back to the original and <i data-lucide="history" aria-hidden="true"></i> brings back an earlier version.</p>
+                {% for group_title, note, keys in page_groups %}
+                <h3 class="start-heading">{{ group_title }} <small>{{ note }}</small></h3>
+                <ul class="start-grid">
+                    {% for key in keys %}
+                    {% set page = page_map[key] %}
+                    <li><a class="start-card" href="#{{ key }}">
+                        <i data-lucide="{{ page.icon }}" aria-hidden="true"></i>
+                        <strong>{{ page.title }}</strong>
+                        <span>{{ page.blurb }}</span>
+                        {% if page_changes[key] %}<em>{{ page_changes[key] }} changed</em>{% endif %}
+                    </a></li>
+                    {% endfor %}
+                </ul>
+                {% endfor %}
+                <h3 class="start-heading">Common jobs</h3>
+                <ul class="start-jobs">
+                    {% for icon, label, key in common_jobs %}
+                    <li><a href="#{{ key }}"><i data-lucide="{{ icon }}" aria-hidden="true"></i> <span>{{ label }}</span>
+                        <i data-lucide="arrow-right" aria-hidden="true"></i></a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            {% for page in pages %}
+            <section class="settings-section" id="{{ page.key }}" aria-labelledby="h-{{ page.key }}"
+                {%- if preview_urls[page.key] %} data-preview="{{ preview_urls[page.key] }}"{% endif %}>
+                <div class="settings-section-head">
+                    <h2 id="h-{{ page.key }}"><i data-lucide="{{ page.icon }}" aria-hidden="true"></i> {{ page.title }}</h2>
+                    {% if preview_urls[page.key] %}
+                    <a class="card-link" href="{{ preview_urls[page.key] }}" target="_blank" rel="noopener">Open page ↗</a>
+                    {% endif %}
+                </div>
+                {% if page.blocks|length > 1 %}
+                <nav class="page-blocks" aria-label="Parts of the {{ page.title }} page">
+                    {% for block in page.blocks %}
+                    <a href="#{{ page.key }}-{{ loop.index }}" data-block-link>{{ block.title }}</a>
+                    {% endfor %}
+                </nav>
+                {% endif %}
+                {% for block in page.blocks %}
+                <div class="page-block" id="{{ page.key }}-{{ loop.index }}"{% if block.find %} data-find="{{ block.find }}"{% endif %}>
+                    <h3 class="settings-group-title">{{ block.title }}</h3>
+                    {% for section, field in block.fields() %}
+                    {% if (section.key ~ '.' ~ field.key) in moved_keys %}
+                    <div class="setting-row setting-row--moved">
+                        <p><i data-lucide="calendar-days" aria-hidden="true"></i> {{ field.label }} are in
+                            <a href="{{ url_for('admin_dashboard', _anchor='events') }}">Admin → Events</a>, next to the events and bake sales.</p>
+                    </div>
+                    {% else %}
+                    {{ setting_row(section, field) }}
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <nav class="settings-pager" aria-label="Other pages">
+                    {% if loop.first %}
+                    <a class="settings-pager-prev" href="#start"><i data-lucide="arrow-left" aria-hidden="true"></i>
+                        <span><small>Back to</small>All pages</span></a>
+                    {% else %}
+                    <a class="settings-pager-prev" href="#{{ loop.previtem.key }}"><i data-lucide="arrow-left" aria-hidden="true"></i>
+                        <span><small>Previous</small>{{ loop.previtem.title }}</span></a>
+                    {% endif %}
+                    {% if not loop.last %}
+                    <a class="settings-pager-next" href="#{{ loop.nextitem.key }}"><span><small>Next</small>{{ loop.nextitem.title }}</span>
+                        <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                    {% endif %}
+                </nav>
+            </section>
+            {% endfor %}
+        </div>
+
+        <aside class="page-preview" aria-label="Preview" data-preview-pane hidden>
+            <div class="page-preview-bar">
+                <span class="page-preview-title"><i data-lucide="eye" aria-hidden="true"></i> Preview</span>
+                <div class="page-preview-sizes" role="group" aria-label="Preview width">
+                    <button type="button" data-preview-size="1280" aria-pressed="true" title="Computer"><i data-lucide="monitor" aria-hidden="true"></i><span class="visually-hidden">Computer</span></button>
+                    <button type="button" data-preview-size="820" aria-pressed="false" title="Tablet"><i data-lucide="tablet" aria-hidden="true"></i><span class="visually-hidden">Tablet</span></button>
+                    <button type="button" data-preview-size="390" aria-pressed="false" title="Phone"><i data-lucide="smartphone" aria-hidden="true"></i><span class="visually-hidden">Phone</span></button>
+                </div>
+                <button type="button" class="page-preview-reload" data-preview-reload title="Reload the preview">
+                    <i data-lucide="refresh-cw" aria-hidden="true"></i><span class="visually-hidden">Reload the preview</span></button>
+            </div>
+            <div class="page-preview-stage" data-preview-stage>
+                <iframe title="Preview of the page" data-preview-frame tabindex="-1"></iframe>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/site-editor.js') }}" defer></script>
+{% endblock %}
