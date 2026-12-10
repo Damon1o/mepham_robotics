@@ -28,6 +28,7 @@
 
 .gc-head h1 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(3.2rem, 11vw, 7rem);
     line-height: 0.95;
     letter-spacing: -2px;
@@ -150,6 +151,7 @@
 
 .gc-num {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight: 700;
     font-size: clamp(3rem, 10vw, 5.5rem);
     line-height: 0.85;
@@ -178,6 +180,7 @@
 
 .gc-chapter h3 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.6rem, 4vw, 2.3rem);
     line-height: 1.1;
     color: var(--text-dark);

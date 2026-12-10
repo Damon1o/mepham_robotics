@@ -27,6 +27,7 @@
 
 .g-head h1 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(2.6rem, 7vw, 4.6rem);
     line-height: 1;
     letter-spacing: -1px;
@@ -83,6 +84,7 @@
 
 .g-section-head h2 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.7rem, 3.5vw, 2.4rem);
     color: var(--maroon-dark);
     line-height: 1.15;
@@ -110,7 +112,7 @@
     margin: 0 auto;
     padding: var(--spacing-md);
     border: 3px dashed var(--maroon-light);
-    border-radius: 16px;
+    border-radius: var(--r-md);
     text-align: center;
     color: var(--text-light);
 }
@@ -273,7 +275,7 @@
     border: 2px solid var(--maroon-dark);
     border-radius: 999px;
     color: var(--maroon-dark);
-    background: #fff;
+    background: var(--paper-card);
 }
 
 .g-goal-tag--done {
@@ -329,7 +331,7 @@
 }
 
 [data-theme="dark"] .g-goal-tag {
-    background: #2a2a2a;
+    background: #322a23;
     border-color: #d4a0a1;
 }
 

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#7a1420">
+    <meta name="theme-color" content="#7f1420">
     <title>{% block title %}{{ site.general.club_name }}{% endblock %}</title>
     <meta name="description"
         content="{% filter collapse_ws %}{% block meta_description %}{{ site.general.meta_description }}{% endblock %}{% endfilter %}">
@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {% block fonts %}
     <link
-        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap"
         rel="stylesheet">
     {% endblock %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
@@ -44,6 +44,7 @@
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/icons/apple-touch-icon.png') }}">
     {% block head_scripts %}{% endblock %}
     {% block page_styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/paper.css') }}">
 </head>
 
 <body{% if current_user %} data-current-user="{{ current_user }}" {% endif %}>

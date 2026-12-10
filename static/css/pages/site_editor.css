@@ -110,7 +110,7 @@
 .site-image-preview {
     width: 5.5rem;
     height: 3.5rem;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     object-fit: cover;
     background: var(--admin-surface);
 }
@@ -713,7 +713,7 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.45rem 0.7rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--admin-warn-soft);
     color: var(--admin-warn);
 }
