@@ -143,7 +143,9 @@ h2::after {
 
 /* 4. Cards ================================================================== */
 /* Grid cards are pinned up by hand, so none sits quite straight. They square up
-   and lift when you point at them. */
+   and lift when you point at them. The grain goes only on plain cards: as a
+   background-image it would replace the gradient on the coloured bento tiles
+   (gold, maroon, dark), leaving their light text on cream. */
 .feature-card,
 .team-card,
 .subteam-card,
@@ -155,7 +157,7 @@ h2::after {
 .gh-card,
 .tl-card,
 .cc-card,
-.bento-tile,
+.bento-tile:not(.bento-tile--gold, .bento-tile--maroon, .bento-tile--dark),
 .hub-tile {
     background-image: var(--paper-grain);
     background-size: 220px 220px;
