@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% set hub = site.resources %}
+{% block title %}Skills Leaderboard | {{ site.general.club_name }}{% endblock %}
+{% block meta_description %}World VEX V5 skills standings, searchable, with {{ site.general.short_name }} teams marked.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/resources.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/skills-board.css') }}">
+{% endblock %}
+
+{% block page_scripts %}
+<script type="application/json" id="lb-ours">{{ ours|tojson }}</script>
+<script src="{{ url_for('static', filename='js/skills-board.js') }}" defer></script>
+{% endblock %}
+
+{% from "partials/site_macros.html" import hero_attrs %}
+
+{% block content %}
+<div {{ hero_attrs(None) }}>
+    {% include "partials/hero_sea.html" %}
+    <div class="hero-content">
+        <h1>Skills Leaderboard</h1>
+        <p>Every V5 team's best skills score this season, ranked.</p>
+    </div>
+</div>
+
+<nav class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a>
+    <span class="separator">›</span>
+    <a href="{{ url_for('resources') }}">{{ hub.hero_title }}</a>
+    <span class="separator">›</span>
+    <span class="current">Skills Leaderboard</span>
+</nav>
+
+<div class="hub lb" data-board data-api="{{ url_for('api_skills_leaderboard') }}"
+    data-team-url="{{ url_for('team_page', team_number='TEAM') }}">
+    {% if not seasons %}
+    <p class="lb-status">The skills standings aren't available right now.</p>
+    {% else %}
+    <section class="lb-ours" aria-labelledby="lb-ours-title" data-board-ours hidden>
+        <h2 class="hub-heading" id="lb-ours-title"><i data-lucide="anchor" aria-hidden="true"></i> Where we stand</h2>
+        <ol class="lb-ours-list" data-board-ours-list></ol>
+    </section>
+
+    <div class="hub-bar lb-bar" role="search">
+        <label class="hub-search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search teams</span>
+            <input type="search" id="lb-q" placeholder="Team number, name, school or region…" autocomplete="off" data-board-q>
+            <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="lb-filters">
+            <div class="hub-chips" role="group" aria-label="Grade">
+                {% for grade in grades %}
+                <button type="button" class="hub-chip{{ ' is-on' if loop.first }}" data-grade="{{ grade }}"
+                    aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ grade }}</button>
+                {% endfor %}
+                <button type="button" class="hub-chip lb-chip-ours" data-ours-only aria-pressed="false">
+                    <i data-lucide="anchor" aria-hidden="true"></i> Our teams</button>
+            </div>
+            <label class="lb-select">
+                <span>Season</span>
+                <select data-board-season>
+                    {% for s in seasons %}<option value="{{ s.id }}">{{ s.label }}{% if s.game %} · {{ s.game }}{% endif %}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="lb-select">
+                <span>Region</span>
+                <select data-board-region>
+                    <option value="">All regions</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <p class="lb-status" data-board-status aria-live="polite">Loading the standings…</p>
+
+    <div class="lb-table-wrap" data-board-wrap hidden>
+        <table class="lb-table">
+            <caption class="visually-hidden">Skills standings</caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="lb-rank">Rank</th>
+                    <th scope="col" class="lb-team">Team</th>
+                    <th scope="col" class="lb-where">Region</th>
+                    <th scope="col" class="lb-score">Score</th>
+                    <th scope="col" class="lb-num">Auton</th>
+                    <th scope="col" class="lb-num">Driver</th>
+                </tr>
+            </thead>
+            <tbody data-board-rows></tbody>
+        </table>
+    </div>
+    <button type="button" class="lb-more" data-board-more hidden>Show more</button>
+
+    <p class="lb-credit">Best programming (auton) and driver runs at a single event · Data from RobotEvents<span data-board-updated></span></p>
+    {% endif %}
+</div>
+{% endblock %}

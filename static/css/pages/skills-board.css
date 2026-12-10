@@ -1,0 +1,379 @@
+/* Skills leaderboard (templates/skills_leaderboard.html, static/js/skills-board.js).
+   Sits on the Member Hub's styles (resources.css): hub search bar, chips, kicker
+   and heading. What's here is the standings sheet itself. */
+
+.lb {
+    gap: 1.75rem;
+}
+
+/* Grid and flex items default to their content's width; the wide table and the
+   chip row would stretch the page on a phone. */
+.lb > *,
+.lb-bar > *,
+.lb-filters > * {
+    min-width: 0;
+}
+
+/* --- Where we stand -------------------------------------------------------------- */
+.lb-ours[hidden] {
+    display: none;
+}
+
+.lb-ours .hub-heading {
+    margin-bottom: 0.9rem;
+}
+
+.lb-ours-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lb-ours-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.2rem 0.85rem 0.85rem;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--paper-card);
+    box-shadow: var(--shadow-card);
+}
+
+.lb-ours-card:nth-child(odd) {
+    transform: rotate(-0.6deg);
+}
+
+.lb-ours-card:nth-child(even) {
+    transform: rotate(0.5deg);
+}
+
+.lb-ours-rank {
+    padding: 0.35rem 0.7rem;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
+    background: var(--accent-gold);
+    color: var(--ink-on-gold, var(--ink));
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.lb-ours-body {
+    display: grid;
+    gap: 0.1rem;
+}
+
+.lb-ours-body .lb-number {
+    font-size: 1.2rem;
+}
+
+.lb-ours-body small {
+    color: var(--hub-muted);
+}
+
+.lb-ours-empty {
+    color: var(--hub-muted);
+}
+
+/* --- Filters ----------------------------------------------------------------------- */
+.lb-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.lb-filters .hub-chips {
+    flex: 1 1 auto;
+}
+
+.lb-chip-ours[hidden] {
+    display: none;
+}
+
+.lb-select {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-label);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hub-muted);
+}
+
+.lb-select select {
+    min-width: 12rem;
+    padding: 0.55rem 0.75rem;
+    border: 1.5px solid var(--hub-rule);
+    border-radius: var(--r-md);
+    background-color: var(--hub-paper);
+    color: var(--hub-ink);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.lb-select select:focus-visible {
+    border-color: var(--maroon-dark);
+}
+
+.lb-status {
+    margin: 0;
+    color: var(--hub-muted);
+    font-size: 0.95rem;
+}
+
+.lb-status[hidden] {
+    display: none;
+}
+
+/* --- The standings ----------------------------------------------------------------- */
+.lb-table-wrap {
+    overflow-x: auto;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--paper-card);
+    box-shadow: var(--shadow-card);
+}
+
+.lb-table-wrap[hidden] {
+    display: none;
+}
+
+.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.lb-table th,
+.lb-table td {
+    padding: 0.7rem 0.85rem;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.lb-table thead th {
+    background: var(--ink);
+    color: #fffaf0;
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.lb-table tbody tr + tr {
+    border-top: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.lb-table tbody tr:hover {
+    background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+}
+
+/* Our teams: a gold strip of tape across the row. */
+.lb-table tbody tr.is-ours {
+    background: color-mix(in srgb, var(--accent-gold) 30%, transparent);
+    box-shadow: inset 6px 0 0 var(--maroon-dark);
+}
+
+.lb-rank {
+    width: 5.5rem;
+    white-space: nowrap;
+}
+
+.lb-rank strong {
+    display: inline-block;
+    min-width: 2.4em;
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.lb-rank strong.is-podium {
+    padding: 0.1rem 0.35rem;
+    border: 2px solid var(--card-line);
+    border-radius: var(--r-sm);
+    background: var(--accent-gold);
+    color: var(--ink-on-gold, var(--ink));
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.lb-rank small,
+.lb-where small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--hub-muted);
+}
+
+.lb-team {
+    font-weight: 400;
+    min-width: 13rem;
+}
+
+.lb-number {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--maroon-dark);
+    text-decoration: none;
+}
+
+.lb-number:hover,
+.lb-number:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+.lb-name {
+    margin-left: 0.5rem;
+    font-weight: 600;
+}
+
+.lb-org {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--hub-muted);
+}
+
+.lb-where {
+    font-size: 0.9rem;
+}
+
+.lb-score {
+    min-width: 10rem;
+}
+
+.lb-score strong {
+    display: block;
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+/* Length: the score against the world's best. Split: auton (maroon) then driver (gold). */
+.lb-meter {
+    display: block;
+    width: var(--lb-w);
+    height: 0.45rem;
+    margin-top: 0.3rem;
+    border: 1.5px solid var(--card-line);
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--maroon-dark) var(--lb-prog), var(--accent-gold) var(--lb-prog));
+}
+
+.lb-num {
+    width: 5rem;
+    text-align: right;
+    color: var(--hub-muted);
+}
+
+.lb-table thead .lb-num {
+    text-align: right;
+}
+
+.lb-more {
+    justify-self: center;
+    padding: 0.7rem 1.6rem;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
+    background: var(--accent-gold);
+    color: var(--ink-on-gold, var(--ink));
+    font: inherit;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+}
+
+.lb-more:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+}
+
+.lb-more[hidden] {
+    display: none;
+}
+
+.lb-credit {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--hub-muted);
+}
+
+[data-theme="dark"] .lb-number {
+    color: #ff9aa2;
+}
+
+[data-theme="dark"] .lb-table thead th {
+    background: #0f0c0a;
+}
+
+[data-theme="dark"] .lb-table tbody tr.is-ours {
+    background: color-mix(in srgb, var(--accent-gold) 16%, transparent);
+}
+
+/* On a phone the region column goes; the school under each team says enough. */
+@media (max-width: 640px) {
+    .lb-where {
+        display: none;
+    }
+
+    .lb-table th,
+    .lb-table td {
+        padding: 0.6rem 0.55rem;
+    }
+
+    .lb-name {
+        display: block;
+        margin-left: 0;
+    }
+
+    /* The meter under each score already shows the auton/driver split. */
+    .lb-num {
+        display: none;
+    }
+
+    .lb-score {
+        min-width: 6rem;
+    }
+
+    .lb-team {
+        min-width: 0;
+    }
+
+    .lb-filters .hub-chips {
+        flex-basis: 100%;
+    }
+
+    .lb-select {
+        flex: 1 1 100%;
+    }
+
+    .lb-select select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lb-more:active {
+        transform: none;
+    }
+}

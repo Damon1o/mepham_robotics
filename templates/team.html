@@ -28,6 +28,9 @@ members, competition results, and season goals.{% endif %}{% endblock %}
 {% if show_matches %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/match-feed.css') }}">
 {% endif %}
+{% if live_enabled and layout != 'compact' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scouting.css') }}">
+{% endif %}
 {% endblock %}
 
 {% block page_scripts %}
@@ -37,6 +40,9 @@ members, competition results, and season goals.{% endif %}{% endblock %}
 <script src="{{ url_for('static', filename='js/team.js') }}" defer></script>
 {% if show_matches %}
 <script src="{{ url_for('static', filename='js/match-feed.js') }}" defer></script>
+{% endif %}
+{% if live_enabled and layout != 'compact' %}
+<script src="{{ url_for('static', filename='js/scouting.js') }}" defer></script>
 {% endif %}
 {% endblock %}
 

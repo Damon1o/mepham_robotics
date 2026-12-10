@@ -720,6 +720,269 @@ def match_feed(db, numbers, season_label=None, seasons_to_try=FEED_SEASONS_TO_TR
     }
 
 
+# --- Scouting report (team pages) ----------------------------------------------------
+# What a scout looks at for each event a team played: its ranking line straight
+# from RobotEvents (rank, record, WP, AP, SP) and three ratings RobotEvents does
+# not publish, worked out here from every qualification match in the team's
+# division:
+#
+#   OPR  offensive power rating: the points a team adds to its alliance's score
+#   DPR  defensive power rating: the points its opponents score with it on the field
+#   CCWM contribution to winning margin: OPR minus DPR
+#
+# Each is the least-squares fit of alliance scores to the teams that played in
+# them, the way scouting sites compute them.
+
+QUALIFICATION_ROUND = 2
+# Keeps the fit solvable when two teams always played together (or a team
+# played one match); far too small to move a real rating.
+RIDGE = 1e-6
+
+
+def _solve(matrix, vector):
+    """Solve matrix · x = vector by Gaussian elimination. Both are copied, not changed."""
+    n = len(vector)
+    a = [row[:] + [vector[i]] for i, row in enumerate(matrix)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
+        if abs(a[pivot][col]) < 1e-12:
+            return None
+        a[col], a[pivot] = a[pivot], a[col]
+        lead = a[col][col]
+        for r in range(col + 1, n):
+            factor = a[r][col] / lead
+            if factor:
+                row, top = a[r], a[col]
+                for c in range(col, n + 1):
+                    row[c] -= factor * top[c]
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        x[r] = (a[r][n] - sum(a[r][c] * x[c] for c in range(r + 1, n))) / a[r][r]
+    return x
+
+
+def _alliances(row):
+    """{'red': (teams, score), 'blue': (teams, score)} for a played match, else None."""
+    sides = {}
+    for alliance in row.get('alliances') or []:
+        color = alliance.get('color')
+        teams = [str(((e or {}).get('team') or {}).get('name') or '').upper()
+                 for e in alliance.get('teams') or [] if not (e or {}).get('sitting')]
+        score = _int(alliance.get('score'))
+        if color in ('red', 'blue') and score is not None and all(teams) and teams:
+            sides[color] = (teams, score)
+    if set(sides) != {'red', 'blue'}:
+        return None
+    played = row.get('scored') or row.get('started') or sides['red'][1] or sides['blue'][1]
+    return sides if played else None
+
+
+def event_ratings(match_rows):
+    """{team number (upper case): {'opr', 'dpr', 'ccwm'}} from one division's matches.
+
+    Only qualification matches count: eliminations put the strongest alliances
+    together and would skew the fit. Empty when nothing has been played.
+    """
+    samples = []
+    for row in match_rows:
+        if _int(row.get('round')) != QUALIFICATION_ROUND:
+            continue
+        sides = _alliances(row)
+        if not sides:
+            continue
+        (red, red_score), (blue, blue_score) = sides['red'], sides['blue']
+        samples.append((red, red_score, blue_score))
+        samples.append((blue, blue_score, red_score))
+    teams = sorted({t for teams, _, _ in samples for t in teams})
+    if not teams:
+        return {}
+    index = {t: i for i, t in enumerate(teams)}
+    n = len(teams)
+    normal = [[0.0] * n for _ in range(n)]
+    scored, allowed = [0.0] * n, [0.0] * n
+    for alliance, ours, theirs in samples:
+        ids = [index[t] for t in alliance]
+        for i in ids:
+            scored[i] += ours
+            allowed[i] += theirs
+            for j in ids:
+                normal[i][j] += 1
+    for i in range(n):
+        normal[i][i] += RIDGE
+    opr, dpr = _solve(normal, scored), _solve(normal, allowed)
+    if opr is None or dpr is None:
+        return {}
+    return {t: {'opr': round(opr[i], 1), 'dpr': round(dpr[i], 1), 'ccwm': round(opr[i] - dpr[i], 1)}
+            for t, i in index.items()}
+
+
+def _all_pages(db, path, params):
+    """Every page of a paged list endpoint, through the cache."""
+    rows, page = [], 1
+    while True:
+        payload, _, _ = get_cached(db, path, {**params, 'page': page})
+        rows.extend(_rows(payload))
+        last = ((payload or {}).get('meta') or {}).get('last_page') if isinstance(payload, dict) else None
+        if not isinstance(last, int) or page >= last or page >= 10:
+            return rows
+        page += 1
+
+
+def _place(value, values):
+    """1-based place of value among values, highest first."""
+    return 1 + sum(1 for v in values if v > value)
+
+
+def _avg(values):
+    values = [v for v in values if v is not None]
+    return round(sum(values) / len(values), 1) if values else None
+
+
+def team_scouting(db, team_number, season_id):
+    """The scouting report for one team and season, or None when there is nothing to show."""
+    if not get_token() or not season_id:
+        return None
+    team_id = get_team_id(db, team_number)
+    if not team_id:
+        return None
+    season = {'season[]': season_id, 'per_page': PER_PAGE_MAX}
+    rankings = _rows(get_cached(db, f'/teams/{team_id}/rankings', season)[0])
+    if not rankings:
+        return None
+    starts = {row.get('id'): row.get('start') for row in _rows(get_cached(db, f'/teams/{team_id}/events', season)[0])}
+
+    number = str(team_number).upper()
+    events = []
+    for row in rankings:
+        event = row.get('event') or {}
+        division = row.get('division') or {}
+        entry = {
+            'name': event.get('name') or 'Event',
+            'start': starts.get(event.get('id')),
+            'division': division.get('name'),
+            'rank': _int(row.get('rank')),
+            'wins': _int(row.get('wins')) or 0,
+            'losses': _int(row.get('losses')) or 0,
+            'ties': _int(row.get('ties')) or 0,
+            'wp': _int(row.get('wp')),
+            'ap': _int(row.get('ap')),
+            'sp': _int(row.get('sp')),
+            'high_score': _int(row.get('high_score')),
+            'average_points': row.get('average_points'),
+            'opr': None, 'dpr': None, 'ccwm': None,
+        }
+        if event.get('id') and division.get('id'):
+            matches = _all_pages(db, f"/events/{event['id']}/divisions/{division['id']}/matches",
+                                 {'round[]': QUALIFICATION_ROUND, 'per_page': PER_PAGE_MAX})
+            ratings = event_ratings(matches)
+            if number in ratings:
+                entry.update(ratings[number])
+                entry['teams'] = len(ratings)
+                entry['opr_place'] = _place(entry['opr'], [r['opr'] for r in ratings.values()])
+                entry['ccwm_place'] = _place(entry['ccwm'], [r['ccwm'] for r in ratings.values()])
+        events.append(entry)
+    events.sort(key=lambda e: e.get('start') or '', reverse=True)
+
+    wins = sum(e['wins'] for e in events)
+    losses = sum(e['losses'] for e in events)
+    ties = sum(e['ties'] for e in events)
+    played = wins + losses + ties
+    oprs = [e['opr'] for e in events if e['opr'] is not None]
+    ranks = [e['rank'] for e in events if e['rank']]
+    return {
+        'events': events,
+        'summary': {
+            'events': len(events),
+            'wins': wins, 'losses': losses, 'ties': ties,
+            'win_rate': round(100 * wins / played) if played else None,
+            'best_rank': min(ranks) if ranks else None,
+            'best_opr': max(oprs) if oprs else None,
+            'avg_opr': _avg(oprs),
+            'avg_ccwm': _avg([e['ccwm'] for e in events]),
+            'avg_sp': _avg([e['sp'] for e in events]),
+        },
+        'profile_url': team_url(team_number),
+    }
+
+
+# --- Skills leaderboard (Member Hub) --------------------------------------------------
+# The world skills standings, from the same public feed the RobotEvents skills
+# page reads. It needs no API key. The feed is large (several MB a season), so
+# it is slimmed to the columns the page shows and cached for half an hour.
+
+LEADERBOARD_URL = SITE_URL + '/api/seasons/{season}/skills'
+LEADERBOARD_GRADES = ('High School', 'Middle School')
+LEADERBOARD_FRESHNESS = datetime.timedelta(minutes=30)
+LEADERBOARD_TIMEOUT = 20
+# Season ids for when there is no API key to look them up. RobotEvents numbers
+# seasons across all its programs, so these can't be worked out from the year.
+KNOWN_SEASONS = {2026: (204, 'Override'), 2025: (197, 'Push Back'), 2024: (190, 'High Stakes')}
+
+
+def leaderboard_seasons(db, count=3):
+    """Seasons the leaderboard offers, newest first, as {'id', 'label', 'game'}."""
+    seasons = []
+    if get_token():
+        seasons = [{'id': s['id'], 'label': s['label'], 'game': s['game']}
+                   for s in recent_seasons(db, count=count)]
+    if not seasons:
+        this_year = _now().year
+        seasons = [{'id': sid, 'label': f'{start}-{(start + 1) % 100:02d}', 'game': game}
+                   for start, (sid, game) in sorted(KNOWN_SEASONS.items(), reverse=True)
+                   if start <= this_year][:count]
+    return seasons
+
+
+def _slim_skills_row(row):
+    team = row.get('team') or {}
+    scores = row.get('scores') or {}
+    number = str(team.get('team') or '').strip()
+    if not number:
+        return None
+    region = team.get('eventRegion') or team.get('region') or ''
+    return [_int(row.get('rank')), number, team.get('teamName') or '', team.get('organization') or '',
+            region, team.get('country') or '', _int(scores.get('score')) or 0,
+            _int(scores.get('programming')) or 0, _int(scores.get('driver')) or 0]
+
+
+def skills_leaderboard(db, season_id, grade):
+    """{'rows': [[rank, number, name, organization, region, country, score,
+    programming, driver], ...], 'fetched_at', 'stale'}, or None when the feed
+    can't be reached and nothing is cached."""
+    key = f'skills-board?season={season_id}&grade={grade}'
+    cached = db['re_cache'].find_one({'_id': key})
+    fetched_at = _aware((cached or {}).get('fetched_at'))
+    if fetched_at and cached.get('payload') is not None and _now() - fetched_at < LEADERBOARD_FRESHNESS:
+        return {'rows': cached['payload'], 'fetched_at': fetched_at.isoformat(), 'stale': False}
+
+    def fallback():
+        if cached and cached.get('payload') is not None:
+            return {'rows': cached['payload'], 'fetched_at': fetched_at.isoformat() if fetched_at else None,
+                    'stale': True}
+        return None
+
+    failed_at = _aware((cached or {}).get('failed_at'))
+    if failed_at and _now() - failed_at < RETRY_BACKOFF:
+        return fallback()
+    try:
+        resp = requests.get(LEADERBOARD_URL.format(season=int(season_id)),
+                            params={'post_season': 0, 'grade_level': grade},
+                            headers={'Accept': 'application/json'}, timeout=LEADERBOARD_TIMEOUT)
+        body = resp.json() if resp.status_code == 200 else None
+    except Exception as exc:  # network error, timeout, bad JSON - all non-fatal
+        logger.warning('Skills leaderboard failed: %s', exc.__class__.__name__)
+        body = None
+    if not isinstance(body, list):
+        db['re_cache'].update_one({'_id': key}, {'$set': {'failed_at': _now()}}, upsert=True)
+        return fallback()
+
+    rows = [r for r in (_slim_skills_row(row) for row in body if isinstance(row, dict)) if r]
+    now = _now()
+    db['re_cache'].update_one({'_id': key}, {'$set': {'payload': rows, 'fetched_at': now},
+                                             '$unset': {'failed_at': ''}}, upsert=True)
+    return {'rows': rows, 'fetched_at': now.isoformat(), 'stale': False}
+
+
 def _probe(team_number):  # pragma: no cover - operator tool, needs a real token
     """Print the real payload shapes. Run once a token exists:
 

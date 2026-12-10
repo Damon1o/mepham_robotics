@@ -1,0 +1,234 @@
+/* Scouting report on team pages (templates/partials/team/scouting.html,
+   filled by static/js/scouting.js). A scout's sheet: the season in five
+   numbers, then one ruled line per event. */
+
+.scout {
+    max-width: 1100px;
+    padding: var(--spacing-xl) var(--spacing-md);
+}
+
+/* `section` is display: block, which beats the hidden attribute. */
+.scout[hidden] {
+    display: none;
+}
+
+.scout-head {
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+}
+
+.scout-head h2 {
+    margin-bottom: 0.5rem;
+}
+
+.scout-lede {
+    margin: 0 auto;
+    max-width: 52ch;
+    color: var(--text-light);
+}
+
+/* The season in five numbers: one sheet of paper, cells ruled in ink. */
+.scout-summary {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+    margin: 0 0 var(--spacing-lg);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--paper-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.scout-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1rem 1.1rem;
+    border-left: var(--edge) solid var(--card-line);
+}
+
+.scout-stat:first-child {
+    border-left: 0;
+}
+
+.scout-stat--lead {
+    background: var(--maroon-dark);
+    color: #fffaf0;
+}
+
+.scout-stat dt {
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-light);
+}
+
+.scout-stat--lead dt {
+    color: var(--accent-gold);
+}
+
+.scout-stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+
+.scout-stat > span {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.scout-stat--lead > span {
+    color: #f3dfc4;
+}
+
+.scout abbr[title] {
+    text-decoration: none;
+    cursor: help;
+}
+
+/* The table scrolls sideways on its own on narrow screens; the page doesn't. */
+.scout-table-wrap {
+    overflow-x: auto;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--paper-card);
+    box-shadow: var(--shadow-card);
+}
+
+.scout-table-wrap:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 3px;
+}
+
+.scout-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.scout-table th,
+.scout-table td {
+    padding: 0.75rem 0.7rem;
+    text-align: right;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.scout-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--ink);
+    color: #fffaf0;
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.scout-table tbody tr + tr {
+    border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.scout-table tbody tr:hover {
+    background: color-mix(in srgb, var(--accent-gold) 14%, transparent);
+}
+
+.scout-table .scout-event {
+    text-align: left;
+    white-space: normal;
+    min-width: 14rem;
+}
+
+.scout-event strong {
+    display: block;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.scout-event small,
+.scout-rating small {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-light);
+}
+
+.scout-rank {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: 800;
+    font-size: 1.15rem;
+}
+
+.scout-rating {
+    font-weight: 700;
+}
+
+/* A top-three rank, or a rating in the division's top tenth, gets a gold stamp. */
+.scout-rank.is-top,
+.scout-rating.is-top {
+    background: color-mix(in srgb, var(--accent-gold) 32%, transparent);
+}
+
+.scout-rating.is-down {
+    color: var(--maroon-dark);
+}
+
+.scout-key {
+    margin: var(--spacing-md) 0 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-light);
+}
+
+.scout-key strong {
+    color: var(--text-dark, inherit);
+}
+
+.scout-key a {
+    color: var(--maroon-dark);
+    font-weight: 700;
+}
+
+[data-theme="dark"] .scout-stat--lead {
+    background: #3a0a0b;
+}
+
+[data-theme="dark"] .scout-table thead th {
+    background: #0f0c0a;
+}
+
+[data-theme="dark"] .scout-rating.is-down,
+[data-theme="dark"] .scout-key a {
+    color: #ff9aa2;
+}
+
+@media (max-width: 760px) {
+    .scout-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .scout-stat {
+        border-left: 0;
+        border-top: var(--edge) solid var(--card-line);
+    }
+
+    .scout-stat:nth-child(odd):not(:first-child) {
+        border-left: var(--edge) solid var(--card-line);
+    }
+
+    .scout-stat--lead {
+        grid-column: 1 / -1;
+        border-top: 0;
+    }
+}
