@@ -129,9 +129,6 @@
             {{ nav_link(url_for('resources'), 'book-open', site.resources.hero_title, active_page in ('resources', 'guide', 'glossary', 'standards', 'branding', 'notebook')) }}
             {% if session.get('role') == 'admin' %}
             {{ nav_link(url_for('admin_dashboard'), 'shield', 'Admin Panel', active_page == 'admin') }}
-            {#- Straight to this page's settings in the site editor. -#}
-            {% set edit_link = site_edit_link() %}
-            {% if edit_link %}{{ nav_link(edit_link, 'pencil', 'Edit This Page', False) }}{% endif %}
             {% elif session.get('role') == 'editor' %}
             {{ nav_link(url_for('admin_dashboard', _anchor='events'), 'calendar-days', 'Manage Events', active_page == 'admin') }}
             {% endif %}

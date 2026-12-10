@@ -1205,7 +1205,8 @@ _BASE_CSP = [
     "connect-src 'self' https://*.public.blob.vercel-storage.com",
     # The donation page embeds a Givebutter widget; the contact page loads a
     # Google Maps embed on request.
-    "frame-src https://givebutter.com https://www.google.com",
+    # The settings editor previews the site's own pages in a frame.
+    "frame-src 'self' https://givebutter.com https://www.google.com",
 ]
 
 
@@ -1213,13 +1214,22 @@ def _csp_for(path):
     # Scripts come from this site only. The chat's markdown libraries and the team page's
     # 3D viewer used to load from public CDNs, which host every npm package: allowing a
     # whole CDN meant any injected markup could pull in a script of the attacker's choosing.
-    return '; '.join(_BASE_CSP + ["script-src 'self'"])
+    policy = _BASE_CSP + ["script-src 'self'"]
+    if _framed_preview():
+        policy = [part.replace("frame-ancestors 'none'", "frame-ancestors 'self'") for part in policy]
+    return '; '.join(policy)
+
+
+def _framed_preview():
+    """The settings editor's preview: an admin asking for a page with ?preview=1. Only that
+    may be framed, and only by this site; everything else refuses every frame."""
+    return request.args.get('preview') == '1' and session.get('role') == 'admin'
 
 
 @app.after_request
 def add_security_headers(response):
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
-    response.headers.setdefault('X-Frame-Options', 'DENY')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN' if _framed_preview() else 'DENY')
     response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
     response.headers.setdefault(
         'Permissions-Policy', 'geolocation=(), microphone=(), camera=(), interest-cohort=()')
@@ -3210,8 +3220,9 @@ def admin_dashboard():
 
     activities, more_activity = activity_page()
     overrides = _site_overrides()
-    site_summary = [{'key': sec.key, 'title': sec.title, 'icon': sec.icon, 'blurb': sec.blurb, 'page': sec.page,
-                     'custom': len(overrides.get(sec.key) or {})} for sec in site_content.SECTIONS]
+    changed = {f'{sec}.{f}' for sec, fields in overrides.items() for f in fields or {}}
+    site_summary = [{'key': page.key, 'title': page.title, 'icon': page.icon, 'blurb': page.blurb,
+                     'custom': len(changed & set(page.keys()))} for page in site_content.GROUPED_PAGES]
     announcement = site_content.merged(overrides)['announcement']
     reset_link = session.pop('_generated_reset_link', None)
     reset_link_user = session.pop('_generated_reset_link_user', None)
@@ -4961,13 +4972,27 @@ def _blob_srcs(value):
     return []
 
 
+def _preview_url(page):
+    """Where the settings editor's preview shows a page: the page itself, asking to be framed."""
+    endpoint = page.preview
+    if endpoint == 'team':
+        teams = sorted((t for t in _newest_season_docs().values() if not is_group(t) and t.get('team_number')),
+                       key=team_sort_key)
+        return url_for('team_page', team_number=teams[0]['team_number'], preview=1) if teams else None
+    return url_for(endpoint, preview=1) if endpoint else None
+
+
 @app.route('/admin/site')
 @role_required('admin')
 def admin_site():
-    return render_template('site_editor.html', active_page='admin',
-                           **_site_editor_context(site_content.GROUPED_SECTIONS),
-                           section_groups=site_content.SECTION_GROUPS, section_map=site_content.SECTION_MAP,
-                           common_jobs=site_content.COMMON_JOBS,
+    context = _site_editor_context(site_content.SECTIONS)
+    overrides = context['overrides']
+    changed = {key for section, fields in overrides.items() for key in (f'{section}.{f}' for f in fields or {})}
+    return render_template('page_editor.html', active_page='admin', **context,
+                           pages=site_content.GROUPED_PAGES, page_groups=site_content.PAGE_GROUPS,
+                           page_map=site_content.PAGE_MAP, common_jobs=site_content.COMMON_JOBS,
+                           page_changes={p.key: len(changed & set(p.keys())) for p in site_content.PAGES},
+                           preview_urls={p.key: _preview_url(p) for p in site_content.PAGES},
                            gallery_keys=sorted(k for k in image_manifest if k.startswith('photos/carousel')),
                            group_choices=_group_choices(), can_pick_group=True, moved_keys=FUNDRAISER_LIST_KEYS)
 
@@ -5045,12 +5070,13 @@ def admin_search_items():
         add('Admin', f'{title} tab', url_for('admin_dashboard', _anchor=tab), desc, words)
 
     values = site_content.merged(_site_view_overrides())
+    for page in site_content.GROUPED_PAGES:
+        add('Settings', page.title, url_for('admin_site', _anchor=page.key), f'Site settings · {page.blurb}')
     for section in site_content.SECTIONS:
-        add('Settings', section.title, url_for('admin_site', _anchor=section.key),
-            f'Site editor · {section.blurb}' if section.blurb else 'Site editor')
         for field in section.fields:
             key = f'{section.key}.{field.key}'
-            where = ' › '.join(part for part in (section.title, field.group) if part)
+            page = site_content.PAGE_MAP[site_content.PAGE_OF[key]]
+            where = ' › '.join(part for part in (page.title, field.group) if part)
             if key in FUNDRAISER_LIST_KEYS:
                 url = url_for('admin_dashboard', _anchor='events?at=siteEditor')
             else:
@@ -5084,17 +5110,6 @@ def admin_search_index():
     response = jsonify({'items': admin_search_items()})
     response.headers['Cache-Control'] = 'private, no-store'
     return response
-
-
-def site_edit_link():
-    """Where an admin edits the page they are looking at: its section of the site editor."""
-    if session.get('role') != 'admin' or not request.endpoint:
-        return None
-    section = next((s for s in site_content.SECTIONS if s.page == request.endpoint and s.role == 'admin'), None)
-    return url_for('admin_site', _anchor=section.key) if section else None
-
-
-app.jinja_env.globals['site_edit_link'] = site_edit_link
 
 
 def _site_editor_context(sections):

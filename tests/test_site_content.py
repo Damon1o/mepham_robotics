@@ -107,7 +107,7 @@ def test_editing_needs_an_admin(client, make_user):
 
 def test_editor_page_renders(admin):
     page = admin.get('/admin/site').get_data(as_text=True)
-    assert 'Site editor' in page and 'data-key="announcement.text"' in page and 'data-key="gallery.photos"' in page
+    assert 'Site settings' in page and 'data-key="announcement.text"' in page and 'data-key="gallery.photos"' in page
 
 
 # --- Rich text is safe ----------------------------------------------------------------------------

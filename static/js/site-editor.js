@@ -1,4 +1,4 @@
-// Site editor (/admin/site): every setting saves itself.
+// Site settings (/admin/site, page_editor.html) and the fundraiser editor: every setting saves itself.
 //
 // Each .setting-row carries data-key ("section.field") and data-kind. Single
 // values save on change (text on blur or Enter); lists save the whole list a
@@ -140,6 +140,7 @@
         if ('draft_count' in data) showDraftCount(data.draft_count);
         row.dataset.saved = JSON.stringify(data.value);
         if (data.warning) toast(data.warning, 'warning');
+        root.dispatchEvent(new CustomEvent('site:saved'));
     }
 
     // Puts a value the server sent back into a row's controls. Lists, photos and days
@@ -609,13 +610,13 @@
             + (left ? ` ${left} did not fit: the most is ${max}.` : ''), left ? 'error' : 'success');
     });
 
-    // --- Sections, one at a time ----------------------------------------------------------
+    // --- Pages, one at a time ----------------------------------------------------------
     //
-    // /admin/site has some two hundred settings, so it shows one section at a time: the
-    // side menu (or #section in the address) picks it. #section.field opens that section
-    // and points at one setting, which is where search results (Ctrl+K) and "Edit This
-    // Page" land. Typing in "Find a setting", or "Changed only", looks across every
-    // section at once. The one-section editors (fundraisers) have no menu and show it all.
+    // Site settings holds some two hundred settings, so it shows one page at a time: the
+    // side menu (or #page in the address) picks it. #section.field opens the page that
+    // holds that setting and points at it, which is where search results (Ctrl+K) land.
+    // Typing in "Find a setting", or "Changed only", looks across every page at once. The
+    // one-section editor (fundraisers) has no menu and shows it all.
 
     const sections = Array.from(root.querySelectorAll('.settings-section'));
     const navLinks = Array.from(root.querySelectorAll('.settings-nav a'));
@@ -701,21 +702,35 @@
         const changedOnly = onlyChanged();
         const filtering = words.length > 0 || changedOnly;
         let any = false;
+        const matches = (row, sectionTitle, groupTitle) => !filtering || (
+            (!changedOnly || row.querySelector('.custom-chip:not([hidden]), .draft-chip:not([hidden])'))
+            && (!words.length || words.every(word => rowText(row, sectionTitle, groupTitle).includes(word))));
         sections.forEach(section => {
             const sectionTitle = section.querySelector('h2').textContent;
             let shown = 0;
             let title = null;
             let titleShown = false;
+            // A page of Site settings: its blocks, each hidden when none of its rows show.
+            section.querySelectorAll('.page-block').forEach(block => {
+                const blockTitle = block.querySelector('.settings-group-title').textContent;
+                let inBlock = 0;
+                block.querySelectorAll('.setting-row').forEach(row => {
+                    row.hidden = !matches(row, sectionTitle, blockTitle) || (!filtering && tucked(row));
+                    if (!row.hidden) inBlock++;
+                });
+                block.hidden = inBlock === 0;
+                shown += inBlock;
+            });
+            const blockLinks = section.querySelector('.page-blocks');
+            if (blockLinks) blockLinks.hidden = filtering;
+            // A one-section editor: group titles between its rows.
             Array.from(section.children).forEach(node => {
                 if (node.matches('.settings-group-title')) {
                     if (title) title.hidden = !titleShown;
                     title = node;
                     titleShown = false;
                 } else if (node.matches('.setting-row')) {
-                    const match = !filtering || (
-                        (!changedOnly || node.querySelector('.custom-chip:not([hidden]), .draft-chip:not([hidden])'))
-                        && (!words.length || words.every(word => rowText(node, sectionTitle, title?.textContent || '').includes(word))));
-                    node.hidden = !match || (!filtering && tucked(node));
+                    node.hidden = !matches(node, sectionTitle, title?.textContent || '') || (!filtering && tucked(node));
                     if (!node.hidden) {
                         shown++;
                         titleShown = true;
@@ -762,9 +777,11 @@
     // (a menu link, a search result), so the page should bring it into view.
     function route(moved) {
         const key = decodeURIComponent(location.hash.replace('#', ''));
-        const section = sections.find(s => s.id === key.split('.')[0]);
-        const row = section && key.includes('.')
-            ? section.querySelector(`.setting-row[data-key="${CSS.escape(key)}"]`) : null;
+        // #page, #section.field, or (older links) #section: the page that holds that
+        // setting, or the first page holding any of the section's settings.
+        const row = key.includes('.') ? root.querySelector(`.setting-row[data-key="${CSS.escape(key)}"]`) : null;
+        const section = row?.closest('.settings-section') || sections.find(s => s.id === key)
+            || root.querySelector(`.setting-row[data-key^="${CSS.escape(key)}."]`)?.closest('.settings-section');
         if (!paged) {
             if (row) point(row);
             return;
@@ -778,6 +795,7 @@
         applyView();
         root.querySelector('.settings-layout').classList.add('is-ready');
         navLinks.find(a => a.classList.contains('is-current'))?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        showPreview(current);
         if (row) point(row);
         else if (section && moved) {
             const top = root.querySelector('.settings-layout').getBoundingClientRect().top + window.scrollY - 96;
@@ -790,6 +808,15 @@
     // script.js smooth-scrolls in-page links without changing the address, and here the
     // address is what picks the section, so the menu and pager links set it themselves.
     root.addEventListener('click', e => {
+        // The strip of block names at the top of a page jumps to that block.
+        const jump = e.target.closest('[data-block-link]');
+        if (jump) {
+            e.preventDefault();
+            const block = document.getElementById(jump.getAttribute('href').slice(1));
+            block?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+            if (block) lookAt(block);
+            return;
+        }
         const link = e.target.closest('.settings-nav a, .settings-pager a, .settings-start a');
         if (!link || !paged) return;
         e.preventDefault();
@@ -817,6 +844,125 @@
         e.preventDefault();
         search.focus();
     });
+
+    // --- The preview -----------------------------------------------------------------------
+    //
+    // Pages with a preview show the real page in a frame beside their settings (the
+    // server lets an admin's ?preview=1 be framed by this site). The frame is drawn at
+    // the chosen width and shrunk to fit. Focusing a block scrolls the preview to that
+    // part of the page; every save reloads it where it was.
+
+    const pane = root.querySelector('[data-preview-pane]');
+    const frame = pane?.querySelector('[data-preview-frame]');
+    const stage = pane?.querySelector('[data-preview-stage]');
+    const layout = root.querySelector('.settings-layout');
+    const wide = window.matchMedia('(min-width: 1180px)');
+    const SIZE_KEY = 'siteSettingsPreviewWidth';
+    let previewWidth = Number(localStorage.getItem(SIZE_KEY)) || 1280;
+    let lastFind = null;
+    let keepScroll = null;
+    let reloadTimer = null;
+
+    function calm() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function fit() {
+        if (!frame || pane.hidden) return;
+        const scale = Math.min(1, stage.clientWidth / previewWidth);
+        frame.style.width = `${previewWidth}px`;
+        frame.style.height = `${stage.clientHeight / scale}px`;
+        frame.style.transform = `scale(${scale})`;
+        pane.querySelectorAll('[data-preview-size]').forEach(button => {
+            button.setAttribute('aria-pressed', String(Number(button.dataset.previewSize) === previewWidth));
+        });
+    }
+
+    function showPreview(section) {
+        if (!pane) return;
+        const url = wide.matches ? section?.dataset.preview : null;
+        pane.hidden = !url;
+        layout.classList.toggle('is-previewing', Boolean(url));
+        if (!url) return;
+        if (frame.dataset.src !== url) {
+            frame.dataset.src = url;
+            lastFind = null;
+            keepScroll = null;
+            frame.src = url;
+        }
+        fit();
+    }
+
+    function frameWindow() {
+        try {
+            return frame?.contentWindow?.document ? frame.contentWindow : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function scrollPreview(find, flash) {
+        const win = frameWindow();
+        if (!win || !find) return;
+        const behavior = calm() || !flash ? 'instant' : 'smooth';
+        if (find === 'top') {
+            win.scrollTo({ top: 0, behavior });
+            return;
+        }
+        const target = win.document.querySelector(find);
+        if (!target) return;
+        win.scrollTo({ top: target.getBoundingClientRect().top + win.scrollY - 16, behavior });
+        if (!flash) return;
+        target.classList.remove('is-preview-focus');
+        void target.offsetWidth;
+        target.classList.add('is-preview-focus');
+        setTimeout(() => target.classList.remove('is-preview-focus'), 1600);
+    }
+
+    function lookAt(block) {
+        const find = block?.dataset.find;
+        if (!find || find === lastFind || pane?.hidden) return;
+        lastFind = find;
+        scrollPreview(find, true);
+    }
+
+    if (pane) {
+        root.addEventListener('focusin', e => lookAt(e.target.closest?.('.page-block')));
+        root.addEventListener('site:saved', () => {
+            if (pane.hidden) return;
+            clearTimeout(reloadTimer);
+            reloadTimer = setTimeout(() => {
+                const win = frameWindow();
+                keepScroll = win ? win.scrollY : null;
+                if (win) win.location.reload();
+                else frame.src = frame.dataset.src;
+            }, 350);
+        });
+        frame.addEventListener('load', () => {
+            const win = frameWindow();
+            if (!win) return;
+            win.document.documentElement.classList.add('is-site-preview');
+            if (keepScroll !== null) win.scrollTo({ top: keepScroll, behavior: 'instant' });
+            else if (lastFind) scrollPreview(lastFind, false);
+            keepScroll = null;
+        });
+        pane.addEventListener('click', e => {
+            const size = e.target.closest('[data-preview-size]');
+            if (size) {
+                previewWidth = Number(size.dataset.previewSize);
+                localStorage.setItem(SIZE_KEY, String(previewWidth));
+                fit();
+                // The page reflows at the new width: bring the part being edited back.
+                if (lastFind) requestAnimationFrame(() => scrollPreview(lastFind, false));
+            }
+            if (e.target.closest('[data-preview-reload]')) {
+                keepScroll = frameWindow()?.scrollY ?? null;
+                frame.src = frame.dataset.src;
+            }
+        });
+        new ResizeObserver(fit).observe(stage);
+        wide.addEventListener('change', () => showPreview(current));
+    }
 
     route(false);
 

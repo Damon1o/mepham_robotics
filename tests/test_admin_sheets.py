@@ -234,7 +234,7 @@ def test_fundraiser_lists_moved_to_the_events_tab(client, make_user, db, clock):
     assert 'data-key="fundraisers.entries"' in events_tab and 'data-key="fundraisers.history"' in events_tab
     site_page = client.get('/admin/site').get_data(as_text=True)
     assert 'data-key="fundraisers.entries"' not in site_page and 'data-key="fundraisers.history"' not in site_page
-    assert 'Fundraisers are now in' in site_page
+    assert 'Fundraisers are in' in site_page
     # How the homepage shows them stays in Site settings.
     assert 'data-key="fundraisers.heading"' in site_page
 
