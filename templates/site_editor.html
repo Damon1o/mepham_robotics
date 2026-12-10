@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ 'Fundraisers' if fundraiser_editor else 'Site settings' }} | {{ site.general.club_name }}{% endblock %}
+{% block title %}Fundraisers | {{ site.general.club_name }}{% endblock %}
 
 {% block page_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
@@ -72,67 +72,8 @@
         <option value="/contact#find-us"></option>
     </datalist>
 
-    {#- With several sections the editor shows one at a time (site-editor.js picks it). -#}
-    <div class="settings-layout{% if sections|length == 1 %} settings-layout--single{% else %} is-paged{% endif %}">
-        {% if sections|length > 1 %}
-        <nav class="settings-nav" aria-label="Site editor sections">
-            <div class="settings-search">
-                <i data-lucide="search" aria-hidden="true"></i>
-                <input type="search" id="settingsSearch" placeholder="Find a setting  ( / )" autocomplete="off"
-                    aria-label="Find a setting by its name or the words it shows" aria-controls="settingsMain">
-            </div>
-            <button type="button" class="settings-filter" data-only-changed aria-pressed="false"
-                title="Show only the settings that differ from the original">
-                <i data-lucide="pencil-line" aria-hidden="true"></i> Changed only</button>
-            <p class="settings-search-empty" data-search-empty hidden>No setting matches.</p>
-            <a href="#start" class="settings-nav-start"><i data-lucide="compass" aria-hidden="true"></i> Start here</a>
-            {% for group_title, _note, keys in section_groups %}
-            <p class="settings-nav-group" aria-hidden="true">{{ group_title }}</p>
-            {% for key in keys %}
-            {% set section = section_map[key] %}
-            {% set changed = (overrides.get(section.key) or {})|length %}
-            <a href="#{{ section.key }}" title="{{ section.blurb }}"><i data-lucide="{{ section.icon }}" aria-hidden="true"></i> {{ section.title }}
-                {% if changed %}<span class="settings-nav-count" title="{{ changed }} changed">{{ changed }}</span>{% endif %}</a>
-            {% endfor %}
-            {% endfor %}
-        </nav>
-        {% endif %}
-
+    <div class="settings-layout settings-layout--single">
         <div class="settings-main" id="settingsMain">
-            {% if sections|length > 1 %}
-            {#- The page the editor opens on: the usual jobs, then every section by group. -#}
-            <section class="settings-section settings-start" id="start" aria-labelledby="h-start">
-                <div class="settings-section-head">
-                    <h2 id="h-start"><i data-lucide="compass" aria-hidden="true"></i> Start here</h2>
-                </div>
-                <p class="start-lede">Pick what you want to change. Each setting saves when you leave it.
-                    <i data-lucide="rotate-ccw" aria-hidden="true"></i> puts one back to the original, and
-                    <i data-lucide="history" aria-hidden="true"></i> brings back an earlier version.
-                    Switched-off sections keep their settings tucked away until you turn them on.</p>
-                <h3 class="start-heading">Common jobs</h3>
-                <ul class="start-jobs">
-                    {% for icon, label, key in common_jobs %}
-                    <li><a href="#{{ key }}"><i data-lucide="{{ icon }}" aria-hidden="true"></i> <span>{{ label }}</span>
-                        <i data-lucide="arrow-right" aria-hidden="true"></i></a></li>
-                    {% endfor %}
-                </ul>
-                {% for group_title, note, keys in section_groups %}
-                <h3 class="start-heading">{{ group_title }} <small>{{ note }}</small></h3>
-                <ul class="start-grid">
-                    {% for key in keys %}
-                    {% set section = section_map[key] %}
-                    {% set changed = (overrides.get(key) or {})|length %}
-                    <li><a class="start-card" href="#{{ key }}">
-                        <i data-lucide="{{ section.icon }}" aria-hidden="true"></i>
-                        <strong>{{ section.title }}</strong>
-                        <span>{{ section.blurb }}</span>
-                        {% if changed %}<em>{{ changed }} changed</em>{% endif %}
-                    </a></li>
-                    {% endfor %}
-                </ul>
-                {% endfor %}
-            </section>
-            {% endif %}
             {% for section in sections %}
             <section class="settings-section" id="{{ section.key }}" aria-labelledby="h-{{ section.key }}">
                 <div class="settings-section-head">
@@ -156,21 +97,6 @@
                 {{ setting_row(section, field) }}
                 {% endif %}
                 {% endfor %}
-                {% if sections|length > 1 %}
-                <nav class="settings-pager" aria-label="Other sections">
-                    {% if loop.first %}
-                    <a class="settings-pager-prev" href="#start"><i data-lucide="arrow-left" aria-hidden="true"></i>
-                        <span><small>Back to</small>Start here</span></a>
-                    {% else %}
-                    <a class="settings-pager-prev" href="#{{ loop.previtem.key }}"><i data-lucide="arrow-left" aria-hidden="true"></i>
-                        <span><small>Previous</small>{{ loop.previtem.title }}</span></a>
-                    {% endif %}
-                    {% if not loop.last %}
-                    <a class="settings-pager-next" href="#{{ loop.nextitem.key }}"><span><small>Next</small>{{ loop.nextitem.title }}</span>
-                        <i data-lucide="arrow-right" aria-hidden="true"></i></a>
-                    {% endif %}
-                </nav>
-                {% endif %}
             </section>
             {% endfor %}
         </div>

@@ -1527,7 +1527,7 @@ function showHelp() {
             <p><strong>Overview:</strong> "Needs attention" lists what is waiting on you. The homepage numbers can count themselves (Auto) or show what you type.</p>
             <p><strong>People:</strong> approve sign-ups at the top. Drag cards between teams or use <em>Move to</em>; every move has an Undo. <em>Link login</em> connects an account to a card that was added by name.</p>
             <p><strong>Teams:</strong> open a team to edit its page. <em>New season</em> copies the roster into next season.</p>
-            <p><strong>Site:</strong> edit page text, photos, the announcement bar and more in the site editor. On any public page, <em>Edit This Page</em> in the menu opens that page's settings.</p>
+            <p><strong>Site:</strong> pick a page in Site settings and change its text and photos in the order they appear, with a live preview of the page beside them.</p>
             <p><strong>Finding things:</strong> press <kbd>Ctrl</kbd> <kbd>K</kbd> on any page (or <kbd>/</kbd> here) and type what you are looking for: a setting, the words on a page, a person, a team, an event. Enter takes you straight to it.</p>
             <p><strong>Keyboard:</strong> use the arrow keys on the tab bar.</p>
         `,
