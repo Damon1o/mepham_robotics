@@ -54,6 +54,6 @@ def test_no_shelf_without_teams(client, db):
     assert 'class="team-shelf"' not in client.get('/').get_data(as_text=True)
 
 
-def test_the_turning_shelf_respects_reduced_motion():
+def test_the_sliding_shelf_respects_reduced_motion():
     script = (ROOT / 'static' / 'js' / 'shelf.js').read_text(encoding='utf-8')
     assert 'prefers-reduced-motion: reduce' in script and "'data-motion') === 'reduce'" in script

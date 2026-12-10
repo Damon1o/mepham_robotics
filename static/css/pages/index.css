@@ -1354,8 +1354,8 @@
 /* --- TEAM BOOKSHELF ---------------------------------------------------------------------
    One book per robot team per season, spine out: the number up the spine, the season's
    year at the foot. Plain, it is a shelf of books on a wooden plank that scrolls sideways.
-   shelf.js adds .is-revolving and stands the same books in a ring on a turntable, turning
-   it and shading the books round the back (--shelf-face, 1 at the front, 0 at the back). */
+   shelf.js adds .is-rolling, stretches the plank across the page and slides the books
+   along it from one side to the other. */
 .team-shelf {
     padding: var(--spacing-xl) var(--spacing-md) calc(var(--spacing-xl) - 1rem);
     background: var(--accent-light);
@@ -1399,8 +1399,7 @@
 .shelf-book--c3 { --book: #f3e6c8; --book-ink: #1a1a1a; --band: #800000; }
 .shelf-book--c4 { --book: #2f5d50; --book-ink: #fbf1dc; --band: #f3e6c8; }
 
-.shelf-book a,
-.shelf-book--blank {
+.shelf-book a {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1416,10 +1415,6 @@
     color: var(--book-ink);
     text-decoration: none;
     transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.shelf-book--blank {
-    width: 62px;
 }
 
 .shelf-number {
@@ -1450,62 +1445,38 @@
     outline-offset: 3px;
 }
 
-/* The revolving bookcase. The ring sits at the stage's centre; each book is turned to its
-   own angle and pushed out to the rim, so only the spines face the room. */
-.shelf-stage.is-revolving {
-    position: relative;
-    height: 330px;
-    perspective: 1200px;
-    perspective-origin: 50% 0%;
+/* Rolling: the plank runs the full width of the page and stays put while the books slide
+   along it from one side to the other (shelf.js moves the track and loops it). */
+.team-shelf:has(.is-rolling) {
+    padding-inline: 0;
 }
 
-.is-revolving .shelf-books {
-    position: absolute;
-    top: 24px;
-    left: 50%;
+.shelf-stage.is-rolling {
+    position: relative;
+    overflow: hidden;
+    padding-top: 1.25rem;
+}
+
+.shelf-stage.is-rolling::after {
+    content: '';
     display: block;
-    width: 0;
-    height: 262px;
+    height: 16px;
+    background: #6b3a1f;
+    border-top: 3px solid #1a1a1a;
+    box-shadow: 0 6px 0 #1a1a1a;
+    margin-bottom: 6px;
+}
+
+.is-rolling .shelf-books {
+    justify-content: flex-start;
+    width: max-content;
+    max-width: none;
     margin: 0;
     padding: 0;
     overflow: visible;
-    border: 0;
+    border-bottom: 0;
     box-shadow: none;
-    transform-style: preserve-3d;
-}
-
-/* The turntable: a wooden disc laid flat under the ring, turning with it. */
-.is-revolving .shelf-books::before {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: calc(var(--shelf-r, 140px) * -1 - 26px);
-    width: calc(var(--shelf-r, 140px) * 2 + 52px);
-    height: calc(var(--shelf-r, 140px) * 2 + 52px);
-    transform: translateY(50%) rotateX(90deg);
-    border: 4px solid #1a1a1a;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle, transparent 0 calc(100% - 22px), rgba(0, 0, 0, 0.18) calc(100% - 22px) calc(100% - 18px), transparent calc(100% - 18px)),
-        #6b3a1f;
-}
-
-.is-revolving .shelf-book {
-    position: absolute;
-    bottom: 0;
-    left: -31px;
-    transform: rotateY(var(--shelf-a)) translateZ(var(--shelf-r));
-    filter: brightness(calc(0.35 + 0.65 * var(--shelf-face, 1)));
-}
-
-/* Round the back the books are seen from behind: plain, with no lettering. */
-.is-revolving .shelf-book span {
-    opacity: calc((var(--shelf-face, 1) - 0.42) * 12);
-}
-
-.is-revolving .shelf-book a:hover,
-.is-revolving .shelf-book a:focus-visible {
-    transform: translateY(-14px);
+    will-change: transform;
 }
 
 .shelf-controls {
@@ -1541,13 +1512,6 @@
 .shelf-turn:active {
     transform: translate(2px, 2px);
     box-shadow: 1px 1px 0 #1a1a1a;
-}
-
-@media (max-width: 600px) {
-    .shelf-stage.is-revolving {
-        scale: 0.78;
-        margin: -30px 0 -40px;
-    }
 }
 
 [data-theme="dark"] .team-shelf {

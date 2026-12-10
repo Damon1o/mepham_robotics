@@ -1,11 +1,13 @@
-// The team bookshelf (homepage): one book per robot team per season, stood in a ring
-// that turns slowly like a revolving bookcase. It stops while the pointer is over it or
-// a book has focus, the arrows turn it a book at a time, and a book that gets keyboard
-// focus turns round to the front.
+// The team bookshelf (homepage): one book per robot team per season on a shelf that runs
+// the width of the page. The books slide slowly from one side to the other and come
+// back round, like a conveyor. It stops while the pointer is over it or a book has
+// focus, the arrows move it a book at a time, and a book that gets keyboard focus
+// slides into view.
 //
-// The script only places the books and sets the ring's angle; pages/index.css draws
-// them. With motion reduced (device setting or My Account) it does nothing, and the
-// books stay a plain shelf you can scroll along.
+// The books are copied as many times as it takes to fill the shelf, so the loop never
+// shows a gap; the copies are hidden from screen readers and the keyboard.
+// With motion reduced (device setting or My Account) it does nothing, and the books
+// stay a plain shelf you can scroll along.
 (function () {
     'use strict';
 
@@ -14,73 +16,83 @@
 
     var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
         || document.documentElement.getAttribute('data-motion') === 'reduce';
-    var has3d = window.CSS && CSS.supports && CSS.supports('transform-style', 'preserve-3d');
-    if (reduced || !has3d) return;
+    if (reduced) return;
 
-    var ring = stage.querySelector('[data-shelf-ring]');
+    var track = stage.querySelector('[data-shelf-ring]');
     var controls = document.querySelector('[data-shelf-controls]');
-    var MIN_BOOKS = 12;
-    var SPEED = 0.005; // degrees per millisecond: a full turn in about 70 seconds
+    var originals = Array.prototype.slice.call(track.children);
+    var SPEED = 0.045; // pixels per millisecond: about 45px a second
 
-    // A short shelf is padded with plain books so the ring is never sparse. They carry
-    // no label and are hidden from screen readers.
-    var count = ring.children.length;
-    for (var i = count; i < MIN_BOOKS; i++) {
-        var blank = document.createElement('li');
-        blank.className = 'shelf-book shelf-book--blank shelf-book--c' + (i % 5) + ' shelf-book--h' + ((i * 7) % 3);
-        blank.setAttribute('aria-hidden', 'true');
-        ring.appendChild(blank);
+    stage.classList.add('is-rolling');
+
+    var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    var bookWidth = originals[0].offsetWidth + gap;
+    if (!originals[0].offsetWidth) return;
+
+    // Copies until the shelf is full with a book to spare at each end.
+    function fill() {
+        while (track.children.length * bookWidth < stage.offsetWidth + bookWidth * 3) {
+            originals.forEach(function (book) {
+                var copy = book.cloneNode(true);
+                copy.setAttribute('aria-hidden', 'true');
+                copy.classList.add('is-copy');
+                copy.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
+                track.appendChild(copy);
+            });
+        }
     }
-
-    var books = Array.prototype.slice.call(ring.children);
-    var step = 360 / books.length;
-    stage.classList.add('is-revolving');
-    var spine = books[0].offsetWidth || 60;
-    var radius = Math.max(110, Math.round((spine + 3) * books.length / (2 * Math.PI)));
-    stage.style.setProperty('--shelf-r', radius + 'px');
-    books.forEach(function (book, index) {
-        book.style.setProperty('--shelf-a', (index * step) + 'deg');
-    });
+    fill();
     if (controls) controls.hidden = false;
 
-    var turn = 0;
+    // `offset` is how far the track has slid left. A book that slides off one end is moved
+    // round to the other, so the books keep coming like a conveyor.
+    var offset = 0;
     var target = null;
     var hovering = false;
     var focused = false;
     var onScreen = true;
+    var running = false;
     var last = 0;
 
+    function shift(by) {
+        offset += by;
+        if (target !== null) target += by;
+    }
+
     function draw() {
-        ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + (-turn) + 'deg)';
-        books.forEach(function (book, index) {
-            var angle = (index * step - turn) * Math.PI / 180;
-            // 1 facing the room, 0 at the back: books further round are in shadow.
-            book.style.setProperty('--shelf-face', ((Math.cos(angle) + 1) / 2).toFixed(3));
-        });
+        while (offset >= track.firstElementChild.offsetWidth + gap) {
+            var first = track.firstElementChild;
+            shift(-(first.offsetWidth + gap));
+            track.appendChild(first);
+        }
+        while (offset < 0) {
+            var lastBook = track.lastElementChild;
+            track.insertBefore(lastBook, track.firstElementChild);
+            shift(lastBook.offsetWidth + gap);
+        }
+        track.style.transform = 'translateX(' + (-offset).toFixed(1) + 'px)';
     }
 
     function frame(now) {
         var dt = last ? Math.min(now - last, 64) : 0;
         last = now;
         if (target !== null) {
-            turn += (target - turn) * Math.min(1, dt / 120);
-            if (Math.abs(target - turn) < 0.05) {
-                turn = target;
+            offset += (target - offset) * Math.min(1, dt / 120);
+            if (Math.abs(target - offset) < 0.5) {
+                offset = target;
                 target = null;
             }
         } else if (!hovering && !focused) {
-            turn += dt * SPEED;
+            offset += dt * SPEED;
         }
         draw();
         if (onScreen && !document.hidden) {
             requestAnimationFrame(frame);
         } else {
-            last = 0;
             running = false;
         }
     }
 
-    var running = false;
     function start() {
         if (running || !onScreen || document.hidden) return;
         running = true;
@@ -88,20 +100,19 @@
         requestAnimationFrame(frame);
     }
 
-    // The nearest way round to a book, so a turn never spins the long way.
-    function bringToFront(index) {
-        var from = target === null ? turn : target;
-        var delta = ((index * step - from) % 360 + 540) % 360 - 180;
-        target = from + delta;
-        start();
-    }
-
     stage.addEventListener('pointerenter', function () { hovering = true; });
     stage.addEventListener('pointerleave', function () { hovering = false; });
+
+    // A focused book slides to the middle of the shelf. The stage never scrolls itself.
     stage.addEventListener('focusin', function (e) {
         focused = true;
+        stage.scrollLeft = 0;
         var book = e.target.closest('.shelf-book');
-        if (book) bringToFront(books.indexOf(book));
+        if (!book) return;
+        var box = book.getBoundingClientRect();
+        var middle = stage.getBoundingClientRect().left + stage.clientWidth / 2;
+        target = offset + (box.left + box.width / 2 - middle);
+        start();
     });
     stage.addEventListener('focusout', function (e) {
         if (!stage.contains(e.relatedTarget)) focused = false;
@@ -111,8 +122,8 @@
         controls.addEventListener('click', function (e) {
             var button = e.target.closest('[data-shelf-turn]');
             if (!button) return;
-            var from = target === null ? turn : target;
-            target = Math.round(from / step) * step + Number(button.getAttribute('data-shelf-turn')) * step;
+            var from = target === null ? offset : target;
+            target = from + Number(button.getAttribute('data-shelf-turn')) * bookWidth * 2;
             start();
         });
     }
@@ -124,6 +135,7 @@
         }).observe(stage);
     }
     document.addEventListener('visibilitychange', start);
+    window.addEventListener('resize', fill);
 
     draw();
     start();

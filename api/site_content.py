@@ -284,7 +284,7 @@ SECTIONS = (
         Field('stats_heading', 'text', 'Club numbers heading', 'The Voyage So Far', max=60, group='Sections',
               hint='Sits above the numbers while the ship sails past them.'),
         Field('show_shelf', 'toggle', 'Show the team bookshelf', True, group='Sections',
-              hint='A turning bookcase with a book for every robot team of every season.'),
+              hint='A shelf of books sliding across the page, one for every robot team of every season.'),
         Field('shelf_heading', 'text', 'Bookshelf heading', 'Every Crew So Far', max=60, group='Sections'),
         Field('show_gallery', 'toggle', 'Show the photo gallery', True, group='Sections'),
         Field('gallery_heading', 'text', 'Gallery heading', 'Team Gallery', max=60, group='Sections'),
