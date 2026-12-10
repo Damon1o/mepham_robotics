@@ -19,11 +19,11 @@
    ================================================================ */
 
 .al {
-    --al-ink: #1a1414;
+    --al-ink: var(--ink);
     --al-muted: #6b5f5f;
-    --al-paper: #ffffff;
-    --al-rule: rgba(128, 0, 0, 0.12);
-    --al-soft: #fbf6f6;
+    --al-paper: var(--paper-card);
+    --al-rule: rgba(31, 23, 18, 0.22);
+    --al-soft: #f8efdf;
     max-width: 1200px;
     margin: 0 auto;
     padding: 3rem 1.25rem 5rem;
@@ -144,7 +144,7 @@
 }
 
 .al-btn--gold:hover {
-    background: #fff;
+    background: var(--paper-card);
     color: var(--ink-on-gold);
 }
 
@@ -168,10 +168,10 @@
 
 .al-stats div {
     padding: 1.25rem 1.4rem;
-    border: 1px solid var(--al-rule);
-    border-radius: 18px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--al-paper);
-    box-shadow: 0 10px 24px rgba(80, 0, 0, 0.05);
+    box-shadow: var(--shadow-card);
 }
 
 .al-stats dt {
@@ -225,7 +225,7 @@
     gap: 0.45rem;
     min-height: 2.5rem;
     padding: 0.45rem 0.95rem;
-    border: 1.5px solid var(--al-rule);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--al-paper);
     color: var(--al-ink);
@@ -281,7 +281,7 @@
     gap: 0.5rem;
     width: min(100%, 320px);
     padding: 0 1rem;
-    border: 1.5px solid var(--al-rule);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--al-paper);
 }
@@ -332,7 +332,7 @@
     width: 100%;
     min-height: 2.6rem;
     padding: 0.5rem 2.6rem 0.5rem 1rem;
-    border: 1.5px solid var(--al-rule);
+    border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background-color: var(--al-paper);
     color: var(--al-ink);
@@ -345,7 +345,7 @@
 
 .al-form select {
     min-height: 2.75rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background-color: var(--al-soft);
 }
 
@@ -460,14 +460,14 @@
     padding: 1.25rem;
     border: 1px solid var(--al-rule);
     border-top: 4px solid var(--p);
-    border-radius: 18px;
+    border-radius: var(--r-md);
     background: var(--al-paper);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .al-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(80, 0, 0, 0.08);
+    box-shadow: var(--shadow-card);
 }
 
 .al-card-head {
@@ -597,8 +597,8 @@
 .al-none,
 .al-empty {
     padding: 2.5rem 1.5rem;
-    border: 1.5px dashed var(--al-rule);
-    border-radius: 18px;
+    border: var(--edge) dashed var(--card-line);
+    border-radius: var(--r-md);
     color: var(--al-muted);
     text-align: center;
 }
@@ -635,7 +635,7 @@
 .al-school-list li {
     padding: 0.55rem 1rem;
     border: 1px solid var(--al-rule);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--al-paper);
     font-weight: 600;
 }
@@ -662,7 +662,7 @@
     align-items: flex-start;
     gap: 0.75rem;
     padding: 2rem 2.25rem;
-    border-radius: 24px;
+    border-radius: var(--r-md);
 }
 
 .al-band h2 {
@@ -686,7 +686,7 @@
 .al-band--join {
     background: linear-gradient(135deg, #800000 0%, #5e0000 100%);
     color: #fff;
-    box-shadow: 0 18px 40px rgba(80, 0, 0, 0.18);
+    box-shadow: var(--shadow-card);
 }
 
 .al-band--join h2 {
@@ -727,7 +727,7 @@
     gap: 1rem;
     padding: 1.75rem;
     border: 1px solid var(--al-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: var(--al-paper);
 }
 
@@ -754,8 +754,8 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 0.6rem 0.85rem;
-    border: 1.5px solid var(--al-rule);
-    border-radius: 12px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     background: var(--al-soft);
     color: var(--al-ink);
     font: inherit;
@@ -805,7 +805,7 @@
 [data-theme="dark"] .al {
     --al-ink: #f1e9e9;
     --al-muted: #b3a5a5;
-    --al-paper: #1e1a1a;
+    --al-paper: var(--paper-card);
     --al-rule: rgba(255, 255, 255, 0.1);
     --al-soft: rgba(255, 255, 255, 0.05);
 }

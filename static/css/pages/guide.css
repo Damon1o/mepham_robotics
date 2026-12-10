@@ -18,11 +18,11 @@
    ================================================================ */
 
 .guide {
-    --guide-ink: #1a1414;
+    --guide-ink: var(--ink);
     --guide-muted: #6b5f5f;
-    --guide-paper: #ffffff;
-    --guide-rule: rgba(128, 0, 0, 0.12);
-    --guide-soft: #fbf6f6;
+    --guide-paper: var(--paper-card);
+    --guide-rule: rgba(31, 23, 18, 0.22);
+    --guide-soft: #f8efdf;
     --guide-done: #1f7a4d;
     --guide-done-soft: rgba(31, 122, 77, 0.1);
     max-width: 1200px;
@@ -54,7 +54,7 @@
     padding: 0.05em 0.45em;
     border: 1px solid var(--guide-rule);
     border-bottom-width: 3px;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     background: var(--guide-soft);
     font-family: var(--font-label);
     font-size: 0.8em;
@@ -132,10 +132,10 @@
 
 .guide-progress {
     padding: 1.25rem;
-    border-radius: 20px;
+    border-radius: var(--r-md);
     background: linear-gradient(150deg, var(--maroon-dark), #4d0000);
     color: #fff;
-    box-shadow: 0 12px 26px rgba(80, 0, 0, 0.18);
+    box-shadow: var(--shadow-card);
 }
 
 .guide-progress .guide-kicker {
@@ -151,6 +151,7 @@
 
 .guide-count b {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 2.4rem;
     line-height: 1;
     color: var(--accent-gold);
@@ -235,7 +236,7 @@
     align-items: center;
     gap: 0.7rem;
     padding: 0.5rem 0.6rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     color: var(--guide-ink);
     font-size: 0.95rem;
     text-decoration: none;
@@ -259,7 +260,7 @@
     place-items: center;
     width: 1.9rem;
     height: 1.9rem;
-    border: 1.5px solid var(--guide-rule);
+    border: var(--edge) solid var(--card-line);
     border-radius: 50%;
     background: var(--guide-paper);
 }
@@ -303,7 +304,7 @@
 .guide-intro {
     padding: 1.5rem;
     border: 1px dashed var(--guide-rule);
-    border-radius: 20px;
+    border-radius: var(--r-md);
 }
 
 .guide-intro-title {
@@ -347,7 +348,7 @@
     position: relative;
     padding: 1.75rem;
     border: 1px solid var(--guide-rule);
-    border-radius: 24px;
+    border-radius: var(--r-md);
     background: var(--guide-paper);
     scroll-margin-top: calc(var(--nav-height, 60px) + 1.5rem);
     transition: border-color var(--transition-base), box-shadow var(--transition-base);
@@ -370,7 +371,7 @@
     place-items: center;
     width: 3.25rem;
     height: 3.25rem;
-    border-radius: 16px;
+    border-radius: var(--r-md);
     background: linear-gradient(150deg, var(--maroon-dark), #4d0000);
     color: var(--accent-gold);
     box-shadow: var(--shadow-card);
@@ -445,7 +446,7 @@
     gap: 0.5rem 0.75rem;
     margin: 1.25rem 0 0;
     padding: 0.7rem 0.9rem;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: var(--guide-soft);
 }
 
@@ -488,8 +489,8 @@
 
 .guide-path span {
     padding: 0.15rem 0.6rem;
-    border: 1.5px solid var(--guide-rule);
-    border-radius: 8px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
     background: var(--guide-paper);
     font-size: 0.88rem;
     font-weight: 700;
@@ -523,7 +524,7 @@
     height: 1.8rem;
     border-radius: 50%;
     background: var(--guide-soft);
-    border: 1.5px solid var(--guide-rule);
+    border: var(--edge) solid var(--card-line);
     font-family: var(--font-label);
     font-size: 0.8rem;
     font-weight: 700;
@@ -568,7 +569,7 @@
 .guide-btn--try {
     background: var(--maroon-dark);
     color: #fff;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
+    box-shadow: 3px 3px 0 var(--ink);
 }
 
 .guide-btn--try:hover {
@@ -627,7 +628,7 @@
 
 .guide-finish {
     padding: 2rem 1.75rem;
-    border-radius: 24px;
+    border-radius: var(--r-md);
     background: var(--guide-soft);
     border: 1px solid var(--guide-rule);
     text-align: center;
@@ -641,7 +642,7 @@
     border-radius: 50%;
     background: var(--guide-paper);
     color: var(--guide-muted);
-    border: 1.5px dashed var(--guide-rule);
+    border: var(--edge) dashed var(--card-line);
 }
 
 .guide-finish-icon svg {
@@ -709,7 +710,7 @@
     max-width: 34rem;
     margin: 1.5rem auto 0;
     padding: 1.1rem 1.25rem;
-    border-radius: 16px;
+    border-radius: var(--r-md);
     background: var(--guide-paper);
     color: var(--guide-ink);
     text-align: left;
@@ -749,7 +750,7 @@
 [data-theme="dark"] .guide {
     --guide-ink: #f1e9e9;
     --guide-muted: #b3a5a5;
-    --guide-paper: #1e1a1a;
+    --guide-paper: var(--paper-card);
     --guide-rule: rgba(255, 255, 255, 0.1);
     --guide-soft: rgba(255, 255, 255, 0.05);
     --guide-done: #4cc38a;
@@ -855,13 +856,13 @@
 
     .guide-ch {
         padding: 1.25rem;
-        border-radius: 20px;
+        border-radius: var(--r-md);
     }
 
     .guide-ch-icon {
         width: 2.75rem;
         height: 2.75rem;
-        border-radius: 14px;
+        border-radius: var(--r-md);
     }
 
     .guide-ch-badge {

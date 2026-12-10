@@ -29,11 +29,11 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-dark);
-    background: #fff;
+    background: var(--paper-card);
     border: 3px solid var(--text-dark);
     border-radius: 999px;
     padding: 0.65rem 1.25rem;
-    box-shadow: 4px 4px 0px rgba(148, 69, 71, 0.2);
+    box-shadow: 4px 4px 0 var(--ink);
     cursor: pointer;
     white-space: nowrap;
     transition: var(--transition-base);
@@ -43,7 +43,7 @@
     background: var(--accent-gold);
     color: var(--ink-on-gold);
     transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0px rgba(148, 69, 71, 0.25);
+    box-shadow: 6px 6px 0 var(--ink);
 }
 
 .hub-tab[aria-selected='true'] {
@@ -111,9 +111,9 @@
     gap: 0.2rem;
     min-width: 0;
     padding: var(--spacing-md);
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     color: var(--text-dark);
     text-decoration: none;
@@ -152,6 +152,7 @@
 
 .hub-tile-value {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.8rem;
     font-weight: 700;
     line-height: 1.1;
@@ -170,7 +171,7 @@
 
 [data-theme='dark'] .hub-tab,
 [data-theme='dark'] .hub-tile {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
     color: #f1f1f1;
 }

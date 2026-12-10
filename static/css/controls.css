@@ -18,42 +18,42 @@
 
 /* 1. Tokens ================================================================= */
 :root {
-    --ctl-bg: #ffffff;
-    --ctl-surface: #faf7f5;
+    --ctl-bg: var(--paper-card);
+    --ctl-surface: #f8f0e1;
     --ctl-hover: #f8eded;
-    --ctl-line: #e6e0dc;
-    --ctl-border: #b3a9a4;
-    --ctl-text: #1f1b1a;
+    --ctl-line: #d9c9ae;
+    --ctl-border: var(--ink);
+    --ctl-text: var(--ink);
     --ctl-muted: #5c5451;
-    --ctl-accent: #800000;
-    --ctl-accent-ink: #800000;
+    --ctl-accent: #7f1420;
+    --ctl-accent-ink: #7f1420;
     --ctl-on-accent: #ffffff;
-    --ctl-gold: #ffd700;
+    --ctl-gold: #ffc72c;
     --ctl-gold-soft: #fff4c2;
     --ctl-ink-on-gold: #1a1a1a;
     --ctl-danger: #b3261e;
-    --ctl-shadow: 0 14px 34px rgba(50, 15, 15, 0.16), 0 2px 6px rgba(50, 15, 15, 0.08);
-    --ctl-radius: 12px;
-    --ctl-radius-sm: 8px;
+    --ctl-shadow: 5px 5px 0 var(--ink);
+    --ctl-radius: 7px;
+    --ctl-radius-sm: 4px;
     --ctl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ctl-drop-line: #9a6f00;
     --ctl-drop-veil: rgba(255, 244, 194, 0.7);
 }
 
 [data-theme="dark"] {
-    --ctl-bg: #1e1e1e;
-    --ctl-surface: #252222;
+    --ctl-bg: var(--paper-card);
+    --ctl-surface: #2b241e;
     --ctl-hover: #3a2425;
-    --ctl-line: #393434;
-    --ctl-border: #6a6260;
-    --ctl-text: #ece7e4;
+    --ctl-line: #4a3e33;
+    --ctl-border: #e8dcc6;
+    --ctl-text: #efe6d6;
     --ctl-muted: #b8aeaa;
     --ctl-accent: #9e2a2b;
     --ctl-accent-ink: #efbcbd;
     --ctl-on-accent: #ffffff;
     --ctl-gold-soft: #3a3310;
     --ctl-danger: #ff9b91;
-    --ctl-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+    --ctl-shadow: 5px 5px 0 #5e121c;
     --ctl-drop-line: #ffd700;
     --ctl-drop-veil: rgba(46, 40, 10, 0.75);
 }
@@ -875,7 +875,7 @@ html.ctl-dragging :is(.drop-zone, .file-drop, [data-drop]).is-over {
     height: 1.15rem;
     margin: 0;
     border: 2px solid var(--ctl-border);
-    border-radius: 5px;
+    border-radius: var(--r-sm);
     background: var(--ctl-bg);
     vertical-align: -0.2em;
     cursor: pointer;
@@ -964,7 +964,7 @@ html.ctl-dragging :is(.drop-zone, .file-drop, [data-drop]).is-over {
     border: 2px solid var(--ctl-accent);
     border-radius: 50%;
     background: var(--ctl-gold);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-sm);
     transition: transform 0.12s;
 }
 

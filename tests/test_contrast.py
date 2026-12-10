@@ -40,13 +40,13 @@ def test_text_on_gold_uses_the_fixed_ink(path):
 
 def test_ink_on_gold_token_is_defined_once():
     styles = (CSS / 'styles.css').read_text(encoding='utf-8')
-    assert styles.count('--ink-on-gold: #1a1a1a') == 1
+    assert styles.count('--ink-on-gold: #1f1712') == 1
 
 
 def test_admin_has_a_dark_theme():
     admin = (CSS / 'admin.css').read_text(encoding='utf-8')
     assert '[data-theme="dark"] .admin-card' in admin
-    assert '--admin-card-bg: #1e1e1e' in admin
+    assert admin.count('--admin-card-bg: var(--paper-card)') == 2
 
 
 def test_contact_stylesheet_has_no_duplicated_block():

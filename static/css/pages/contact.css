@@ -116,6 +116,7 @@
     margin: 0;
     text-align: left;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(2rem, 4vw, 3rem);
     line-height: 1.05;
     letter-spacing: -1.5px;
@@ -206,8 +207,8 @@
     height: 100%;
     padding: 1rem 1.1rem;
     border: 1px solid var(--rule, rgba(20, 16, 15, 0.14));
-    border-radius: 14px;
-    background: #fff;
+    border-radius: var(--r-md);
+    background: var(--paper-card);
     cursor: pointer;
     transition: all var(--transition-fast);
 }
@@ -382,6 +383,7 @@
     background: var(--maroon-dark);
     color: #fff;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.05rem;
     font-weight: 700;
     cursor: pointer;
@@ -429,7 +431,7 @@
     display: none;
     margin-top: 1.75rem;
     padding: 1rem 1.35rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     border-left: 4px solid;
     font-size: 0.95rem;
 }
@@ -499,7 +501,7 @@
     width: 38px;
     height: 38px;
     border: 1px solid var(--rule, rgba(20, 16, 15, 0.14));
-    border-radius: 10px;
+    border-radius: var(--r-md);
     color: var(--maroon-dark);
     transition: all var(--transition-fast);
 }
@@ -521,7 +523,7 @@
 
 .find-us {
     padding: 6rem 4rem;
-    background: #fff;
+    background: var(--paper-card);
     border-top: 1px solid var(--rule, rgba(20, 16, 15, 0.14));
 }
 
@@ -565,7 +567,7 @@
 }
 
 .find-us-map {
-    border-radius: 18px;
+    border-radius: var(--r-md);
     overflow: hidden;
     background: #f1efed;
 }
@@ -616,6 +618,7 @@
     background: var(--maroon-dark);
     color: #fff;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-weight: 700;
     cursor: pointer;
     transition: background var(--transition-fast);
@@ -733,6 +736,7 @@
 .closing-band p {
     margin: 0;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 

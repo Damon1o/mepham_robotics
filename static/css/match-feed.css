@@ -2,7 +2,7 @@
    Shared by the achievements page and team pages. */
 
 :root {
-    --mf-surface: #fff;
+    --mf-surface: var(--paper-card);
     --mf-ink: #1a1a1a;
     --mf-muted: #5c5c5c;
     --mf-line: #1a1a1a;
@@ -21,10 +21,10 @@
 }
 
 [data-theme="dark"] {
-    --mf-surface: #1e1e1e;
+    --mf-surface: var(--paper-card);
     --mf-ink: #f1f1f1;
     --mf-muted: #bbb;
-    --mf-line: #444;
+    --mf-line: #e8dcc6;
     --mf-track: rgba(255, 255, 255, 0.08);
     --mf-shadow: var(--shadow-card);
     --mf-heading: #e8b4b5;
@@ -64,8 +64,8 @@
     text-align: center;
     color: var(--mf-muted);
     background: var(--mf-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--mf-shadow);
 }
 
@@ -90,8 +90,8 @@
     padding: var(--spacing-md);
     color: var(--mf-ink);
     background: var(--mf-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--mf-shadow);
     transition: opacity var(--transition-base);
 }
@@ -110,6 +110,7 @@
 .mf-team-number {
     display: block;
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.6rem;
     font-weight: 700;
     line-height: 1.1;
@@ -136,7 +137,7 @@ a.mf-team-number:hover {
     height: 2.25rem;
     color: var(--mf-ink);
     border: 2px solid var(--mf-line);
-    border-radius: 10px;
+    border-radius: var(--r-md);
 }
 
 .mf-team-re:hover {
@@ -209,7 +210,7 @@ a.mf-team-number:hover {
     padding: 0.45rem 0.3rem;
     text-align: center;
     background: var(--mf-row);
-    border-radius: 10px;
+    border-radius: var(--r-md);
 }
 
 .mf-stats dt {
@@ -330,8 +331,8 @@ a.mf-team-number:hover {
 
 .mf-event {
     background: var(--mf-surface);
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--mf-shadow);
     overflow: hidden;
 }
@@ -369,7 +370,7 @@ a.mf-team-number:hover {
     color: var(--ink-on-gold);
     background: var(--accent-gold);
     border: 2px solid var(--mf-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
 }
 
 .mf-date b {
@@ -385,6 +386,7 @@ a.mf-team-number:hover {
 
 .mf-event-name {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.1rem;
     line-height: 1.25;
     transition: color var(--transition-base);
@@ -441,7 +443,7 @@ a.mf-team-number:hover {
 .mf-table-wrap {
     overflow-x: auto;
     border: 2px solid var(--mf-line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
 }
 
 .mf-table {
@@ -499,7 +501,7 @@ a.mf-team-number:hover {
     background: var(--mf-row);
     border: 2px solid transparent;
     border-left: 6px solid var(--mf-tie);
-    border-radius: 12px;
+    border-radius: var(--r-md);
 }
 
 .mf-match.is-elim {
@@ -566,7 +568,7 @@ a.mf-team-number:hover {
     gap: 0.6rem;
     min-width: 0;
     padding: 0.4rem 0.6rem;
-    border-radius: 10px;
+    border-radius: var(--r-md);
 }
 
 .mf-side.is-red {
@@ -626,6 +628,7 @@ a.mf-team-number:hover {
 
 .mf-score {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.3rem;
 }
 

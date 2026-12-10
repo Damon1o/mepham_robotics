@@ -1,5 +1,5 @@
 """Finding things as an admin: the search index behind Ctrl+K, the deep links it hands out,
-"Edit This Page", and the site editor's one-section-at-a-time menu."""
+and Site settings' one-page-at-a-time menu."""
 import datetime as dt
 import pathlib
 
@@ -50,8 +50,9 @@ def test_admin_pages_point_the_search_box_at_the_index(admin):
 def test_every_setting_is_listed_with_a_link_to_itself(admin):
     found = items(admin)
     urls = {i['url'] for i in found if i['kind'] == 'Setting'}
+    for page in site_content.PAGES:
+        assert any(i['kind'] == 'Settings' and i['url'] == f'/admin/site#{page.key}' for i in found), page.key
     for section in site_content.SECTIONS:
-        assert any(i['kind'] == 'Settings' and i['url'] == f'/admin/site#{section.key}' for i in found), section.key
         for field in section.fields:
             key = f'{section.key}.{field.key}'
             expected = '/admin#events?at=siteEditor' if key in app_module.FUNDRAISER_LIST_KEYS else f'/admin/site#{key}'
@@ -107,19 +108,12 @@ def test_tabs_actions_people_teams_events_and_sponsors(admin, db, make_user):
         assert set(item) == {'kind', 'title', 'url', 'desc', 'keywords', 'members'} and item['members'] is True
 
 
-# --- "Edit This Page" ----------------------------------------------------------------------------
+# --- No "Edit This Page" in the menu --------------------------------------------------------------
 
-@pytest.mark.parametrize('path,anchor', [('/', 'home'), ('/about', 'about'), ('/donate', 'donate'),
-                                          ('/contact', 'contact'), ('/events', 'events')])
-def test_admins_get_an_edit_link_on_pages_the_editor_covers(admin, path, anchor):
+@pytest.mark.parametrize('path', ['/', '/about', '/donate', '/contact', '/events'])
+def test_the_menu_has_no_edit_this_page_link(admin, path):
     page = admin.get(path).get_data(as_text=True)
-    assert f'href="/admin/site#{anchor}"' in page and 'Edit This Page' in page
-
-
-def test_no_edit_link_for_visitors_or_on_pages_without_settings(client, admin):
-    assert 'Edit This Page' not in admin.get('/privacy').get_data(as_text=True)
-    admin.post('/logout')
-    assert 'Edit This Page' not in client.get('/about').get_data(as_text=True)
+    assert 'Edit This Page' not in page and 'href="/admin/site#' not in page
 
 
 # --- The pages that use it -------------------------------------------------------------------
@@ -139,17 +133,17 @@ def test_dashboard_reads_what_to_do_from_the_address():
         assert f"'{box}'" in source and f'id="{box}"' in templates, box
 
 
-def test_site_editor_shows_one_section_at_a_time(admin):
+def test_site_settings_show_one_page_at_a_time(admin):
     page = admin.get('/admin/site').get_data(as_text=True)
     assert 'settings-layout is-paged' in page and 'data-only-changed' in page
-    order = site_content.GROUPED_SECTIONS
+    order = site_content.GROUPED_PAGES
     assert page.count('class="settings-pager"') == len(order)
     first, last = order[0], order[-1]
     assert f'class="settings-pager-next" href="#{order[1].key}"' in page
     assert f'class="settings-pager-prev" href="#{order[-2].key}"' in page
     assert f'class="settings-pager-prev" href="#{last.key}"' not in page
     assert f'class="settings-pager-next" href="#{first.key}"' not in page
-    # The first section leads back to the start page, which opens the editor.
+    # The first page leads back to the page list, which opens the editor.
     assert 'class="settings-pager-prev" href="#start"' in page and 'id="start"' in page
     source = (ROOT / 'static/js/site-editor.js').read_text(encoding='utf-8')
     assert "addEventListener('hashchange'" in source and 'is-found' in source

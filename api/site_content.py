@@ -273,24 +273,24 @@ SECTIONS = (
         Field('events_heading', 'text', 'Events heading', 'Upcoming Events', max=60, group='Countdown & events'),
         Field('events_empty', 'text', 'When there are no events',
               'Nothing on the calendar yet.', max=160, group='Countdown & events'),
-        Field('show_latest', 'toggle', 'Show "Latest from the club"', True, group='Sections',
+        Field('show_latest', 'toggle', 'Show "Latest from the club"', True, group='Latest from the club',
               hint='Cards for the last competition, awards, the newest alumni and the last fundraiser, '
                    'built from the rest of the site. Hidden when fewer than two have anything to show.'),
-        Field('latest_heading', 'text', 'Latest heading', 'Latest from the Club', max=60, group='Sections'),
-        Field('show_live', 'toggle', 'Show live match results during competitions', True, group='Sections',
+        Field('latest_heading', 'text', 'Latest heading', 'Latest from the Club', max=60, group='Latest from the club'),
+        Field('show_live', 'toggle', 'Show live match results during competitions', True, group='Live match results',
               hint='Only while a competition on the calendar is happening, and only with a RobotEvents key.'),
-        Field('show_stats', 'toggle', 'Show the club numbers', True, group='Sections',
+        Field('show_stats', 'toggle', 'Show the club numbers', True, group='Club numbers',
               hint='The numbers themselves are set on the dashboard.', hint_link=('Overview', 'overview')),
-        Field('stats_heading', 'text', 'Club numbers heading', 'The Voyage So Far', max=60, group='Sections',
+        Field('stats_heading', 'text', 'Club numbers heading', 'The Voyage So Far', max=60, group='Club numbers',
               hint='Sits above the numbers while the ship sails past them.'),
-        Field('show_gallery', 'toggle', 'Show the photo gallery', True, group='Sections'),
-        Field('gallery_heading', 'text', 'Gallery heading', 'Team Gallery', max=60, group='Sections'),
-        Field('show_donate', 'toggle', 'Show the donation band', True, group='Sections'),
-        Field('donate_heading', 'text', 'Donation heading', 'Want to Support Us?', max=60, group='Sections'),
+        Field('show_gallery', 'toggle', 'Show the photo gallery', True, group='Photo gallery'),
+        Field('gallery_heading', 'text', 'Gallery heading', 'Team Gallery', max=60, group='Photo gallery'),
+        Field('show_donate', 'toggle', 'Show the donation band', True, group='Donation band'),
+        Field('donate_heading', 'text', 'Donation heading', 'Want to Support Us?', max=60, group='Donation band'),
         Field('donate_body', 'textarea', 'Donation text',
               'Your donation pays for competition registration, new parts, and travel to events.',
-              max=300, group='Sections'),
-        Field('donate_button', 'text', 'Donation button', 'Donate Now', max=24, group='Sections'),
+              max=300, group='Donation band'),
+        Field('donate_button', 'text', 'Donation button', 'Donate Now', max=24, group='Donation band'),
         Field('meta_description', 'textarea', 'Search description',
               '{club_name} (VEX Team {team_number}): student robotics in {town}, Long Island, NY. We build, code '
               'and compete in VEX V5 Robotics.', max=200, group='Search & sharing'),
@@ -725,14 +725,123 @@ SECTIONS = (
 SECTION_MAP = {s.key: s for s in SECTIONS}
 
 
-# How the site editor's menu and start page sort the sections. Every section is in one group.
-SECTION_GROUPS = (
+# --- Pages: how the site settings are laid out ------------------------------------
+#
+# The settings editor works a page at a time: pick a page and its settings show in the
+# order they appear on it, one block per part of the page, beside a preview of the page.
+# A block gathers settings by 'section' (all of it) or 'section:Group' (one group).
+# `find` is the CSS selector of that part on the page, so the preview can scroll to it:
+# 'top' is the top of the page and None means nothing to show (like search text).
+
+class Block:
+    def __init__(self, title, parts, find=None):
+        self.title, self.parts, self.find = title, parts, find
+
+    def fields(self):
+        """[(section, field)] in order."""
+        found = []
+        for part in self.parts:
+            # 'section:' (nothing after the colon) is the section's settings that have no group.
+            section_key, colon, group = part.partition(':')
+            section = SECTION_MAP[section_key]
+            found += [(section, f) for f in section.fields if not colon or f.group == (group or None)]
+        return found
+
+
+class Page:
+    def __init__(self, key, title, icon, blurb, blocks, *, preview='index'):
+        self.key, self.title, self.icon, self.blurb, self.blocks = key, title, icon, blurb, blocks
+        # The endpoint the preview shows; 'team' is a team page, None shows none.
+        self.preview = preview
+
+    def keys(self):
+        return [f'{section.key}.{field.key}' for block in self.blocks for section, field in block.fields()]
+
+
+def _by_group(section_key, finds=None, *, only=None):
+    """A block per group of a section: in the section's order, or in the order `only` names them."""
+    finds, section, groups = finds or {}, SECTION_MAP[section_key], []
+    for field in section.fields:
+        if field.group not in groups:
+            groups.append(field.group)
+    if only is not None:
+        assert set(only) <= set(groups), only
+        groups = list(only)
+    return tuple(Block(g or section.title, (f'{section_key}:{g or ""}',),
+                       finds.get(g, 'top' if g == 'Top of the page' else None)) for g in groups)
+
+
+def _whole(section_key, find=None):
+    section = SECTION_MAP[section_key]
+    return Page(section_key, section.title, section.icon, section.blurb,
+                tuple(Block(b.title, b.parts, find) for b in _by_group(section_key)))
+
+
+PAGES = (
+    Page('home', 'Homepage', 'house', 'Hero, countdown, every section', (
+        Block('Top of the page', ('home:Top of the page',), 'top'),
+        Block('Countdown & events', ('home:Countdown & events',), '.countdown-section'),
+        Block('Live match results', ('home:Live match results',), '.live-ticker'),
+        Block('Latest from the club', ('home:Latest from the club',), '.latest-section'),
+        Block('Fundraisers', ('fundraisers:Homepage section', 'fundraisers:Fundraisers', 'fundraisers:Who can edit'),
+              '.fundraisers-section'),
+        Block('Club numbers', ('home:Club numbers',), '.voyage'),
+        Block('Photo gallery', ('home:Photo gallery', 'gallery'), '.photo-carousel-section'),
+        Block('Donation band', ('home:Donation band',), '.donation-cta'),
+        Block('Search & sharing', ('home:Search & sharing',)),
+    ), preview='index'),
+    Page('about', 'About', 'info', 'Story, values, sub-teams', _by_group('about', {
+        'Who we are': '#about', 'Values': '.about-values', 'Sub-teams': '#subteams', 'Culture': '.about-culture'}),
+         preview='about'),
+    Page('achievements', 'Achievements', 'trophy', 'Honors, competition log, live results', _by_group('achievements', {
+        'Headline honors': '.ach-featured', 'Honor roll': '#awards', 'Awards by team': '.ach-teams',
+        'Competition log': '#history', 'Live results': '.ach-live'}), preview='achievements'),
+    Page('events', 'Events', 'calendar-days', 'Calendar, coming up, invite us', _by_group('events', {
+        'Calendar': '#calendar', 'Coming up': '.ev-list', 'Invite us': '.ev-invite'}), preview='events_page'),
+    Page('donate', 'Donate', 'heart-handshake', 'Givebutter, levels, impact, sponsors', (
+        *_by_group('donate', {'Online donations': '#donate', 'Your impact': '.dn-impact'},
+                   only=('Top of the page', 'Online donations', 'Your impact')),
+        Block('Past fundraisers', ('fundraisers:Past fundraisers',), '#track-record'),
+        *_by_group('donate', {'Where the money goes': '#spending', 'Sponsorship levels': '#levels',
+                              'Sponsors': '#sponsor'},
+                   only=('Where the money goes', 'Sponsorship levels', 'Sponsors', 'Search & sharing')),
+    ), preview='donate'),
+    Page('contact', 'Contact', 'mail', 'Form, find us, questions', _by_group('contact', {
+        'Message form': '#contact', '"Future member" option': '#contact', '"Sponsor" option': '#contact',
+        '"Everyone else" option': '#contact', 'Find us': '#find-us', 'Questions': '.faq-section'}),
+         preview='contact'),
+    Page('alumni', 'Alumni', 'graduation-cap', 'Where they went, ask an alum', (
+        *_by_group('alumni', {'Introduction': '.al-intro', 'Alumni': '.al-wall'},
+                   only=('Top of the page', 'Introduction', 'Alumni')),
+        *_by_group('alumni', {'Join and give': '.al-bands', 'Ask an alum': '#ask', 'Send an update': '#update'},
+                   only=('Join and give', 'Ask an alum', 'Send an update', 'Search & sharing')),
+    ), preview='alumni'),
+    Page('teams', 'Team pages', 'bot', 'Layout, match results, the "Interested?" band', _by_group('teams'),
+         preview='team'),
+    Page('people', 'Member pages', 'id-card', 'Public member pages', _by_group('people'), preview=None),
+    Page('resources', 'Member Hub', 'library', 'Sign-in, sign-ups, the library', _by_group('resources', {
+        'This week': '#hub-week-title', 'Sign-in & sign-ups': '#attendance', 'Library': '#hub-library',
+        'Tools': '#drivetrain'}), preview='resources'),
+    _whole('general'),
+    _whole('meeting'),
+    _whole('social', 'footer'),
+    _whole('announcement', '.site-announcement'),
+    _whole('construction'),
+    _whole('footer', 'footer'),
+    _whole('assistant'),
+)
+PAGE_MAP = {p.key: p for p in PAGES}
+
+# How the editor's menu and start page sort the pages. Every page is in one group.
+PAGE_GROUPS = (
+    ('Pages', 'What visitors see', ('home', 'about', 'achievements', 'events', 'donate', 'contact', 'alumni',
+                                    'teams', 'people')),
+    ('Members', 'Signed-in members only', ('resources',)),
     ('Whole site', 'Shows on every page', ('general', 'meeting', 'social', 'announcement', 'construction',
                                            'footer', 'assistant')),
-    ('Pages', 'One public page each', ('home', 'about', 'achievements', 'events', 'donate', 'contact',
-                                      'alumni', 'teams', 'people', 'gallery')),
-    ('Members & fundraising', 'The Member Hub and money', ('resources', 'fundraisers')),
 )
+# Which page each setting is on: {'section.field': page key}.
+PAGE_OF = {key: page.key for page in PAGES for key in page.keys()}
 
 # The editor's start page offers these: (icon, what it does, section.field it opens).
 COMMON_JOBS = (
@@ -774,8 +883,8 @@ def _dependents():
 
 NOT_DEPENDENT = {'fundraisers.max_shown', 'donate.sponsors_heading', 'donate.sponsors_empty'}
 DEPENDS = _dependents()
-# Every section in the order the editor's menu lists them.
-GROUPED_SECTIONS = tuple(SECTION_MAP[key] for _title, _note, keys in SECTION_GROUPS for key in keys)
+# Every page in the order the editor's menu lists them.
+GROUPED_PAGES = tuple(PAGE_MAP[key] for _title, _note, keys in PAGE_GROUPS for key in keys)
 
 
 def field_for(key):

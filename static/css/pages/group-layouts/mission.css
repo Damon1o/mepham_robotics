@@ -25,9 +25,9 @@
     display: flex;
     gap: var(--spacing-sm);
     align-items: flex-start;
-    background: #fff;
-    border: 1px solid var(--card-line);
-    border-radius: 16px;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -60,6 +60,7 @@
 
 .gm-goal h3 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.3rem;
     line-height: 1.2;
     color: var(--text-dark);
@@ -106,6 +107,7 @@
 
 .gm-person h3 {
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
     font-size: 1.2rem;
     color: var(--maroon-dark);
     margin: 0;
@@ -129,7 +131,7 @@
 }
 
 [data-theme="dark"] .gm-goal {
-    background: #1e1e1e;
+    background: var(--paper-card);
     border-color: #444;
 }
 
