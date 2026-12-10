@@ -602,6 +602,271 @@
     display: none;
 }
 
+/* --- Lists shown as cards, edited in a dialog ------------------------------------------ */
+/* Long entries (fundraisers, alumni) are one line each: photo, name, the facts that tell
+   them apart, and their flags. The whole card opens the entry. */
+.setting-row:has(.list-row--card) .list-editor {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
+.list-row--card {
+    align-items: center;
+    padding: 0.4rem 0.4rem 0.4rem 0.45rem;
+    background: var(--admin-card-bg);
+}
+
+.list-card {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.4rem 0.25rem 0.25rem;
+    border: 0;
+    border-radius: var(--admin-radius-sm);
+    background: none;
+    color: var(--admin-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.list-card:hover {
+    background: var(--admin-surface-hover);
+}
+
+.list-card:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+.list-card-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 3rem;
+    overflow: hidden;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface);
+    color: var(--admin-muted);
+}
+
+.list-card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.list-card-thumb.has-photo i,
+.list-card-thumb.has-photo svg {
+    display: none;
+}
+
+.list-card-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.list-card-title {
+    overflow: hidden;
+    font-size: 0.95rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.list-card-title.is-empty {
+    color: var(--admin-muted);
+    font-style: italic;
+}
+
+.list-card-meta {
+    overflow: hidden;
+    color: var(--admin-muted);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.list-card-meta:empty {
+    display: none;
+}
+
+.list-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.list-card-chips:empty {
+    display: none;
+}
+
+.list-card-chip {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.list-card-chip--warn {
+    background: var(--admin-info-soft);
+    color: var(--admin-info);
+}
+
+.list-card-chip--muted {
+    background: var(--admin-surface);
+    color: var(--admin-muted);
+    box-shadow: inset 0 0 0 1px var(--admin-line);
+}
+
+.list-card-chip--gold {
+    background: var(--admin-gold-soft);
+    color: var(--admin-warn);
+}
+
+.list-card-edit {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--admin-accent-ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.list-card-edit svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+/* The dialog: a header with the entry's name, the fields, and Done. It has no padding of
+   its own, so a click that lands on the dialog itself is a click on the backdrop. */
+.list-dialog {
+    width: min(44rem, calc(100vw - 2rem));
+    max-height: min(52rem, calc(100dvh - 2rem));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--admin-line-strong);
+    border-radius: var(--admin-radius);
+    background: var(--admin-card-bg);
+    color: var(--admin-text);
+    box-shadow: var(--admin-shadow-lift);
+}
+
+.list-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: list-dialog-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.list-dialog::backdrop {
+    background: rgba(20, 12, 10, 0.5);
+}
+
+@keyframes list-dialog-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.list-dialog-head,
+.list-dialog-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+}
+
+.list-dialog-head {
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.list-dialog-head h3 {
+    overflow: hidden;
+    margin: 0;
+    font-size: 1.1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.list-dialog-foot {
+    border-top: 1px solid var(--admin-line);
+    background: var(--admin-surface);
+}
+
+.list-dialog-foot small {
+    color: var(--admin-muted);
+}
+
+.list-dialog-body {
+    overflow-y: auto;
+    padding: 1rem 1.1rem 1.2rem;
+    overscroll-behavior: contain;
+}
+
+/* Inside the dialog the fields have room: two to a line, labels in sentence case. */
+.list-dialog .list-row-fields {
+    gap: 0.9rem 1rem;
+}
+
+.list-dialog .list-cell {
+    flex: 1 1 15rem;
+    gap: 0.3rem;
+}
+
+.list-dialog .list-cell--textarea,
+.list-dialog .list-cell--rich,
+.list-dialog .list-cell--image {
+    flex-basis: 100%;
+}
+
+.list-dialog .list-cell--toggle {
+    flex: 1 1 10rem;
+}
+
+.list-dialog .list-cell-label {
+    color: var(--admin-text);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.list-dialog .list-cell .site-image-preview {
+    width: 10rem;
+    height: 6.5rem;
+}
+
+@media (max-width: 560px) {
+    .list-dialog {
+        width: 100vw;
+        max-width: 100vw;
+        max-height: 100dvh;
+        height: 100dvh;
+        border-radius: 0;
+    }
+
+    .list-card-edit span,
+    .list-card-chips {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .list-dialog[open] {
+        animation: none;
+    }
+}
+
 /* --- Earlier versions ---------------------------------------------------------------- */
 .site-editor .setting-control {
     position: relative;

@@ -139,6 +139,7 @@
         if (chip && 'drafted' in data) chip.hidden = !data.drafted;
         if ('draft_count' in data) showDraftCount(data.draft_count);
         row.dataset.saved = JSON.stringify(data.value);
+        if (row.dataset.kind === 'list') refreshCards(row);
         if (data.warning) toast(data.warning, 'warning');
     }
 
@@ -285,6 +286,135 @@
         return item;
     }
 
+
+    // --- Lists shown as cards ---------------------------------------------------------
+    // A long entry (a fundraiser, an alumnus) is a one-line card; its fields open in a
+    // dialog. The card is redrawn from the fields, so it always matches what is saved.
+
+    const money = n => `$${Number(n).toLocaleString()}`;
+
+    function cellValue(item, key) {
+        const control = item.querySelector(`[data-item="${key}"]`);
+        return control ? itemValue(control) : null;
+    }
+
+    function shortDate(value) {
+        if (!value) return '';
+        const date = new Date(value.length === 10 ? `${value}T12:00` : value);
+        if (Number.isNaN(date.getTime())) return '';
+        return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function refreshCard(item) {
+        if (!item.classList.contains('list-row--card')) return;
+        const title = item.querySelector('[data-card-title]');
+        const name = item.querySelector('.list-cell--text [data-item]');
+        title.textContent = (name && name.value.trim()) || 'Untitled entry';
+        title.classList.toggle('is-empty', !(name && name.value.trim()));
+
+        const meta = [];
+        const when = shortDate(cellValue(item, 'starts') || cellValue(item, 'date'));
+        if (when) meta.push(when);
+        const year = cellValue(item, 'class_year');
+        if (year) meta.push(`Class of ${year}`);
+        const raised = cellValue(item, 'raised');
+        const goal = cellValue(item, 'goal');
+        if (raised !== null && raised !== undefined) meta.push(`${money(raised)} raised${goal ? ` of ${money(goal)}` : ''}`);
+        else if (goal) meta.push(`Goal ${money(goal)}`);
+        const place = cellValue(item, 'location') || cellValue(item, 'school');
+        if (place) meta.push(place);
+        if (!meta.length) {
+            const text = item.querySelector('.list-cell--textarea [data-item]');
+            if (text && text.value.trim()) meta.push(text.value.trim().slice(0, 90) + (text.value.trim().length > 90 ? '…' : ''));
+        }
+        item.querySelector('[data-card-meta]').textContent = meta.join(' · ');
+
+        const chips = item.querySelector('[data-card-chips]');
+        chips.replaceChildren();
+        const chip = (text, tone) => {
+            const span = document.createElement('span');
+            span.className = `list-card-chip list-card-chip--${tone}`;
+            span.textContent = text;
+            chips.append(span);
+        };
+        if (item.classList.contains('is-incomplete')) chip('Unfinished', 'warn');
+        if (cellValue(item, 'hidden') === true) chip('Draft', 'muted');
+        if (cellValue(item, 'featured') === true) chip('Pinned', 'gold');
+        if (cellValue(item, 'mentor') === true) chip('Mentor', 'gold');
+
+        const preview = item.querySelector('.site-image-preview');
+        const img = item.querySelector('[data-card-img]');
+        const src = preview && !preview.hidden ? preview.getAttribute('src') : '';
+        img.hidden = !src;
+        if (src) img.src = src;
+        else img.removeAttribute('src');
+        item.querySelector('.list-card-thumb').classList.toggle('has-photo', Boolean(src));
+
+        const heading = item.querySelector('[data-dialog-title]');
+        if (heading) heading.textContent = title.classList.contains('is-empty') ? 'New entry' : title.textContent;
+    }
+
+    function refreshCards(row) {
+        row.querySelectorAll('.list-row--card').forEach(refreshCard);
+    }
+
+    function openEntry(item) {
+        const dialog = item.querySelector('.list-dialog');
+        if (!dialog || dialog.open) return;
+        dialog.showModal();
+        const first = dialog.querySelector('.list-dialog-body input:not([type="file"]), .list-dialog-body textarea, .list-dialog-body select');
+        if (first) first.focus();
+    }
+
+    function entryEmpty(item) {
+        return Array.from(item.querySelectorAll('[data-item]')).every(control => {
+            const value = itemValue(control);
+            return value === null || value === false || String(value).trim() === '';
+        });
+    }
+
+    root.querySelectorAll('.list-dialog').forEach(watchDialog);
+
+    function watchDialog(dialog) {
+        const item = dialog.closest('[data-row]');
+        // Escape first closes an open dropdown or date picker inside, not the whole dialog.
+        dialog.addEventListener('cancel', e => {
+            if (dialog.querySelector('.ctl-pop')) e.preventDefault();
+        });
+        // A click on the dimmed backdrop lands on the dialog itself.
+        dialog.addEventListener('click', e => {
+            if (e.target === dialog) dialog.close();
+        });
+        dialog.addEventListener('close', () => {
+            const row = item.closest('.setting-row');
+            if (!row) return;
+            // A new entry closed before anything was typed is dropped, not left behind.
+            if (entryEmpty(item)) {
+                item.remove();
+                refreshListButtons(row);
+                listComplete(row);
+                scheduleList(row, 100);
+                return;
+            }
+            refreshCard(item);
+            scheduleList(row, 0);
+        });
+    }
+
+    root.querySelectorAll('.setting-row[data-kind="list"]').forEach(row => {
+        listComplete(row);
+        refreshCards(row);
+    });
+
+    root.addEventListener('input', e => {
+        const item = e.target.closest('.list-row--card');
+        if (item) refreshCard(item);
+    });
+    root.addEventListener('change', e => {
+        const item = e.target.closest('.list-row--card');
+        if (item) refreshCard(item);
+    });
+
     root.addEventListener('click', e => {
         const button = e.target.closest('[data-action]');
         if (!button) return;
@@ -292,8 +422,19 @@
         const action = button.dataset.action;
 
         if (action === 'row-add') {
-            addRow(row).querySelector('input:not([type="file"]), textarea, select')?.focus();
+            const item = addRow(row);
             // Saved once something is typed; an empty new row would fail validation.
+            if (item.classList.contains('list-row--card')) {
+                watchDialog(item.querySelector('.list-dialog'));
+                refreshCard(item);
+                openEntry(item);
+            } else {
+                item.querySelector('input:not([type="file"]), textarea, select')?.focus();
+            }
+        } else if (action === 'row-open') {
+            openEntry(button.closest('[data-row]'));
+        } else if (action === 'row-close') {
+            button.closest('dialog').close();
         } else if (action === 'row-remove') {
             Fuse.arm(button, {
                 label: 'Removing this entry',

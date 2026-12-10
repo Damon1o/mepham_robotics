@@ -81,19 +81,50 @@
 {%- endif -%}
 {%- endmacro %}
 
+{#- Lists with many fields per entry (fundraisers, alumni…) show each entry as a short card;
+    its fields open in a dialog. The fields stay inside the row, so saving reads them the same
+    way. Short lists keep their fields inline. -#}
 {% macro list_row(field, row, section_key, index) -%}
-<li class="list-row" data-row>
+{%- set as_card = field.items|length >= 5 -%}
+{%- set row_id = 'c-' ~ section_key ~ '-' ~ field.key ~ '-' ~ index -%}
+{%- set fields -%}
     <div class="list-row-fields">
         {% for item in field.items %}
         <div class="list-cell list-cell--{{ item.kind }} list-cell--{{ item.key }}"{% if item.required %} data-required{% endif %}>
             <span class="list-cell-label">{{ item.label }}{% if item.required %} <span class="required-mark" aria-hidden="true">*</span>{% endif %}</span>
-            {{ control(item, row.get(item.key, item.default), 'c-' ~ section_key ~ '-' ~ field.key ~ '-' ~ index ~ '-' ~ item.key, in_list=True) }}
+            {{ control(item, row.get(item.key, item.default), row_id ~ '-' ~ item.key, in_list=True) }}
         </div>
         {% endfor %}
         {% if field.items|selectattr('required')|list %}
         <p class="list-row-note" data-incomplete-note hidden>Fill in the fields marked * to save this entry.</p>
         {% endif %}
     </div>
+{%- endset -%}
+<li class="list-row{% if as_card %} list-row--card{% endif %}" data-row>
+    {% if as_card %}
+    <button type="button" class="list-card" data-action="row-open" aria-haspopup="dialog">
+        <span class="list-card-thumb" aria-hidden="true"><img alt="" hidden data-card-img><i data-lucide="{{ 'image' if field.items|selectattr('kind', 'equalto', 'image')|list else 'notebook-pen' }}"></i></span>
+        <span class="list-card-text">
+            <strong class="list-card-title" data-card-title></strong>
+            <span class="list-card-meta" data-card-meta></span>
+        </span>
+        <span class="list-card-chips" data-card-chips></span>
+        <span class="list-card-edit"><i data-lucide="pencil" aria-hidden="true"></i> Edit</span>
+    </button>
+    <dialog class="list-dialog" aria-labelledby="{{ row_id }}-title">
+        <div class="list-dialog-head">
+            <h3 id="{{ row_id }}-title" data-dialog-title>{{ field.label }}</h3>
+            <button type="button" class="icon-btn" data-action="row-close" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
+        </div>
+        <div class="list-dialog-body">{{ fields }}</div>
+        <div class="list-dialog-foot">
+            <small>Changes save as you type.</small>
+            <button type="button" class="admin-btn" data-action="row-close">Done</button>
+        </div>
+    </dialog>
+    {% else %}
+    {{ fields }}
+    {% endif %}
     <div class="list-row-tools">
         <button type="button" class="icon-btn icon-btn--tiny" data-action="row-up" aria-label="Move up"><i data-lucide="chevron-up" aria-hidden="true"></i></button>
         <button type="button" class="icon-btn icon-btn--tiny" data-action="row-down" aria-label="Move down"><i data-lucide="chevron-down" aria-hidden="true"></i></button>
