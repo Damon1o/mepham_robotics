@@ -254,3 +254,19 @@ def test_fundraising_group_page_still_has_the_lists(client, make_user, db, clock
     login(client, make_user, 'ed', 'editor')
     page = client.get('/manage/fundraisers').get_data(as_text=True)
     assert 'data-key="fundraisers.entries"' in page
+
+
+def test_long_list_entries_open_in_a_dialog(client, make_user, db, clock):
+    """Fundraisers have a dozen fields each: the list shows a card per entry and the fields
+    open in a dialog. Short lists (social links) keep their fields inline."""
+    login(client, make_user, 'root', 'admin')
+    entry = {'name': 'Car wash', 'starts': '2026-10-24T10:00', 'raised': 40}
+    assert client.post('/admin/api/site', json={'key': 'fundraisers.entries', 'value': [entry]}).status_code == 200
+    page = client.get('/admin').get_data(as_text=True)
+    block = page.split('data-key="fundraisers.entries"', 1)[1].split('data-key="fundraisers.show_history"', 1)[0]
+    assert 'class="list-row list-row--card"' in block
+    assert 'data-action="row-open"' in block and '<dialog class="list-dialog"' in block
+    assert 'value="Car wash"' in block.split('<dialog', 1)[1]
+    site = client.get('/admin/site').get_data(as_text=True)
+    links = site.split('data-key="social.links"', 1)[1].split('</ol>', 1)[0]
+    assert 'list-row--card' not in links and '<dialog' not in links

@@ -174,7 +174,9 @@
             close('replaced');
             current = { pop, anchor, onClose, matchWidth, key: '', frame: 0 };
             pop.classList.add('ctl-pop');
-            document.body.append(pop);
+            // Inside an open modal dialog the rest of the page is inert, so the
+            // popover goes into the dialog to stay clickable.
+            (anchor.closest('dialog[open]') || document.body).append(pop);
             follow();
             requestAnimationFrame(() => pop.classList.add('is-open'));
         }
