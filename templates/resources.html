@@ -67,6 +67,16 @@ href="{{ row.url }}"{% if row.url.startswith('http') %} target="_blank" rel="noo
         </div>
     </div>
 
+    {#- Scouting tools that live on their own pages. -#}
+    <a class="hub-board-link" href="{{ url_for('skills_leaderboard_page') }}">
+        <span class="hub-board-icon"><i data-lucide="medal" aria-hidden="true"></i></span>
+        <span class="hub-board-text">
+            <strong>Skills Leaderboard</strong>
+            <span>World skills standings for every V5 team. Search any team, filter by region, and see where ours rank.</span>
+        </span>
+        <i data-lucide="arrow-right" class="hub-board-go" aria-hidden="true"></i>
+    </a>
+
     {% if week %}
     <div class="hub-week" aria-labelledby="hub-week-title">
         <p class="hub-kicker" id="hub-week-title">This week · {{ now.strftime('%A, %B') }} {{ now.day }}</p>

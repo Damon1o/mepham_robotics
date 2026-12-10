@@ -543,6 +543,74 @@
     box-shadow: var(--shadow-card);
 }
 
+/* Link to the skills leaderboard (its own page): a paper card, inked. */
+.hub-board-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding: 1rem 1.5rem;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--paper-card);
+    color: var(--hub-ink);
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hub-board-link:hover,
+.hub-board-link:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+.hub-board-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--accent-gold);
+    color: var(--ink);
+}
+
+.hub-board-text {
+    flex: 1;
+    display: grid;
+    gap: 0.15rem;
+}
+
+.hub-board-text strong {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 1.25rem;
+}
+
+.hub-board-text span {
+    color: var(--hub-muted);
+}
+
+.hub-board-go {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--maroon-dark);
+}
+
+[data-theme="dark"] .hub-board-link:hover,
+[data-theme="dark"] .hub-board-link:focus-visible {
+    box-shadow: 7px 7px 0 #5e121c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hub-board-link:hover,
+    .hub-board-link:focus-visible {
+        transform: none;
+    }
+}
+
 .hub-guide-icon {
     flex: none;
     display: grid;

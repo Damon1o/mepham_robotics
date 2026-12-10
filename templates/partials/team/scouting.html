@@ -1,0 +1,48 @@
+{% if live_enabled %}
+<!-- SCOUTING REPORT (filled by static/js/scouting.js; stays hidden when RobotEvents has nothing) -->
+<section class="scout" id="scouting" aria-labelledby="scout-heading"
+    data-scout-url="{{ url_for('team_scouting_data', team_number=team.team_number, season=active_season) }}" hidden>
+    <div class="scout-inner">
+        <div class="scout-head">
+            <h2 id="scout-heading" class="ripple">Scouting Report</h2>
+            <p class="scout-lede">How {{ team.team_number }} played each event, from every qualification match in its division.</p>
+        </div>
+
+        <dl class="scout-summary">
+            <div class="scout-stat scout-stat--lead"><dt>Record</dt><dd data-scout="record">—</dd><span data-scout="win_rate"></span></div>
+            <div class="scout-stat"><dt><abbr title="Offensive power rating">OPR</abbr> best</dt><dd data-scout="best_opr">—</dd><span data-scout="avg_opr"></span></div>
+            <div class="scout-stat"><dt><abbr title="Contribution to winning margin">CCWM</abbr> avg</dt><dd data-scout="avg_ccwm">—</dd></div>
+            <div class="scout-stat"><dt><abbr title="Strength of schedule points">SP</abbr> avg</dt><dd data-scout="avg_sp">—</dd></div>
+            <div class="scout-stat"><dt>Best rank</dt><dd data-scout="best_rank">—</dd></div>
+        </dl>
+
+        <div class="scout-table-wrap" tabindex="0" role="region" aria-labelledby="scout-heading">
+            <table class="scout-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="scout-event">Event</th>
+                        <th scope="col">Rank</th>
+                        <th scope="col">W-L-T</th>
+                        <th scope="col"><abbr title="Win points">WP</abbr></th>
+                        <th scope="col"><abbr title="Autonomous points">AP</abbr></th>
+                        <th scope="col"><abbr title="Strength of schedule points">SP</abbr></th>
+                        <th scope="col"><abbr title="Offensive power rating: points the team adds to its alliance">OPR</abbr></th>
+                        <th scope="col"><abbr title="Defensive power rating: points opponents score against the team">DPR</abbr></th>
+                        <th scope="col"><abbr title="Contribution to winning margin: OPR minus DPR">CCWM</abbr></th>
+                        <th scope="col">High</th>
+                    </tr>
+                </thead>
+                <tbody data-scout="rows"></tbody>
+            </table>
+        </div>
+
+        <p class="scout-key">
+            <strong>OPR</strong> points added to the alliance ·
+            <strong>DPR</strong> points given up (lower is better) ·
+            <strong>CCWM</strong> OPR minus DPR ·
+            <strong>SP</strong> strength of schedule, from the losing alliance's scores ·
+            <a data-scout="profile" href="{{ robotevents_url }}" target="_blank" rel="noopener">RobotEvents profile</a>
+        </p>
+    </div>
+</section>
+{% endif %}

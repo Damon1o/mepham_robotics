@@ -1924,6 +1924,31 @@ def team_live_data(team_number):
     return jsonify(summary)
 
 
+@app.route('/api/team/<team_number>/scouting')
+def team_scouting_data(team_number):
+    """The team page's scouting report: rank, record, WP/AP/SP and OPR/DPR/CCWM per event.
+
+    Same rules as team_live_data: one season (?season=, else the team's newest),
+    and 204 whenever there is nothing to show, so the page drops the section.
+    """
+    docs = [d for d in db['teams'].find({'team_number': team_number}) if not is_group(d)]
+    if not docs or not robotevents.get_token():
+        return Response(status=204)
+    label = request.args.get('season') or max((d['season'] for d in docs if d.get('season')), default=None)
+    if not label or not _SEASON_LABEL.match(label):
+        return Response(status=204)
+    team = next((d for d in docs if d.get('season') == label), docs[0])
+    try:
+        season = robotevents.season_id(db, label)
+        report = robotevents.team_scouting(db, team.get('robotevents_number') or team_number, season)
+    except Exception:
+        app.logger.exception('Scouting report failed for %s', team_number)
+        return Response(status=204)
+    if not report:
+        return Response(status=204)
+    return jsonify(report)
+
+
 @app.route('/safety-quiz')
 def safety_quiz():
     return render_template('safety_quiz.html', active_page='safety_quiz')
@@ -1969,6 +1994,37 @@ def resources():
                            hub_new=new, hub_stars={u for u in user.get('hub_stars') or [] if u in rows},
                            hub_recent=[rows[u] for u in user.get('hub_recent') or [] if u in rows],
                            hub_stars_imported='hub_stars' in user)
+
+
+@app.route('/resources/skills')
+@role_required('member')
+def skills_leaderboard_page():
+    """The world skills standings, searchable, with our teams marked (static/js/skills-board.js)."""
+    seasons = robotevents.leaderboard_seasons(db)
+    ours = {(t.get('robotevents_number') or t['team_number']).upper(): t['team_number']
+            for t in listed_teams() if not is_group(t)}
+    return render_template('skills_leaderboard.html', active_page='resources', seasons=seasons,
+                           grades=robotevents.LEADERBOARD_GRADES, ours=ours)
+
+
+@app.route('/api/skills-leaderboard')
+@role_required('member')
+def api_skills_leaderboard():
+    """One season and grade of the skills standings. 204 when RobotEvents can't be reached."""
+    seasons = {s['id'] for s in robotevents.leaderboard_seasons(db)}
+    try:
+        season = int(request.args.get('season') or 0)
+    except ValueError:
+        season = 0
+    grade = request.args.get('grade') or robotevents.LEADERBOARD_GRADES[0]
+    if season not in seasons or grade not in robotevents.LEADERBOARD_GRADES:
+        return jsonify({'error': 'Unknown season or grade.'}), 400
+    board = robotevents.skills_leaderboard(db, season, grade)
+    if not board:
+        return Response(status=204)
+    response = jsonify(board)
+    response.headers['Cache-Control'] = 'private, max-age=300'
+    return response
 
 
 # --- Member Hub: stars and recently opened links, kept on the account ----------------------
