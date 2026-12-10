@@ -143,7 +143,9 @@ h2::after {
 
 /* 4. Cards ================================================================== */
 /* Grid cards are pinned up by hand, so none sits quite straight. They square up
-   and lift when you point at them. */
+   and lift when you point at them. The grain goes only on plain cards: as a
+   background-image it would replace the gradient on the coloured bento tiles
+   (gold, maroon, dark), leaving their light text on cream. */
 .feature-card,
 .team-card,
 .subteam-card,
@@ -155,7 +157,7 @@ h2::after {
 .gh-card,
 .tl-card,
 .cc-card,
-.bento-tile,
+.bento-tile:not(.bento-tile--gold, .bento-tile--maroon, .bento-tile--dark),
 .hub-tile {
     background-image: var(--paper-grain);
     background-size: 220px 220px;
@@ -225,32 +227,55 @@ h2::after {
 }
 
 /* 6. Bands with torn edges ================================================== */
-/* The full-width coloured bands are torn from a bigger sheet: a ragged strip of
-   the band's own colour sticks up over the section above. */
+/* Full-width coloured bands are torn from a bigger sheet: a ragged strip of the
+   band's own colour sticks up over the section above, inked along the tear. Two
+   layers, both cut by the same tear: ::before is the ink, ::after the paper,
+   3px lower, so the ink shows as an outline. The tear repeats every 120px and
+   starts and ends at the same height, so the tiles meet without a seam. The
+   band's flat top border is dropped; the tear replaces it. (The gallery band
+   clips its overflow, so it keeps a straight edge.) */
+:root {
+    --torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath d='M0 22V9L9 4l12 8 9-7 13 6 10-9 12 8 9-4 13 7 10-8 11 6 12-2V22Z'/%3E%3C/svg%3E");
+    --torn-h: 22px;
+}
+
 .about-values,
-.donation-cta,
-.photo-carousel-section {
+.donation-cta {
     position: relative;
+    border-top: 0;
 }
 
 .about-values::before,
 .donation-cta::before,
-.photo-carousel-section::before {
+.about-values::after,
+.donation-cta::after {
     content: '';
     position: absolute;
+    z-index: 1;
     left: 0;
     right: 0;
-    top: -15px;
-    height: 16px;
-    background: inherit;
-    background-position: top;
-    -webkit-mask: var(--torn-edge) repeat-x 0 100% / 160px 16px;
-    mask: var(--torn-edge) repeat-x 0 100% / 160px 16px;
+    height: var(--torn-h);
+    -webkit-mask: var(--torn-edge) repeat-x 0 0 / 120px var(--torn-h);
+    mask: var(--torn-edge) repeat-x 0 0 / 120px var(--torn-h);
     pointer-events: none;
 }
 
-:root {
-    --torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'%3E%3Cpath d='M0 16V9l7-4 9 5 8-7 11 6 7-3 10 5 9-8 8 6 12-4 7 5 10-6 9 6 8-3 11 4 8-7 9 6 5-2V16Z'/%3E%3C/svg%3E");
+.about-values::before,
+.donation-cta::before {
+    top: calc(var(--torn-h) * -1 + 1px);
+    background: var(--ink);
+}
+
+.about-values::after,
+.donation-cta::after {
+    top: calc(var(--torn-h) * -1 + 4px);
+    background: inherit;
+    background-position: top;
+}
+
+[data-theme="dark"] .about-values::before,
+[data-theme="dark"] .donation-cta::before {
+    background: var(--card-line);
 }
 
 /* 7. Forms and focus ======================================================== */
