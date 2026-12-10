@@ -10,6 +10,7 @@
 {% block page_scripts %}
 {% if live_event %}<script src="{{ url_for('static', filename='js/home-live.js') }}" defer></script>{% endif %}
 {% if site.home.show_stats %}<script src="{{ url_for('static', filename='js/voyage.js') }}" defer></script>{% endif %}
+{% if site.home.show_shelf %}<script src="{{ url_for('static', filename='js/shelf.js') }}" defer></script>{% endif %}
 {% endblock %}
 
 {% from "partials/picture.html" import picture %}
@@ -256,6 +257,31 @@
             <span class="sea-wave sea-wave--mid"></span>
             <span class="sea-wave sea-wave--front"></span>
         </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- TEAM BOOKSHELF -->
+{#- A revolving bookcase: one book per robot team per season. Without scripts, or with motion
+    reduced, it is a plain shelf of books; shelf.js stands them in a ring and turns it. -#}
+{% if home.show_shelf and shelf %}
+<section class="team-shelf" aria-labelledby="shelf-heading">
+    <h2 id="shelf-heading">{{ home.shelf_heading }}</h2>
+    <div class="shelf-stage" data-shelf>
+        <ol class="shelf-books" data-shelf-ring>
+            {% for book in shelf %}
+            <li class="shelf-book shelf-book--c{{ loop.index0 % 5 }} shelf-book--h{{ (loop.index0 * 7) % 3 }}">
+                <a href="{{ book.url }}" aria-label="{{ book.number }}{% if book.nickname %} {{ book.nickname }}{% endif %}{% if book.season %}, {{ book.season|replace('-', '–') }} season{% endif %}">
+                    <span class="shelf-number">{{ book.number }}</span>
+                    {% if book.year %}<span class="shelf-year">{{ book.year }}</span>{% endif %}
+                </a>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+    <div class="shelf-controls" data-shelf-controls hidden>
+        <button type="button" class="shelf-turn" data-shelf-turn="-1" aria-label="Turn the shelf left"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="shelf-turn" data-shelf-turn="1" aria-label="Turn the shelf right"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
     </div>
 </section>
 {% endif %}

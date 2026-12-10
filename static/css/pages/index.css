@@ -1350,3 +1350,218 @@
 [data-motion="reduce"] .countdown-section::after {
     animation: none;
 }
+
+/* --- TEAM BOOKSHELF ---------------------------------------------------------------------
+   One book per robot team per season, spine out: the number up the spine, the season's
+   year at the foot. Plain, it is a shelf of books on a wooden plank that scrolls sideways.
+   shelf.js adds .is-revolving and stands the same books in a ring on a turntable, turning
+   it and shading the books round the back (--shelf-face, 1 at the front, 0 at the back). */
+.team-shelf {
+    padding: var(--spacing-xl) var(--spacing-md) calc(var(--spacing-xl) - 1rem);
+    background: var(--accent-light);
+    text-align: center;
+    overflow: hidden;
+}
+
+.team-shelf h2 {
+    margin-bottom: calc(var(--spacing-lg) + 0.5rem);
+}
+
+.shelf-books {
+    display: flex;
+    align-items: flex-end;
+    justify-content: safe center;
+    gap: 6px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 0;
+    overflow-x: auto;
+    list-style: none;
+    border-bottom: 16px solid #6b3a1f;
+    box-shadow: 0 6px 0 var(--text-dark);
+    scrollbar-width: thin;
+}
+
+.shelf-book {
+    --book: #800000;
+    --book-ink: #fbf1dc;
+    --band: var(--accent-gold);
+    flex: none;
+    width: 62px;
+    height: 240px;
+}
+
+.shelf-book--h1 { height: 262px; }
+.shelf-book--h2 { height: 222px; }
+
+.shelf-book--c1 { --book: var(--accent-gold); --book-ink: #1a1a1a; --band: #800000; }
+.shelf-book--c2 { --book: #1f3a5f; --book-ink: #fbf1dc; --band: var(--accent-gold); }
+.shelf-book--c3 { --book: #f3e6c8; --book-ink: #1a1a1a; --band: #800000; }
+.shelf-book--c4 { --book: #2f5d50; --book-ink: #fbf1dc; --band: #f3e6c8; }
+
+.shelf-book a,
+.shelf-book--blank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: 30px 0 10px;
+    border: 3px solid #1a1a1a;
+    border-radius: 5px 5px 3px 3px;
+    background:
+        linear-gradient(var(--band), var(--band)) 0 14px / 100% 6px no-repeat,
+        linear-gradient(var(--band), var(--band)) 0 calc(100% - 38px) / 100% 4px no-repeat,
+        var(--book);
+    color: var(--book-ink);
+    text-decoration: none;
+    transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.shelf-book--blank {
+    width: 62px;
+}
+
+.shelf-number {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+}
+
+.shelf-year {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+/* Pointing at a book slides it half out of the shelf. */
+.shelf-book a:hover,
+.shelf-book a:focus-visible {
+    transform: translateY(-12px);
+}
+
+.shelf-book a:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 3px;
+}
+
+/* The revolving bookcase. The ring sits at the stage's centre; each book is turned to its
+   own angle and pushed out to the rim, so only the spines face the room. */
+.shelf-stage.is-revolving {
+    position: relative;
+    height: 330px;
+    perspective: 1200px;
+    perspective-origin: 50% 0%;
+}
+
+.is-revolving .shelf-books {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    display: block;
+    width: 0;
+    height: 262px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    transform-style: preserve-3d;
+}
+
+/* The turntable: a wooden disc laid flat under the ring, turning with it. */
+.is-revolving .shelf-books::before {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: calc(var(--shelf-r, 140px) * -1 - 26px);
+    width: calc(var(--shelf-r, 140px) * 2 + 52px);
+    height: calc(var(--shelf-r, 140px) * 2 + 52px);
+    transform: translateY(50%) rotateX(90deg);
+    border: 4px solid #1a1a1a;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, transparent 0 calc(100% - 22px), rgba(0, 0, 0, 0.18) calc(100% - 22px) calc(100% - 18px), transparent calc(100% - 18px)),
+        #6b3a1f;
+}
+
+.is-revolving .shelf-book {
+    position: absolute;
+    bottom: 0;
+    left: -31px;
+    transform: rotateY(var(--shelf-a)) translateZ(var(--shelf-r));
+    filter: brightness(calc(0.35 + 0.65 * var(--shelf-face, 1)));
+}
+
+/* Round the back the books are seen from behind: plain, with no lettering. */
+.is-revolving .shelf-book span {
+    opacity: calc((var(--shelf-face, 1) - 0.42) * 12);
+}
+
+.is-revolving .shelf-book a:hover,
+.is-revolving .shelf-book a:focus-visible {
+    transform: translateY(-14px);
+}
+
+.shelf-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.shelf-controls[hidden] {
+    display: none;
+}
+
+.shelf-turn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 3px solid #1a1a1a;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    color: #1a1a1a;
+    box-shadow: 3px 3px 0 #1a1a1a;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shelf-turn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #1a1a1a;
+}
+
+.shelf-turn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #1a1a1a;
+}
+
+@media (max-width: 600px) {
+    .shelf-stage.is-revolving {
+        scale: 0.78;
+        margin: -30px 0 -40px;
+    }
+}
+
+[data-theme="dark"] .team-shelf {
+    background: #181414;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shelf-book a,
+    .shelf-turn {
+        transition: none;
+    }
+}
+
+[data-motion="reduce"] .shelf-book a,
+[data-motion="reduce"] .shelf-turn {
+    transition: none;
+}

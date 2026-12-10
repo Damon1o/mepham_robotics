@@ -1304,11 +1304,28 @@ def index():
     fundraisers = (site_content.fundraiser_cards(settings.entries, club_now(), settings.max_shown)
                    if settings.mode != 'never' else [])
     home = site().home
-    return render_template('index.html', active_page='index', stats=stats,
+    return render_template('index.html', active_page='index', stats=stats, shelf=team_shelf() if home.show_shelf else [],
                            competition=competition, upcoming_events=upcoming_events, fundraisers=fundraisers,
                            countdown=countdown_parts(competition['date'], club_now()) if competition else None,
                            latest=home_latest() if home.show_latest else [],
                            live_event=live_competition() if home.show_live and robotevents.get_token() else None)
+
+
+def team_shelf():
+    """Every robot team of every season, newest season first, for the homepage bookshelf.
+    Groups and teams hidden in their editor are left off."""
+    books = []
+    for team in db['teams'].find({'kind': {'$ne': GROUP_KIND}, 'hidden': {'$ne': True}},
+                                 {'team_number': 1, 'season': 1, 'nickname': 1}):
+        number, season = team.get('team_number'), str(team.get('season') or '')
+        if not number:
+            continue
+        books.append({'number': number, 'season': season, 'year': season[:4] if season[:4].isdigit() else '',
+                      'nickname': team.get('nickname') or '',
+                      'url': url_for('team_page', team_number=number, season=season or None)})
+    books.sort(key=lambda b: b['number'])
+    books.sort(key=lambda b: b['season'], reverse=True)
+    return books
 
 
 def countdown_parts(when, now):
