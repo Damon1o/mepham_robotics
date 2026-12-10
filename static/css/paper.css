@@ -84,7 +84,6 @@ h2::after {
 .hub-guide-btn,
 .hub-sign-btn,
 .page-back-cta,
-.hero-cta,
 .auth-submit,
 .admin-btn {
     border-radius: var(--r-sm);
@@ -112,7 +111,6 @@ h2::after {
 .hub-guide-btn:active,
 .hub-sign-btn:active,
 .page-back-cta:active,
-.hero-cta:active,
 .auth-submit:active {
     transform: translate(3px, 3px);
     box-shadow: 1px 1px 0 var(--ink);
@@ -198,7 +196,6 @@ h2::after {
 /* Photos are prints taped onto the page: an inked edge, a white border and a
    strip of tape across the top. */
 .about-photo,
-.hero-side-photo,
 .pf-gallery figure,
 .carousel-item {
     position: relative;
