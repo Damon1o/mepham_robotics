@@ -18,13 +18,11 @@
                 {% else %}
                 <div class="sponsor-chip-card">
                 {% endif %}
+                    {% if sponsor.logo_path %}
                     <span class="sponsor-chip-logo">
-                        {% if sponsor.logo_path %}
                         <img src="{{ get_image_url(sponsor.logo_path) }}" alt="" loading="lazy" decoding="async">
-                        {% else %}
-                        <span class="sponsor-chip-initial">{{ sponsor.name[:1] }}</span>
-                        {% endif %}
                     </span>
+                    {% endif %}
                     <span class="sponsor-chip-name">{{ sponsor.name }}</span>
                 {% if sponsor.website %}</a>{% else %}</div>{% endif %}
             </li>
@@ -32,9 +30,4 @@
             {% endfor %}
         </ul>
     </div>
-    {% if site.donate.show_inquiry and not link_closed(url_for('donate')) %}
-    <p class="sponsor-strip-more">
-        <a href="{{ url_for('donate') }}#sponsor">Become a sponsor<i data-lucide="arrow-right" aria-hidden="true"></i></a>
-    </p>
-    {% endif %}
 </section>
