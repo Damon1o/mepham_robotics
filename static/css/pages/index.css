@@ -1362,6 +1362,8 @@
    track holds the list twice (see partials/sponsor_strip.html), so moving it by one half loops
    cleanly. */
 .sponsor-strip {
+    /* Sections are capped at 1200px; this one runs the full width of the screen. */
+    max-width: none;
     padding: 4.5rem 0 4rem;
     overflow: hidden;
 }

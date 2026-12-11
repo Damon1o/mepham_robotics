@@ -3,12 +3,12 @@
     The track holds the list twice so the scroll loops without a jump. A short list is repeated
     inside each half so one half is always wider than the screen. Only the first pass is read
     out and reachable by keyboard; the repeats are hidden from assistive tech. -#}
-{% set reps = ((8 + sponsors|length - 1) // sponsors|length) %}
+{% set reps = ((12 + sponsors|length - 1) // sponsors|length) %}
 {% set per_half = sponsors|length * reps %}
 <section class="sponsor-strip" aria-labelledby="sponsor-strip-heading">
     <h2 id="sponsor-strip-heading">{{ home.sponsors_heading }}</h2>
     <div class="sponsor-strip-window">
-        <ul class="sponsor-strip-track" style="--strip-time: {{ per_half * 4 }}s">
+        <ul class="sponsor-strip-track" style="--strip-time: {{ per_half * 3 }}s">
             {% for copy in range(reps * 2) %}
             {% set repeat = copy > 0 %}
             {% for sponsor in sponsors %}

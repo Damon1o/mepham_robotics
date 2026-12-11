@@ -13,12 +13,12 @@ def test_strip_lists_each_sponsor_once_for_readers(client, db):
     ])
     html = client.get('/').get_data(as_text=True)
     assert 'Sponsors &amp; Partners' in html
-    # Two sponsors repeat to eight a half, sixteen in all; only the first two are read out.
-    assert html.count('class="sponsor-chip"') == 16
-    assert html.count('class="sponsor-chip" aria-hidden="true"') == 14
+    # Two sponsors repeat to twelve a half, twenty-four in all; only the first two are read out.
+    assert html.count('class="sponsor-chip"') == 24
+    assert html.count('class="sponsor-chip" aria-hidden="true"') == 22
     # The repeats' links are out of the tab order; the sponsor without a site has no link.
-    assert html.count('href="https://acme.example"') == 8
-    assert html.count('href="https://acme.example" target="_blank" rel="noopener" class="sponsor-chip-card" tabindex="-1"') == 7
+    assert html.count('href="https://acme.example"') == 12
+    assert html.count('href="https://acme.example" target="_blank" rel="noopener" class="sponsor-chip-card" tabindex="-1"') == 11
     assert html.index('Acme Machining') < html.index('Youth Tech')
 
 
