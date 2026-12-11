@@ -1435,8 +1435,11 @@
 }
 
 .sponsor-chip-logo img {
+    /* Every logo is drawn 126px tall, small uploads scaled up too; very wide ones are
+       capped at 300px and shrink to fit. */
+    height: 126px;
+    width: auto;
     max-width: 300px;
-    max-height: 126px;
     object-fit: contain;
 }
 
@@ -1470,8 +1473,8 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
     }
 
     .sponsor-chip-logo img {
+        height: 102px;
         max-width: 220px;
-        max-height: 102px;
     }
 }
 
