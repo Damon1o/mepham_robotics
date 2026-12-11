@@ -50,10 +50,11 @@ def counting(db, monkeypatch):
 
 # --- Query cost -------------------------------------------------------------
 
-def test_homepage_skips_sponsors_and_reads_awards_once(client, counting):
+def test_homepage_reads_sponsors_and_awards_once(client, counting):
     client.get('/')
     touched = [name for name, _ in counting.calls]
-    assert set(touched) == {'site_metadata', 'competitions', 'teams', 'awards'}
+    assert set(touched) == {'site_metadata', 'competitions', 'teams', 'awards', 'sponsors'}
+    assert touched.count('sponsors') == 1
     # "Latest from the club" reads the club-wide award rows in one query, not the whole achievements view.
     assert touched.count('awards') == 1
 

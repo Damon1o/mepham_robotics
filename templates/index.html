@@ -265,6 +265,9 @@
 {% with carousel_title=home.gallery_heading %}{% include "partials/photo_carousel.html" %}{% endwith %}
 {% endif %}
 
+<!-- SPONSORS & PARTNERS -->
+{% if sponsors %}{% include "partials/sponsor_strip.html" %}{% endif %}
+
 <!-- DONATION CTA -->
 {% if home.show_donate and not link_closed(url_for('donate')) %}
 <section class="donation-cta">

@@ -1318,7 +1318,8 @@ def index():
                            competition=competition, upcoming_events=upcoming_events, fundraisers=fundraisers,
                            countdown=countdown_parts(competition['date'], club_now()) if competition else None,
                            latest=home_latest() if home.show_latest else [],
-                           live_event=live_competition() if home.show_live and robotevents.get_token() else None)
+                           live_event=live_competition() if home.show_live and robotevents.get_token() else None,
+                           sponsors=load_sponsors() if home.show_sponsors else [])
 
 
 def countdown_parts(when, now):
@@ -3746,7 +3747,9 @@ def admin_message_action(id, action):
     return _admin_redirect('messages')
 
 
-SPONSOR_TIERS = ('Platinum', 'Gold', 'Silver', 'Bronze')
+# Partner is for groups that help without a sponsorship (a club, a school, a youth charity);
+# it sorts after the paid levels.
+SPONSOR_TIERS = ('Platinum', 'Gold', 'Silver', 'Bronze', 'Partner')
 SPONSOR_NAME_MAX = 100
 
 

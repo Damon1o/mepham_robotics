@@ -907,6 +907,7 @@ svg.dn-tier-icon {
 .dn-sponsor.level-silver { --tier: var(--dn-silver); }
 .dn-sponsor.level-gold { --tier: var(--dn-gold); }
 .dn-sponsor.level-platinum { --tier: var(--dn-platinum); }
+.dn-sponsor.level-partner { --tier: var(--maroon-dark); }
 
 .dn-sponsor-link {
     height: 100%;

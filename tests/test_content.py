@@ -161,6 +161,7 @@ STYLE_ALLOWED = {
     'banners.html': ['--banner-cols'],  # partials/awards/banners.html
     'alumni.html': ['--share'],  # each pathway's width in the share bar
     'donate.html': ['--share'],  # each category's width in a season's spending bar
+    'sponsor_strip.html': ['--strip-time'],  # scroll time grows with the number of sponsors
 }
 
 

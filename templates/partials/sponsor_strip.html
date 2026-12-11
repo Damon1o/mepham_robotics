@@ -1,0 +1,40 @@
+{#- Homepage "Sponsors & Partners" strip. Sponsors are managed under Admin → Sponsors; the heading
+    and the on/off switch live in Site settings → Homepage.
+    The track holds the list twice so the scroll loops without a jump. A short list is repeated
+    inside each half so one half is always wider than the screen. Only the first pass is read
+    out and reachable by keyboard; the repeats are hidden from assistive tech. -#}
+{% set reps = ((8 + sponsors|length - 1) // sponsors|length) %}
+{% set per_half = sponsors|length * reps %}
+<section class="sponsor-strip" aria-labelledby="sponsor-strip-heading">
+    <h2 id="sponsor-strip-heading">{{ home.sponsors_heading }}</h2>
+    <div class="sponsor-strip-window">
+        <ul class="sponsor-strip-track" style="--strip-time: {{ per_half * 4 }}s">
+            {% for copy in range(reps * 2) %}
+            {% set repeat = copy > 0 %}
+            {% for sponsor in sponsors %}
+            <li class="sponsor-chip"{% if repeat %} aria-hidden="true"{% endif %}>
+                {% if sponsor.website %}
+                <a href="{{ sponsor.website }}" target="_blank" rel="noopener" class="sponsor-chip-card"{% if repeat %} tabindex="-1"{% endif %}>
+                {% else %}
+                <div class="sponsor-chip-card">
+                {% endif %}
+                    <span class="sponsor-chip-logo">
+                        {% if sponsor.logo_path %}
+                        <img src="{{ get_image_url(sponsor.logo_path) }}" alt="" loading="lazy" decoding="async">
+                        {% else %}
+                        <span class="sponsor-chip-initial">{{ sponsor.name[:1] }}</span>
+                        {% endif %}
+                    </span>
+                    <span class="sponsor-chip-name">{{ sponsor.name }}</span>
+                {% if sponsor.website %}</a>{% else %}</div>{% endif %}
+            </li>
+            {% endfor %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% if site.donate.show_inquiry and not link_closed(url_for('donate')) %}
+    <p class="sponsor-strip-more">
+        <a href="{{ url_for('donate') }}#sponsor">Become a sponsor<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+    </p>
+    {% endif %}
+</section>

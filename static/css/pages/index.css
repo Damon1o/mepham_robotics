@@ -1356,3 +1356,181 @@
 [data-motion="reduce"] .countdown-section::after {
     animation: none;
 }
+
+/* --- SPONSORS & PARTNERS --- */
+/* A strip of cut-paper cards, each a logo and a name, sliding slowly left. The track holds
+   the list twice (see partials/sponsor_strip.html), so moving it by one half loops cleanly. */
+.sponsor-strip {
+    padding: 4.5rem 0 3.5rem;
+    overflow: hidden;
+}
+
+.sponsor-strip h2 {
+    margin-bottom: 2.5rem;
+    padding: 0 2rem;
+}
+
+.sponsor-strip-window {
+    overflow: hidden;
+    /* Room for the cards' tilt and hard shadows, which the overflow would otherwise clip. */
+    padding: 0.75rem 0 1.25rem;
+}
+
+.sponsor-strip-track {
+    --strip-gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--strip-gap);
+    width: max-content;
+    animation: sponsor-strip-slide var(--strip-time, 32s) linear infinite;
+}
+
+.sponsor-strip-track:hover,
+.sponsor-strip-track:focus-within {
+    animation-play-state: paused;
+}
+
+@keyframes sponsor-strip-slide {
+    to {
+        transform: translateX(calc(-50% - var(--strip-gap) / 2));
+    }
+}
+
+.sponsor-chip {
+    flex-shrink: 0;
+}
+
+/* Pinned at slightly different angles, like the rest of the site's paper. */
+.sponsor-chip:nth-child(3n + 1) { --tilt: -1.5deg; }
+.sponsor-chip:nth-child(3n + 2) { --tilt: 1deg; }
+.sponsor-chip:nth-child(3n) { --tilt: -0.5deg; }
+
+.sponsor-chip-card {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0.9rem;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--paper-card);
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+a.sponsor-chip-card:hover,
+a.sponsor-chip-card:focus-visible {
+    transform: rotate(0deg) translate(-2px, -2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Logos are drawn for white backgrounds, so their box stays white in the dark theme too. */
+.sponsor-chip-logo {
+    --logo-h: 84px;
+    width: 100%;
+    height: var(--logo-h);
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    background: #fff;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
+}
+
+.sponsor-chip-logo img {
+    max-width: 100%;
+    /* A percentage height does not resolve inside the grid cell, so size it from the box. */
+    max-height: calc(var(--logo-h) - 1rem - 2 * var(--edge));
+    object-fit: contain;
+}
+
+.sponsor-chip-initial {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--maroon-dark);
+}
+
+.sponsor-chip-name {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+[data-theme="dark"] .sponsor-chip-card {
+    color: var(--text-dark);
+}
+
+.sponsor-strip-more {
+    margin: 1.25rem 0 0;
+    text-align: center;
+}
+
+.sponsor-strip-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-label);
+    font-weight: 700;
+    color: var(--maroon-dark);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+.sponsor-strip-more svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+@media (max-width: 768px) {
+    .sponsor-strip {
+        padding: 3.5rem 0 2.5rem;
+    }
+
+    .sponsor-chip-card {
+        width: 160px;
+    }
+
+    .sponsor-chip-logo {
+        --logo-h: 68px;
+    }
+}
+
+/* With motion turned down the strip stops sliding and lays every sponsor out once. */
+@media (prefers-reduced-motion: reduce) {
+    .sponsor-strip-track {
+        animation: none;
+        width: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0 1.5rem;
+    }
+
+    .sponsor-chip[aria-hidden="true"] {
+        display: none;
+    }
+}
+
+[data-motion="reduce"] .sponsor-strip-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 1.5rem;
+}
+
+[data-motion="reduce"] .sponsor-chip[aria-hidden="true"] {
+    display: none;
+}

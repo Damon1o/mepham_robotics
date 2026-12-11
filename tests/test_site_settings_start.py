@@ -28,13 +28,14 @@ def test_every_page_is_in_exactly_one_group():
 def test_homepage_blocks_follow_the_page():
     titles = [b.title for b in site_content.PAGE_MAP['home'].blocks]
     assert titles == ['Top of the page', 'Countdown & events', 'Live match results', 'Latest from the club',
-                      'Fundraisers', 'Club numbers', 'Photo gallery', 'Donation band', 'Search & sharing']
+                      'Fundraisers', 'Club numbers', 'Photo gallery', 'Sponsors & partners', 'Donation band',
+                      'Search & sharing']
 
 
 # Parts a page only draws when there is something in them (no data in the test database).
 SOMETIMES = {'Live match results', 'Fundraisers', 'Latest from the club', 'Past fundraisers', 'Where the money goes',
              'Your impact', 'Headline honors', 'Awards by team', 'Live results', 'Photo gallery', 'Club numbers',
-             'Competition log'}
+             'Competition log', 'Sponsors & partners'}
 
 
 @pytest.mark.parametrize('key,path', [('home', '/'), ('about', '/about'), ('achievements', '/achievements'),
