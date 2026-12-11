@@ -1044,6 +1044,17 @@
     --wave-h: 26px;
 }
 
+/* The sea runs on into whatever comes next instead of stopping at a hard line: the gallery
+   deepens from the sea into its own charcoal, a paper band fades up out of it. */
+.voyage + .photo-carousel-section {
+    background: linear-gradient(180deg, var(--sea-front) 0, #1a1a1a 260px, #2a2a2a 100%);
+}
+
+.voyage + .sponsor-strip,
+.voyage + .donation-cta {
+    background-image: linear-gradient(180deg, var(--sea-front) 0, transparent 200px);
+}
+
 /* The ship: across the chart with --p, nose down or up with --lean (scroll speed),
    while the picture inside bobs on its own. vw is the fallback for cqw. */
 .voyage-ship {
