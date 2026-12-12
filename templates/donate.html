@@ -312,7 +312,7 @@
                     {% endif %}
                 </div>
                 <p class="dn-sponsor-name">{{ sponsor.name }}</p>
-                {% if sponsor.level %}<p class="dn-sponsor-level">{{ sponsor.level }} Sponsor</p>{% endif %}
+                {% if sponsor.level %}<p class="dn-sponsor-level">{{ sponsor.level }}{% if sponsor.level != 'Partner' %} Sponsor{% endif %}</p>{% endif %}
             {% if sponsor.website %}</a>{% else %}</div>{% endif %}
         </li>
         {% endfor %}

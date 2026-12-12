@@ -1764,17 +1764,6 @@ h2.ripple {
     }
 }
 
-@keyframes marquee {
-    0% {
-        transform: translateX(0);
-    }
-
-    100% {
-        transform: translateX(-50%);
-    }
-}
-
-
 /* --- TOAST NOTIFICATIONS --- */
 .toast {
     position: fixed;
@@ -2338,57 +2327,6 @@ h2.ripple {
     color: #ff1a1a !important;
 }
 
-
-/* --- SPONSOR MARQUEE --- */
-.sponsor-marquee-section {
-    padding: 1.5rem 0;
-    background: #000;
-    overflow: hidden;
-    white-space: nowrap;
-    border-top: 4px solid var(--maroon-dark);
-    border-bottom: 4px solid var(--maroon-dark);
-    display: flex;
-    align-items: center;
-}
-
-.marquee-content {
-    display: inline-block;
-    animation: marquee 20s linear infinite;
-}
-
-.sponsor-item {
-    font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
-    font-size: 2rem;
-    margin: 0 3rem;
-    font-weight: bold;
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    vertical-align: middle;
-}
-
-.marquee-logo {
-    height: 40px;
-    width: auto;
-    object-fit: contain;
-    filter: brightness(0) invert(1);
-    /* Make logos white for black background */
-    transition: filter 0.3s;
-}
-
-.sponsor-item:hover .marquee-logo {
-    filter: none;
-    /* Show original color on hover if possible */
-}
-
-.sponsor-primary {
-    color: #333;
-}
-
-.sponsor-secondary {
-    color: #444;
-}
 
 /* --- 3D VIEWER CONTAINER --- */
 

@@ -1321,6 +1321,11 @@ body:has(.admin-container) #custom-chatbot-container {
     color: #6b3c16;
 }
 
+.sponsor-badge.partner {
+    background: #f4dfe3;
+    color: #6e1424;
+}
+
 .no-login-chip {
     padding: 0 0.35rem;
     background: var(--admin-warn-soft);
@@ -3741,6 +3746,11 @@ html.ctl-dragging .admin-editor .setting-row[data-drop] {
 [data-theme="dark"] .sponsor-badge.bronze {
     background: #4a3322;
     color: #f3e1d2;
+}
+
+[data-theme="dark"] .sponsor-badge.partner {
+    background: #4a2129;
+    color: #f4dfe3;
 }
 
 [data-theme="dark"] .roster-col--unassigned .roster-avatar {

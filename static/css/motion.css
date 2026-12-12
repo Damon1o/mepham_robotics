@@ -13,13 +13,14 @@
 */
 
 :root {
-    --sea-front: #800000;
+    /* The footer's top colour (--maroon-dark), so the front wave runs straight into it. */
+    --sea-front: #7f1420;
     --sea-mid: #944547;
     --sea-back: #b35d5f;
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
     /* One scallop per 80px tile, inked on its top edge like the site's borders. */
-    --wave-front: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M-2 2Q40 38 82 2V44H-2Z' fill='%23800000' stroke='%231a1a1a' stroke-width='3'/%3E%3C/svg%3E");
+    --wave-front: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M-2 2Q40 38 82 2V44H-2Z' fill='%237f1420' stroke='%231a1a1a' stroke-width='3'/%3E%3C/svg%3E");
     --wave-mid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M-2 2Q40 38 82 2V44H-2Z' fill='%23944547' stroke='%231a1a1a' stroke-width='3'/%3E%3C/svg%3E");
     --wave-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M-2 2Q40 38 82 2V44H-2Z' fill='%23b35d5f' stroke='%231a1a1a' stroke-width='3'/%3E%3C/svg%3E");
 

@@ -1044,6 +1044,17 @@
     --wave-h: 26px;
 }
 
+/* The sea runs on into whatever comes next instead of stopping at a hard line: the gallery
+   deepens from the sea into its own charcoal, a paper band fades up out of it. */
+.voyage + .photo-carousel-section {
+    background: linear-gradient(180deg, var(--sea-front) 0, #1a1a1a 260px, #2a2a2a 100%);
+}
+
+.voyage + .sponsor-strip,
+.voyage + .donation-cta {
+    background-image: linear-gradient(180deg, var(--sea-front) 0, transparent 200px);
+}
+
 /* The ship: across the chart with --p, nose down or up with --lean (scroll speed),
    while the picture inside bobs on its own. vw is the fallback for cqw. */
 .voyage-ship {
@@ -1355,4 +1366,151 @@
 [data-motion="reduce"] .countdown-section::before,
 [data-motion="reduce"] .countdown-section::after {
     animation: none;
+}
+
+/* --- SPONSORS & PARTNERS --- */
+/* Logos and names straight on the page, sliding slowly left and fading out at both ends. The
+   track holds the list twice (see partials/sponsor_strip.html), so moving it by one half loops
+   cleanly. */
+.sponsor-strip {
+    /* Sections are capped at 1200px; this one runs the full width of the screen. */
+    max-width: none;
+    padding: 4.5rem 0 4rem;
+    overflow: hidden;
+}
+
+.sponsor-strip h2 {
+    margin-bottom: 2.5rem;
+    padding: 0 2rem;
+}
+
+.sponsor-strip-window {
+    overflow: hidden;
+    padding: 0.5rem 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.sponsor-strip-track {
+    --strip-gap: 4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    /* Names line up along the bottom whether or not a sponsor has a logo. */
+    align-items: flex-end;
+    gap: var(--strip-gap);
+    width: max-content;
+    animation: sponsor-strip-slide var(--strip-time, 32s) linear infinite;
+}
+
+.sponsor-strip-track:hover,
+.sponsor-strip-track:focus-within {
+    animation-play-state: paused;
+}
+
+@keyframes sponsor-strip-slide {
+    to {
+        transform: translateX(calc(-50% - var(--strip-gap) / 2));
+    }
+}
+
+.sponsor-chip {
+    flex-shrink: 0;
+}
+
+.sponsor-chip-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-dark);
+    text-decoration: none;
+}
+
+.sponsor-chip-logo {
+    height: 126px;
+    display: grid;
+    place-items: center;
+}
+
+.sponsor-chip-logo img {
+    /* Every logo is drawn 126px tall, small uploads scaled up too; very wide ones are
+       capped at 300px and shrink to fit. */
+    height: 126px;
+    width: auto;
+    max-width: 300px;
+    object-fit: contain;
+}
+
+.sponsor-chip-name {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+a.sponsor-chip-card:hover .sponsor-chip-name,
+a.sponsor-chip-card:focus-visible .sponsor-chip-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+@media (max-width: 768px) {
+    .sponsor-strip {
+        padding: 3.5rem 0 3rem;
+    }
+
+    .sponsor-strip-track {
+        --strip-gap: 2.5rem;
+    }
+
+    .sponsor-chip-logo {
+        height: 102px;
+    }
+
+    .sponsor-chip-logo img {
+        height: 102px;
+        max-width: 220px;
+    }
+}
+
+/* With motion turned down the strip stops sliding and lays every sponsor out once. */
+@media (prefers-reduced-motion: reduce) {
+    .sponsor-strip-track {
+        animation: none;
+        width: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0 1.5rem;
+    }
+
+    .sponsor-strip-window {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .sponsor-chip[aria-hidden="true"] {
+        display: none;
+    }
+}
+
+[data-motion="reduce"] .sponsor-strip-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 1.5rem;
+}
+
+[data-motion="reduce"] .sponsor-strip-window {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+[data-motion="reduce"] .sponsor-chip[aria-hidden="true"] {
+    display: none;
 }

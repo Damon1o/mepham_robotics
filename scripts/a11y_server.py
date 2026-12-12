@@ -62,5 +62,15 @@ db['users'].insert_one({
 db['teams'].update_one({'team_number': '77628A', 'members.member_id': 'm1'},
                        {'$set': {'members.$.user_id': '0000000000000000000a11e1'}})
 
+# Sponsors for the homepage strip and the Donate page: one logo, the rest fall back to initials.
+db['sponsors'].insert_many([
+    {'name': 'Harbor Hardware', 'website': 'https://example.com/harbor', 'level': 'Gold',
+     'logo': 'static/assets/other/vexrobotics.png'},
+    {'name': 'Bellmore Print Co.', 'website': 'https://example.com/print', 'level': 'Silver',
+     'logo': 'static/assets/icons/favicon-32.png'},
+    {'name': 'Long Island Makers', 'level': 'Bronze'},
+    {'name': 'Youth Tech Alliance', 'website': 'https://example.com/youth', 'level': 'Partner'},
+])
+
 if __name__ == '__main__':
     index.app.run(port=int(sys.argv[1]) if len(sys.argv) > 1 else 5099)
