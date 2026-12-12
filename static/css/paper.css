@@ -51,21 +51,6 @@ h3 {
     letter-spacing: -0.01em;
 }
 
-/* The section underline is a strip of gold card, inked and set a little crooked. */
-h2::after {
-    bottom: -16px;
-    width: 76px;
-    height: 10px;
-    background: var(--accent-gold);
-    border: var(--edge) solid var(--ink);
-    border-radius: 2px;
-    transform: translateX(-50%) rotate(-2.5deg);
-}
-
-.photo-carousel-section h2::after {
-    background: var(--accent-gold);
-}
-
 /* Hero titles are cut out and lifted off the photo. */
 .hero-content h1,
 .hero-image h1 {
