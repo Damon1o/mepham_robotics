@@ -8,7 +8,7 @@
     {% if roster %}
     <div class="roster-grid">
         {% for member in roster %}
-        <article class="roster-card{{ ' is-person' if person_href(member) }}">
+        <article class="roster-card{{ ' is-person lift-card' if person_href(member) }}">
             {% set photo = member.photo|real_photo %}
             {% if photo %}
             <img src="{{ get_image_url(photo) }}" alt="{{ member.name }}" class="roster-photo"

@@ -11,15 +11,15 @@
     {% if robotevents_url or has_notebook or other_seasons %}
     <nav class="cc-links" aria-label="More about this team">
         {% if robotevents_url %}
-        <a class="cc-link" href="{{ robotevents_url }}" target="_blank" rel="noopener">
+        <a class="lift-card cc-link" href="{{ robotevents_url }}" target="_blank" rel="noopener">
             <i data-lucide="trophy" aria-hidden="true"></i>Results on RobotEvents</a>
         {% endif %}
         {% if has_notebook %}
-        <a class="cc-link" href="{{ team.notebook_link }}" target="_blank" rel="noopener">
+        <a class="lift-card cc-link" href="{{ team.notebook_link }}" target="_blank" rel="noopener">
             <i data-lucide="book" aria-hidden="true"></i>Engineering Notebook</a>
         {% endif %}
         {% for season in other_seasons %}
-        <a class="cc-link cc-link--season" href="{{ url_for('team_page', team_number=team.team_number, season=season) }}">
+        <a class="lift-card cc-link cc-link--season" href="{{ url_for('team_page', team_number=team.team_number, season=season) }}">
             <i data-lucide="calendar" aria-hidden="true"></i>{{ season }} season</a>
         {% endfor %}
     </nav>

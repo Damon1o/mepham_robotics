@@ -278,11 +278,6 @@
     box-shadow: var(--shadow-card);
 }
 
-.team-layout--scoreboard .roster-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-}
-
 .team-layout--scoreboard .roster-photo,
 .team-layout--scoreboard .roster-initials {
     grid-area: photo;

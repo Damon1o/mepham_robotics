@@ -124,12 +124,21 @@
 
 .gy-tile .gy-portrait {
     box-shadow: var(--shadow-card);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast),
+        rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
 }
 
-.gy-tile:hover .gy-portrait {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
+@media (hover: hover) and (pointer: fine) {
+    .gy-tile:hover .gy-portrait {
+        rotate: -3deg;
+        scale: 1.04;
+    }
+
+    /* Only a tile that goes somewhere lifts. */
+    .gy-tile.is-person:hover .gy-portrait {
+        translate: 0 -3px;
+        box-shadow: var(--shadow-card-hover);
+    }
 }
 
 .gy-tile h3 {

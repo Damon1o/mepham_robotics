@@ -24,6 +24,40 @@
     const openEvents = new Set();
     const expandedEvents = new Set();
     let firstRender = true;
+    let opening = null;
+    // What each live number last showed, so a refresh reacts only where one changed.
+    const lastShown = new Map();
+
+    function reducedMotion() {
+        return !!(window.prefersReducedMotion && window.prefersReducedMotion());
+    }
+
+    function enter(nodes) {
+        if (reducedMotion()) return;
+        Array.from(nodes).slice(0, 6).forEach((node, i) => {
+            if (node.animate) node.animate(
+                [{ translate: '0 8px', opacity: 0.2 }, { translate: '0 0', opacity: 1 }],
+                { duration: 220, delay: i * 30, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'backwards' });
+        });
+    }
+
+    function markChanges() {
+        root.querySelectorAll('[data-live]').forEach(el => {
+            const key = el.dataset.live;
+            const value = el.dataset.pct ?? el.textContent;
+            const before = lastShown.get(key);
+            lastShown.set(key, value);
+            if (before === undefined || before === value || reducedMotion()) return;
+            if (el.dataset.pct === undefined) {
+                if (window.stampIn) window.stampIn(el);
+            } else if (el.animate) {
+                // A bar slides from its old length; only its place moves, never its width.
+                const from = Number(value) ? (Number(before) / Number(value) - 1) * 100 : 0;
+                el.animate([{ translate: `${Math.max(-100, Math.min(0, from))}% 0` }, { translate: '0 0' }],
+                    { duration: 400, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+            }
+        });
+    }
 
     const monthFmt = new Intl.DateTimeFormat(undefined, { month: 'short' });
     const yearFmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -63,19 +97,20 @@
 
     /* --- Team summary cards --- */
 
-    function skillBar(label, iconName, value, max) {
+    function skillBar(label, iconName, value, max, key) {
         const pct = max ? Math.round((100 * value) / max) : 0;
         return `
             <div class="mf-skill">
                 <span class="mf-skill-label">${icon(iconName)}${label}</span>
-                <span class="mf-skill-track"><span class="mf-skill-fill" data-pct="${pct}"></span></span>
-                <b>${esc(value)}</b>
+                <span class="mf-skill-track"><span class="mf-skill-fill" data-pct="${pct}" data-live="${esc(key)}-bar"></span></span>
+                <b data-live="${esc(key)}">${esc(value)}</b>
             </div>`;
     }
 
     function teamCard(team, maxSkill) {
         const skills = team.skills;
         const rate = team.win_rate == null ? 0 : team.win_rate;
+        const live = name => `data-live="${esc(team.number)}-${name}"`;
         return `
             <article class="mf-team${activeTeam && activeTeam !== team.number ? ' is-dimmed' : ''}">
                 <header class="mf-team-head">
@@ -88,20 +123,20 @@
                 </header>
 
                 <div class="mf-record" aria-label="Record ${team.wins} wins, ${team.losses} losses, ${team.ties} ties">
-                    <span class="is-win"><b>${team.wins}</b>W</span>
-                    <span class="is-loss"><b>${team.losses}</b>L</span>
-                    <span class="is-tie"><b>${team.ties}</b>T</span>
+                    <span class="is-win"><b ${live('wins')}>${team.wins}</b>W</span>
+                    <span class="is-loss"><b ${live('losses')}>${team.losses}</b>L</span>
+                    <span class="is-tie"><b ${live('ties')}>${team.ties}</b>T</span>
                 </div>
                 <div class="mf-winrate">
-                    <span class="mf-winrate-track"><span class="mf-winrate-fill" data-pct="${rate}"></span></span>
+                    <span class="mf-winrate-track"><span class="mf-winrate-fill" data-pct="${rate}" ${live('rate')}></span></span>
                     <span>${team.win_rate == null ? 'No results yet' : `${team.win_rate}% win rate`}</span>
                 </div>
 
                 <dl class="mf-stats">
-                    <div><dt>Best rank</dt><dd>${team.best_rank ? `#${esc(team.best_rank)}` : '—'}</dd></div>
-                    <div><dt>High score</dt><dd>${num(team.high_score)}</dd></div>
-                    <div><dt>Avg score</dt><dd>${num(team.average_score)}</dd></div>
-                    <div><dt>Events</dt><dd>${num(team.events)}</dd></div>
+                    <div><dt>Best rank</dt><dd ${live('rank')}>${team.best_rank ? `#${esc(team.best_rank)}` : '—'}</dd></div>
+                    <div><dt>High score</dt><dd ${live('high')}>${num(team.high_score)}</dd></div>
+                    <div><dt>Avg score</dt><dd ${live('avg')}>${num(team.average_score)}</dd></div>
+                    <div><dt>Events</dt><dd ${live('events')}>${num(team.events)}</dd></div>
                 </dl>
 
                 <div class="mf-skills">
@@ -110,8 +145,8 @@
                         ${skills ? `<span class="mf-skills-best">Best <b>${esc(skills.best_combined)}</b>${skills.best_rank ? ` · #${esc(skills.best_rank)} at an event` : ''}</span>` : ''}
                     </p>
                     ${skills
-                        ? skillBar('Driver', 'gamepad-2', skills.best_driver, maxSkill)
-                          + skillBar('Auton', 'cpu', skills.best_programming, maxSkill)
+                        ? skillBar('Driver', 'gamepad-2', skills.best_driver, maxSkill, `${team.number}-driver`)
+                          + skillBar('Auton', 'cpu', skills.best_programming, maxSkill, `${team.number}-auton`)
                         : '<p class="mf-empty">No skills runs this season.</p>'}
                 </div>
             </article>`;
@@ -293,21 +328,41 @@
             el.style.width = `${Math.max(0, Math.min(100, Number(el.dataset.pct) || 0))}%`;
         });
         if (typeof refreshLucideIcons === 'function') refreshLucideIcons();
+        markChanges();
+    }
+
+    // The elements are redrawn, so look the event up again after render().
+    function eventEl(key) {
+        return Array.from(root.querySelectorAll('.mf-event')).find(el => el.dataset.event === key);
     }
 
     root.addEventListener('click', e => {
         const chip = e.target.closest('.mf-chip');
         if (chip) {
-            activeTeam = chip.dataset.team;
+            const value = chip.dataset.team;
+            const changed = value !== activeTeam;
+            activeTeam = value;
             render();
+            // The redraw replaced the button that had focus.
+            const now = Array.from(root.querySelectorAll('.mf-chip')).find(c => c.dataset.team === value);
+            if (now) now.focus({ preventScroll: true });
+            if (changed) enter(root.querySelectorAll('.mf-event'));
             return;
         }
+        const head = e.target.closest('.mf-event-head');
+        if (head && !head.parentElement.open) opening = head.parentElement.dataset.event;
         const more = e.target.closest('.mf-more');
         if (more) {
             const key = more.dataset.more;
-            if (expandedEvents.has(key)) expandedEvents.delete(key);
-            else expandedEvents.add(key);
+            const showing = !expandedEvents.has(key);
+            if (showing) expandedEvents.add(key);
+            else expandedEvents.delete(key);
             render();
+            const event = eventEl(key);
+            if (!event) return;
+            const button = event.querySelector('.mf-more');
+            if (button) button.focus({ preventScroll: true });
+            if (showing) enter(Array.from(event.querySelectorAll('.mf-match')).slice(MATCHES_SHOWN));
         }
     });
 
@@ -317,6 +372,11 @@
         if (!details) return;
         if (details.open) openEvents.add(details.dataset.event);
         else openEvents.delete(details.dataset.event);
+        // Only the event the visitor just opened; redraws fire this event too.
+        if (details.open && opening === details.dataset.event) {
+            opening = null;
+            enter(details.querySelector('.mf-event-body').children);
+        }
     }, true);
 
     async function load() {

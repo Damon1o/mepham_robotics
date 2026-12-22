@@ -62,7 +62,7 @@
     border: 2px solid rgba(255, 255, 255, 0.35);
     color: #fff;
     text-decoration: none;
-    transition: var(--transition-base);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .crew-faces:hover,
@@ -82,15 +82,30 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    transition: transform 0.2s ease;
+    transition: translate var(--transition-base) var(--ease-spring);
 }
 
 .crew-face + .crew-face {
     margin-left: -14px;
 }
 
-.crew-faces:hover .crew-face {
-    transform: translateY(-3px);
+.crew-face:nth-child(2) { transition-delay: 25ms; }
+.crew-face:nth-child(3) { transition-delay: 50ms; }
+.crew-face:nth-child(4) { transition-delay: 75ms; }
+.crew-face:nth-child(5) { transition-delay: 100ms; }
+.crew-face:nth-child(6) { transition-delay: 125ms; }
+.crew-face:nth-child(7) { transition-delay: 150ms; }
+.crew-face:nth-child(n+8) { transition-delay: 175ms; }
+
+.crew-faces:active .crew-face,
+.crew-faces:focus-visible .crew-face {
+    translate: 0 -6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .crew-faces:hover .crew-face {
+        translate: 0 -5px;
+    }
 }
 
 .crew-face--initials {

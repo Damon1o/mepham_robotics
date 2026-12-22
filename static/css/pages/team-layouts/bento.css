@@ -37,7 +37,7 @@
     color: var(--text-dark);
     box-shadow: var(--shadow-card);
     text-decoration: none;
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .bento-tile {
@@ -49,9 +49,7 @@
     flex-basis: 300px;
 }
 
-a.bento-tile:hover,
 a.bento-tile:focus-visible {
-    transform: translateY(-2px);
     box-shadow: var(--shadow-card-hover);
 }
 
@@ -314,5 +312,38 @@ a.bento-tile:focus-visible {
 
     .bento-tile--wide {
         flex-basis: 100%;
+    }
+}
+
+/* The faces in the Team tile stand up one after another; a goal ring turns when tapped. */
+.bento-face {
+    transition: translate var(--transition-base) var(--ease-spring);
+}
+
+.bento-face:nth-child(2) { transition-delay: 30ms; }
+.bento-face:nth-child(3) { transition-delay: 60ms; }
+.bento-face:nth-child(4) { transition-delay: 90ms; }
+.bento-face:nth-child(5) { transition-delay: 120ms; }
+.bento-face:nth-child(n+6) { transition-delay: 150ms; }
+
+.bento-tile--people:active .bento-face {
+    translate: 0 -5px;
+}
+
+.bento-ring {
+    transition: scale var(--transition-base) var(--ease-spring);
+}
+
+.bento-ring-item:active .bento-ring {
+    scale: 1.14;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .bento-tile--people:hover .bento-face {
+        translate: 0 -4px;
+    }
+
+    .bento-ring-item:hover .bento-ring {
+        scale: 1.1;
     }
 }

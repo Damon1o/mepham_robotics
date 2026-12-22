@@ -106,10 +106,6 @@
     border-left: 4px solid var(--accent-gold);
 }
 
-.spotlight-stage .spec-card:hover {
-    transform: translateX(4px);
-}
-
 .spotlight-stage .spec-label {
     font-size: 0.75rem;
     margin-bottom: 0.25rem;
