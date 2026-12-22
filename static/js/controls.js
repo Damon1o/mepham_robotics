@@ -29,7 +29,8 @@
     'use strict';
 
     const SEARCH_AT = 10;
-    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Either reduced motion switch, asked at the moment something is about to move.
+    const reduced = () => Boolean(window.prefersReducedMotion?.());
     const SVG_NS = 'http://www.w3.org/2000/svg';
     let uid = 0;
     const nextId = prefix => `ctl-${prefix}-${++uid}`;
@@ -118,6 +119,18 @@
         });
     }
 
+    // Something the visitor just changed springs back into shape.
+    const EASE_OUT = 'cubic-bezier(0.25, 1, 0.5, 1)';
+    function spring(node, from) {
+        if (!node || reduced()) return;
+        node.animate([from, { scale: 1 }], { duration: 280, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+    }
+
+    // Segmented choices hide their radio, so the face that was picked answers instead.
+    document.addEventListener('change', e => {
+        if (e.target.matches?.('.segmented input')) spring(e.target.nextElementSibling, { scale: 0.85 });
+    });
+
     // --- Popover layer -----------------------------------------------------------------------
     // One popover at a time, fixed to the viewport beside its anchor. On a narrow
     // screen it docks to the bottom edge as a sheet.
@@ -188,8 +201,8 @@
             const hadFocus = pop.contains(document.activeElement);
             cancelAnimationFrame(frame);
             current = null;
-            // Dismissed, it shrinks back into its corner; a choice closes it at once.
-            if ((reason === 'outside' || reason === 'toggle') && pop.classList.contains('is-open') && !REDUCED.matches) {
+            // Dismissed, it shrinks back into its corner; a menu choice closes it at once.
+            if (['outside', 'toggle', 'escape', 'done'].includes(reason) && pop.classList.contains('is-open') && !reduced()) {
                 pop.classList.remove('is-open');
                 pop.classList.add('is-leaving');
                 setTimeout(() => pop.remove(), 140);
@@ -323,7 +336,7 @@
                 pill.classList.remove('is-on');
                 return;
             }
-            const jump = !smooth || !pill.classList.contains('is-on') || REDUCED.matches;
+            const jump = !smooth || !pill.classList.contains('is-on') || reduced();
             if (jump) pill.classList.add('is-instant');
             pill.style.transform = `translateY(${item.node.offsetTop}px)`;
             pill.style.height = `${item.node.offsetHeight}px`;
@@ -428,11 +441,13 @@
             if (!item.option.selected) {
                 item.option.selected = true;
                 fire(select, 'input', 'change');
-                // The new label settles in out of a soft blur.
-                if (byPointer && !REDUCED.matches) {
+                // The field settles as it takes the new label.
+                if (byPointer && !reduced()) {
                     select.classList.remove('cs-swap');
                     void select.offsetWidth;
                     select.classList.add('cs-swap');
+                    // Taken off again, or it would mask the field's own focus hop.
+                    setTimeout(() => select.classList.remove('cs-swap'), 260);
                 }
             }
         }
@@ -706,7 +721,9 @@
             current = null;
             const trigger = triggers.get(input);
             trigger.setAttribute('aria-expanded', 'false');
+            const before = input.value;
             if (reason !== 'escape' && reason !== 'replaced' && reason !== 'gone') commit(state);
+            if (input.value !== before) spring(trigger.querySelector('.dp-text'), { scale: 0.85 });
             if (hadFocus && reason !== 'outside') trigger.focus({ preventScroll: true });
         }
 
@@ -768,6 +785,13 @@
                 current.focusDay = addMonths(current.focusDay, n);
             }
             draw();
+            // The new page of the calendar comes in from the side it was fetched from.
+            // It plays over the live buttons, so a held key never waits for it.
+            if (!reduced()) {
+                const page = current.mode === 'months' ? current.cal.months : current.cal.grid;
+                page.animate([{ transform: `translateX(${Math.sign(n) * 14}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+                    { duration: 200, easing: EASE_OUT });
+            }
         }
 
         function draw() {
@@ -1434,7 +1458,6 @@
     // is in view, and the edges fade while there is more to scroll (controls.css, section 10).
 
     const AnimatedList = (function () {
-        const still = window.matchMedia('(prefers-reduced-motion: reduce)');
         const seen = new WeakSet();
 
         function fades(list) {
@@ -1473,7 +1496,7 @@
                 fit(list, selector);
                 fades(list);
             };
-            const inView = 'IntersectionObserver' in window && !still.matches && new IntersectionObserver(entries => {
+            const inView = 'IntersectionObserver' in window && !reduced() && new IntersectionObserver(entries => {
                 entries.forEach(entry => {
                     // An item moved to another list reports here once more; only its own list counts.
                     if (list.contains(entry.target)) entry.target.classList.toggle('is-in', entry.intersectionRatio >= 0.5);

@@ -24,7 +24,19 @@
 
     // --- Status and toasts ----------------------------------------------------------
 
+    // The page-wide line reacts when a save lands or fails; typing and "Saving…" stay still.
+    function bump(before) {
+        const state = status.dataset.state;
+        if (!before || before === state || window.prefersReducedMotion?.()) return;
+        if (state === 'saved') {
+            status.animate([{ scale: 1.15 }, { scale: 1 }], { duration: 280, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+        } else if (state === 'error') {
+            status.animate(['0 0', '-5px 0', '5px 0', '-3px 0', '0 0'].map(translate => ({ translate })), { duration: 360 });
+        }
+    }
+
     function setStatus() {
+        const before = status.dataset.state;
         if (inFlight > 0) {
             status.textContent = 'Saving…';
             status.dataset.state = 'saving';
@@ -38,6 +50,7 @@
             status.textContent = 'All changes saved';
             status.dataset.state = 'saved';
         }
+        bump(before);
     }
 
     function toast(message, category = 'info') {
@@ -380,7 +393,7 @@
         const item = dialog.closest('[data-row]');
         // Escape first closes an open dropdown or date picker inside, not the whole dialog.
         dialog.addEventListener('cancel', e => {
-            if (dialog.querySelector('.ctl-pop')) e.preventDefault();
+            if (dialog.querySelector('.ctl-pop:not(.is-leaving)')) e.preventDefault();
         });
         // A click on the dimmed backdrop lands on the dialog itself.
         dialog.addEventListener('click', e => {
@@ -395,6 +408,8 @@
                 refreshListButtons(row);
                 listComplete(row);
                 scheduleList(row, 100);
+                // Its card is gone, so focus goes back to the button that made it.
+                row.querySelector('[data-action="row-add"]')?.focus({ preventScroll: true });
                 return;
             }
             refreshCard(item);
@@ -424,6 +439,11 @@
 
         if (action === 'row-add') {
             const item = addRow(row);
+            // The new row drops into the list.
+            if (!item.classList.contains('list-row--card') && !window.prefersReducedMotion?.()) {
+                item.animate([{ translate: '0 -10px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+                    { duration: 240, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+            }
             // Saved once something is typed; an empty new row would fail validation.
             if (item.classList.contains('list-row--card')) {
                 watchDialog(item.querySelector('.list-dialog'));

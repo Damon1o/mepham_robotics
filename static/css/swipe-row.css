@@ -11,7 +11,7 @@
     --sr-on-drawer: #ffffff;
     --sr-action: #b3261e;
     --sr-on-action: #ffffff;
-    --sr-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --sr-ease-out: var(--ease-out-quart);
 
     position: relative;
 }
@@ -100,6 +100,20 @@
 
 .swipe-row__action:active .swipe-row__glyph {
     transform: scale(0.97);
+}
+
+/* Far enough to run: the icon swells, so letting go is no surprise. */
+.swipe-row__action--commit .swipe-row__icon {
+    transition: scale 160ms var(--ease-spring);
+}
+
+.swipe-row__action--commit.is-armed .swipe-row__icon {
+    scale: 1.3;
+}
+
+/* The global button nudge would open a gap beside the drawer. */
+.swipe-row__action:active {
+    translate: none;
 }
 
 .swipe-row__block {
@@ -233,6 +247,10 @@
     .swipe-row__action:active .swipe-row__glyph {
         transform: none;
     }
+}
+
+[data-motion="reduce"] .swipe-row__action:active .swipe-row__glyph {
+    transform: none;
 }
 
 @media (forced-colors: active) {

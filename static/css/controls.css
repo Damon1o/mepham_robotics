@@ -35,7 +35,7 @@
     --ctl-shadow: 5px 5px 0 var(--ink);
     --ctl-radius: 7px;
     --ctl-radius-sm: 4px;
-    --ctl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ctl-ease-out: var(--ease-out-quart);
     --ctl-drop-line: #9a6f00;
     --ctl-drop-veil: rgba(255, 244, 194, 0.7);
 }
@@ -113,16 +113,20 @@ select.cs-select[aria-expanded="true"] {
     background-image: var(--cs-chevron-open) !important;
 }
 
-/* A label picked with the pointer settles in out of a soft blur. */
+/* A field that just took a choice from its menu settles back into place. */
 select.cs-select.cs-swap {
-    animation: cs-swap 0.16s ease;
+    animation: cs-swap 0.24s var(--ease-spring);
 }
 
 @keyframes cs-swap {
     from {
-        color: transparent;
-        text-shadow: 0 0 3px var(--cs-ink, currentColor);
+        scale: 0.96;
     }
+}
+
+/* Inside a popover the menu itself is what moves; its fields do not hop too. */
+.ctl-pop input:focus {
+    animation: none;
 }
 
 /* The open menu */
@@ -743,6 +747,14 @@ select.cs-select.cs-swap {
 }
 
 .file-drop .ctl-icon {
+    transition: translate 0.18s var(--ease-spring);
+}
+
+.file-drop.is-over .ctl-icon {
+    translate: 0 -3px;
+}
+
+.file-drop .ctl-icon {
     width: 1.2rem;
     height: 1.2rem;
     color: var(--ctl-accent-ink);
@@ -1076,8 +1088,14 @@ input[type="search"]::-webkit-search-cancel-button {
     :where(input[type="checkbox"], input[type="radio"]),
     :where(input[type="checkbox"], input[type="radio"])::before,
     .file-drop,
-    .drop-note {
+    .drop-note,
+    .file-drop .ctl-icon {
         animation: none;
         transition: none;
     }
+}
+
+[data-motion="reduce"] [data-animated-list].is-animated .ctl-animated-item {
+    opacity: 1;
+    transform: none;
 }
