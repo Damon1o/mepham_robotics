@@ -1131,13 +1131,9 @@
 }
 
 .hero-sea .sea-wave--front {
-    --wave-fill: #fff;
+    --wave-fill: var(--paper);
     --wave-h: 42px;
     --swell-w: 520px;
-}
-
-[data-theme="dark"] .hero-sea .sea-wave--front {
-    --wave-fill: #14090b;
 }
 
 /* --- SPONSORS & PARTNERS --- */
@@ -1288,34 +1284,33 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
 }
 
 /* ==========================================================================
-   The season line and the match scoreboard. These two are flat, in wide
-   Archivo, on purpose: no paper, outlines or hard shadows.
+   The season line and the match scoreboard. The site's paper, ink,
+   maroon and gold, but flat and in wide Archivo on purpose.
    ========================================================================== */
 .season, .scores {
-    --bg: #fff;
-    --text: #1d0c0f;
-    --soft: #6b5558;
-    --line: #1d0c0f22;
-    --mark: #7f1420;
-    --deep: #1b080b;
+    --text: var(--text-dark);
+    --soft: var(--text-light);
+    --line: rgba(31, 23, 18, 0.14);
+    --mark: var(--maroon-dark);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     max-width: none;
     margin: 0;
     padding: clamp(56px, 8vw, 112px) max(5vw, 16px);
-    background: var(--bg);
     color: var(--text);
     font-family: Archivo, Arial, sans-serif;
     font-size: 17px;
     line-height: 1.55;
 }
-[data-theme="dark"] .season { --bg: #14090b; --text: #f7eeee; --soft: #b9a3a6; --line: #f7eeee24; --mark: #f08a93; }
+[data-theme="dark"] .season { --line: rgba(239, 230, 214, 0.16); --mark: #e6b8b9; }
 .season-in { max-width: 1240px; margin-inline: auto; }
 .season-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 40px; }
 .season h2, .scores h2 { width: auto; margin: 0; color: inherit; font-family: inherit; font-size: clamp(28px, 4.4vw, 52px); font-stretch: 125%; font-weight: 750; letter-spacing: -0.025em; line-height: 1; text-align: left; text-wrap: balance; }
+.season { background: var(--paper); }   /* the hero's front wave is the same flat sheet */
+.season h2 { color: var(--mark); }
 .season h3 { color: inherit; font-family: inherit; font-stretch: 112%; font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
 .season a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .season button, .scores button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.season :focus-visible, .scores :focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--deep); }
+.season :focus-visible, .scores :focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink-on-gold); }
 
 /* --- The season --- */
 .course { display: block; width: 100%; height: 190px; margin-top: 28px; overflow: visible; }
@@ -1323,7 +1318,7 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
 .course .depth { stroke: var(--line); }
 .course .ahead { stroke: var(--mark); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
 .course .sailed { stroke: var(--mark); stroke-width: 4; }
-.course circle { fill: var(--bg); stroke: var(--mark); stroke-width: 3; }
+.course circle { fill: var(--paper); stroke: var(--mark); stroke-width: 3; }
 .course circle.done { fill: var(--mark); }
 .course path.hull { fill: var(--text); }
 .course path.sail { fill: var(--mark); }
@@ -1353,27 +1348,28 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
 .roll u { display: block; height: 1em; text-decoration: none; }
 
 /* --- Match scores --- */
-.scores { --soft: #c9adb1; --line: #ffffff24; background: var(--deep); color: #fff; }
+.scores { --cream: #fffaf0; --soft: #f0d3cd; --line: rgba(255, 250, 240, 0.2); background: var(--maroon-dark); color: var(--cream); }
 .scores[hidden] { display: none; }
 .scores-event { margin-top: 12px; color: var(--soft); }
 .scores .pick { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 24px; }
 .scores .pick button { position: relative; min-height: 44px; color: var(--soft); font-weight: 600; transition: color 0.16s; }
-.scores .pick button::after { content: ""; position: absolute; inset: auto 0 4px; height: 3px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform 0.28s var(--ease); }
-.scores .pick [aria-pressed="true"] { color: #fff; }
+.scores .pick button::after { content: ""; position: absolute; inset: auto 0 4px; height: 3px; background: var(--accent-gold); transform: scaleX(0); transform-origin: left; transition: transform 0.28s var(--ease); }
+.scores .pick [aria-pressed="true"] { color: var(--cream); }
 .scores .pick [aria-pressed="true"]::after { transform: none; }
 .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); margin-top: 28px; }
 .big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0 24px; }
 .big .roll { font-size: clamp(76px, 14vw, 200px); letter-spacing: -0.05em; transition: color 0.3s; }
 .side p { margin-top: 12px; line-height: 1.45; }
 .side small { display: block; color: var(--soft); font-size: 14px; }
-.side.is-behind .roll { color: #8f6b70; }
+[data-theme="dark"] .scores h2, [data-theme="dark"] .side .roll { color: var(--cream); }
+.side.is-behind .roll, [data-theme="dark"] .side.is-behind .roll { color: #cf8f8c; }
 .what { grid-column: 1 / -1; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); }
-.what strong { color: #fff; }
-.scores .games { max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent; }
+.what strong { color: var(--cream); }
+.scores .games { max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 250, 240, 0.4) transparent; }
 .scores .games button { display: grid; grid-template-columns: minmax(0, 1fr) 5.4em 2.6em; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: 16px; transition: background-color 0.14s, color 0.14s; }
-.scores .games button:hover { color: #fff; }
+.scores .games button:hover { color: var(--cream); }
 .scores .games button:focus-visible { outline-offset: -3px; }
-.scores .games [aria-pressed="true"], .scores .games [aria-pressed="true"]:hover { background: #fff; color: var(--deep); }
+.scores .games [aria-pressed="true"], .scores .games [aria-pressed="true"]:hover { background: var(--accent-gold); color: var(--ink-on-gold); }
 .scores .games span { font-weight: 650; font-variant-numeric: tabular-nums; }
 .scores .games button span { text-align: right; }
 
