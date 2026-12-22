@@ -30,12 +30,6 @@
     border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.gm-goal:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 /* A finished goal reads at a glance: the tile itself turns gold. */

@@ -169,20 +169,42 @@
     text-align: center;
 }
 
+/* An award tapped or pointed at: its medallion turns to face you. */
+.plaque-medallion {
+    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+}
+
+.plaque-line:not(.is-zero):active .plaque-medallion {
+    rotate: -18deg;
+    scale: 1.16;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .plaque-line:not(.is-zero):hover .plaque-medallion {
+        rotate: -12deg;
+        scale: 1.1;
+    }
+}
+
 /* Shimmer awards catch the light as you pass over them. */
+.plaque-line--shimmer {
+    clip-path: inset(-4px -10px);
+}
+
 .plaque-line--shimmer::after {
     content: '';
     position: absolute;
     inset: -4px -10px;
     background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
-    background-size: 250% 100%;
-    background-position: 120% 0;
+    /* Parked just outside the line, where the clip hides it. */
+    translate: -110% 0;
     pointer-events: none;
-    transition: background-position 0.9s ease;
 }
 
-.plaque-line--shimmer:hover::after {
-    background-position: -20% 0;
+.plaque-line--shimmer:hover::after,
+.plaque-line--shimmer:active::after {
+    translate: 110% 0;
+    transition: translate 0.9s var(--ease-out-quart);
 }
 
 /* Not won yet: engraved but unpolished. */
@@ -231,6 +253,21 @@
 
 @media (prefers-reduced-motion: reduce) {
     .plaque-line--shimmer::after {
-        transition: none;
+        display: none;
     }
+
+    .plaque-line:not(.is-zero):hover .plaque-medallion,
+    .plaque-line:not(.is-zero):active .plaque-medallion {
+        rotate: none;
+        scale: none;
+    }
+}
+
+[data-motion="reduce"] .plaque-line--shimmer::after {
+    display: none;
+}
+
+[data-motion="reduce"] .plaque-line .plaque-medallion {
+    rotate: none;
+    scale: none;
 }

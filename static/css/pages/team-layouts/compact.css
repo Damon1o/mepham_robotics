@@ -144,7 +144,7 @@
     font-weight: 700;
     text-decoration: none;
     box-shadow: var(--shadow-card);
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .cc-link svg {
@@ -154,8 +154,6 @@
 
 .cc-link:hover,
 .cc-link:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
     background: var(--accent-gold);
     color: var(--ink-on-gold);
 }
@@ -249,5 +247,21 @@
     .cc-link {
         flex: 1 1 100%;
         justify-content: center;
+    }
+}
+
+.cc-chip-face {
+    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+}
+
+.cc-chip:active .cc-chip-face {
+    rotate: -10deg;
+    scale: 0.94;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cc-chip:hover .cc-chip-face {
+        rotate: -6deg;
+        scale: 1.1;
     }
 }

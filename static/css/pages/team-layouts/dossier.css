@@ -214,15 +214,13 @@
     font-size: 0.8rem;
     color: var(--text-dark);
     text-decoration: none;
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .dossier-link:hover,
 .dossier-link:focus-visible {
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .dossier-link svg {

@@ -35,6 +35,19 @@
     const loaded = new Map();
     let board = null;
     let request = 0;
+    // Set by a filter the visitor picked; the next full draw shows what came in.
+    let picked = false;
+    let filling = false;
+
+    // The first rows of a new list slide in, so it is clear the table changed.
+    function enter(rows) {
+        if (window.prefersReducedMotion && window.prefersReducedMotion()) return;
+        Array.from(rows).slice(0, 7).forEach((row, i) => {
+            if (row.animate) row.animate(
+                [{ translate: '-10px 0', opacity: 0.2 }, { translate: '0 0', opacity: 1 }],
+                { duration: 220, delay: i * 30, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'backwards' });
+        });
+    }
     const fmt = new Intl.NumberFormat();
 
     function h(tag, className, text) {
@@ -186,7 +199,9 @@
         const regions = [...new Set(board.rows.map(r => r[REGION]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
         els.region.replaceChildren(new Option('All regions', ''), ...regions.map(r => new Option(r, r)));
         els.region.value = regions.includes(keep) ? keep : '';
+        filling = true;
         els.region.dispatchEvent(new Event('change', { bubbles: true }));
+        filling = false;
     }
 
     // --- Loading --------------------------------------------------------------------------
@@ -201,6 +216,8 @@
             fillRegions();
             drawOurs();
             draw();
+            if (picked) enter(els.rows.children);
+            picked = false;
             els.updated.textContent = data.fetched_at
                 ? ` · updated ${relative(data.fetched_at)}${data.stale ? ' (RobotEvents is not answering, so this may be out of date)' : ''}`
                 : '';
@@ -245,6 +262,7 @@
     els.grades.forEach(chip => chip.addEventListener('click', () => {
         if (state.grade === chip.dataset.grade) return;
         state.grade = chip.dataset.grade;
+        picked = true;
         els.grades.forEach(c => {
             c.classList.toggle('is-on', c === chip);
             c.setAttribute('aria-pressed', String(c === chip));
@@ -259,18 +277,26 @@
         if (!board) return;
         state.shown = PAGE;
         draw();
+        enter(els.rows.children);
     });
 
-    els.season.addEventListener('change', load);
+    els.season.addEventListener('change', () => {
+        picked = true;
+        load();
+    });
     els.region.addEventListener('change', () => {
         if (!board) return;
         state.shown = PAGE;
         draw();
+        // Refilling the list after a load fires this too; load() handles that one.
+        if (!filling) enter(els.rows.children);
     });
 
     els.more.addEventListener('click', () => {
+        const before = state.shown;
         state.shown += PAGE;
         draw();
+        enter(Array.from(els.rows.children).slice(before));
     });
 
     document.addEventListener('keydown', event => {

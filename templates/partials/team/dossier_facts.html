@@ -36,16 +36,16 @@
 
 <div class="dossier-card dossier-links">
     {% if has_notebook %}
-    <a href="{{ team.notebook_link }}" class="dossier-link" target="_blank" rel="noopener">
+    <a href="{{ team.notebook_link }}" class="lift-card dossier-link" target="_blank" rel="noopener">
         <i data-lucide="book" aria-hidden="true"></i>Engineering Notebook
     </a>
     {% endif %}
     {% if robotevents_url %}
-    <a href="{{ robotevents_url }}" class="dossier-link" target="_blank" rel="noopener">
+    <a href="{{ robotevents_url }}" class="lift-card dossier-link" target="_blank" rel="noopener">
         <i data-lucide="external-link" aria-hidden="true"></i>RobotEvents profile
     </a>
     {% endif %}
-    <a href="{{ url_for('contact') }}" class="dossier-link">
+    <a href="{{ url_for('contact') }}" class="lift-card dossier-link">
         <i data-lucide="mail" aria-hidden="true"></i>Contact the team
     </a>
 </div>
