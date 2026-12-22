@@ -44,7 +44,7 @@ def test_mentor_card_shows_topics_and_an_ask_button(admin):
     assert save(admin, 'alumni.people', [alum(mentor=True, topics='CAD, college essays'),
                                          alum(name='Grace Hopper', class_year=2025, school='MIT')]).status_code == 200
     html = admin.get('/alumni').get_data(as_text=True)
-    assert 'Ask me about' in html and '<li>CAD</li><li>college essays</li>' in html
+    assert 'Ask me about CAD, college essays.' in html
     assert 'data-ask="Ada Lovelace"' in html and 'Ask Ada' in html
     assert 'data-ask="Grace Hopper"' not in html
     # The ask form offers only mentors.

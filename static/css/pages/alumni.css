@@ -36,15 +36,15 @@
     display: none !important;
 }
 
-/* One colour per pathway, used by the bar, chips, avatars and badges. */
-.al-p-engineering { --p: #800000; }
-.al-p-computing { --p: #1b6f8a; }
-.al-p-science { --p: #2f7d4f; }
-.al-p-business { --p: #b07d00; }
-.al-p-arts { --p: #6b4aa6; }
-.al-p-service { --p: #3d5a80; }
-.al-p-trades { --p: #a0522d; }
-.al-p-other { --p: #857676; }
+/* One maroon in steps, the biggest pathway darkest; used by the bar and the chip dots. */
+.al-shade-1 { --p: color-mix(in srgb, var(--al-share) 100%, var(--al-paper)); }
+.al-shade-2 { --p: color-mix(in srgb, var(--al-share) 72%, var(--al-paper)); }
+.al-shade-3 { --p: color-mix(in srgb, var(--al-share) 52%, var(--al-paper)); }
+.al-shade-4 { --p: color-mix(in srgb, var(--al-share) 38%, var(--al-paper)); }
+.al-shade-5 { --p: color-mix(in srgb, var(--al-share) 28%, var(--al-paper)); }
+.al-shade-6 { --p: color-mix(in srgb, var(--al-share) 21%, var(--al-paper)); }
+.al-shade-7 { --p: color-mix(in srgb, var(--al-share) 15%, var(--al-paper)); }
+.al-shade-8 { --p: color-mix(in srgb, var(--al-share) 11%, var(--al-paper)); }
 
 .al-kicker {
     display: flex;
@@ -199,12 +199,20 @@
    3. PATHWAY BAR AND FILTER CHIPS
    ================================================================ */
 
+.al-paths {
+    --al-share: var(--maroon-dark);
+}
+
+[data-theme="dark"] .al-paths {
+    --al-share: #e6b8b9;
+}
+
 .al-bar {
     display: flex;
     gap: 3px;
-    height: 14px;
+    height: 10px;
     margin-bottom: 1.1rem;
-    border-radius: 999px;
+    border-radius: var(--r-sm);
     overflow: hidden;
 }
 
@@ -243,12 +251,12 @@
 }
 
 .al-chip:hover {
-    border-color: var(--p, var(--maroon-dark));
+    border-color: var(--maroon-dark);
 }
 
 .al-chip[aria-pressed="true"] {
-    border-color: var(--p, var(--maroon-dark));
-    background: color-mix(in srgb, var(--p, var(--maroon-dark)) 12%, var(--al-paper));
+    border-color: var(--maroon-dark);
+    background: color-mix(in srgb, var(--maroon-dark) 12%, var(--al-paper));
 }
 
 .al-dot {
@@ -361,52 +369,6 @@
     color: var(--maroon-dark);
 }
 
-/* A mentor's card: what to ask them about, and the button that picks them in the form. */
-.al-card-ask {
-    display: grid;
-    gap: 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px dashed var(--al-rule);
-}
-
-.al-ask-label {
-    margin: 0;
-    color: var(--al-muted);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.al-topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.al-topics li {
-    padding: 0.2rem 0.6rem;
-    border: 1px solid var(--al-rule);
-    border-radius: 999px;
-    background: var(--al-soft);
-    font-size: 0.8rem;
-}
-
-.al-btn--small {
-    justify-self: start;
-    min-height: 2.25rem;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.85rem;
-}
-
-.al-btn--small:hover {
-    background: var(--maroon-dark);
-    color: #fff;
-}
-
 .al-count {
     min-height: 1.2em;
     margin: 0.5rem 0 1rem;
@@ -446,152 +408,107 @@
 
 .al-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+    gap: 1.25rem;
+    align-items: start;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* A yearbook print: square photo to the edge, then plain words. */
 .al-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding: 1.25rem;
-    border: 1px solid var(--al-rule);
-    border-top: 4px solid var(--p);
-    border-radius: var(--r-md);
-    background: var(--al-paper);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.al-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card);
-}
-
-.al-card-head {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-}
-
-.al-avatar {
     display: grid;
-    flex: none;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
+    grid-template-columns: 208px minmax(0, 1fr);
     overflow: hidden;
-    background: color-mix(in srgb, var(--p) 14%, var(--al-paper));
-    color: var(--p);
-    font-weight: 800;
-    letter-spacing: 0.5px;
+    border: var(--edge) solid var(--card-line);
+    border-radius: var(--r-sm);
+    background: var(--al-paper);
+    box-shadow: var(--shadow-sm);
 }
 
-.al-avatar picture,
-.al-avatar img {
+.al-card[hidden] {
+    display: none;
+}
+
+.al-photo {
+    display: grid;
+    place-items: center;
+    height: calc(208px + var(--edge));
+    margin-bottom: calc(-1 * var(--edge));   /* on a short card the bottom line tucks under the card's own */
+    border: solid var(--card-line);
+    border-width: 0 var(--edge) var(--edge) 0;
+    overflow: hidden;
+    background: var(--maroon-dark);
+    color: #fffaf0;
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.al-photo picture {
+    display: contents;
+}
+
+.al-photo img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.al-card-who {
-    flex: 1;
-    min-width: 0;
-}
-
-.al-card-who h4 {
+.al-card-text {
+    padding: 1.25rem 1.5rem 1.5rem;
     font-size: 1.05rem;
-    line-height: 1.25;
-}
-
-.al-card-class {
-    margin: 0.15rem 0 0;
-    color: var(--al-muted);
-    font-size: 0.85rem;
-}
-
-.al-card-link {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    color: var(--al-muted);
-    transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.al-card-link:hover {
-    background: var(--al-soft);
-    color: var(--maroon-dark);
-}
-
-.al-card-link svg {
-    width: 1.05rem;
-    height: 1.05rem;
-}
-
-.al-card-facts {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.93rem;
-}
-
-.al-card-facts li {
-    display: flex;
-    gap: 0.55rem;
-    line-height: 1.4;
-}
-
-.al-card-facts svg {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin-top: 0.15rem;
-    color: var(--p);
-}
-
-.al-card-facts small {
-    display: block;
-    color: var(--al-muted);
-    font-size: 0.85rem;
-}
-
-.al-card-quote {
-    margin: 0;
-    padding: 0.7rem 0.9rem;
-    border-left: 3px solid var(--p);
-    border-radius: 0 10px 10px 0;
-    background: var(--al-soft);
-    font-size: 0.92rem;
-    font-style: italic;
     line-height: 1.5;
 }
 
-.al-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    align-self: flex-start;
-    margin-top: auto;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--p) 12%, transparent);
-    color: var(--p);
-    font-size: 0.78rem;
+.al-card-text p,
+.al-card-text blockquote {
+    margin: 0;
+}
+
+.al-card-text h4 {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.al-card-role {
+    color: var(--al-muted);
+}
+
+.al-card-text .al-card-school {
+    margin-top: 0.9rem;
+    font-size: 1.15rem;
     font-weight: 700;
 }
 
-.al-badge svg {
-    width: 0.85rem;
-    height: 0.85rem;
+.al-card-text blockquote,
+.al-card-text blockquote + p,
+.al-card-text .al-card-links {
+    margin-top: 0.6rem;
+}
+
+.al-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+}
+
+.al-card-links a {
+    padding-block: 0.3rem;
+    color: var(--maroon-dark);
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+[data-theme="dark"] .al-card-links a {
+    color: #e6b8b9;
 }
 
 .al-none,
@@ -810,15 +727,6 @@
     --al-soft: rgba(255, 255, 255, 0.05);
 }
 
-[data-theme="dark"] .al-p-engineering { --p: #e07a7c; }
-[data-theme="dark"] .al-p-computing { --p: #5fb7d4; }
-[data-theme="dark"] .al-p-science { --p: #6fcf97; }
-[data-theme="dark"] .al-p-business { --p: #e8bd45; }
-[data-theme="dark"] .al-p-arts { --p: #b39ae6; }
-[data-theme="dark"] .al-p-service { --p: #8fb3e0; }
-[data-theme="dark"] .al-p-trades { --p: #e09a6b; }
-[data-theme="dark"] .al-p-other { --p: #a99a9a; }
-
 [data-theme="dark"] .al-kicker,
 [data-theme="dark"] .al-class-year span,
 [data-theme="dark"] .al-school-list span {
@@ -839,20 +747,8 @@
     border-color: #a32a2c;
     background: #a32a2c;
 }
-
-[data-theme="dark"] .al-card-link:hover,
 [data-theme="dark"] .al-chip--mentor svg {
     color: #e07a7c;
-}
-
-[data-theme="dark"] .al-btn--small {
-    border-color: #e07a7c;
-    background: transparent;
-    color: #f1e9e9;
-}
-
-[data-theme="dark"] .al-btn--small:hover {
-    background: #a32a2c;
 }
 
 [data-theme="dark"] .al-form-status.is-ok {
@@ -883,6 +779,25 @@
 }
 
 @media (max-width: 600px) {
+    /* The print sits on top of its caption. */
+    .al-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .al-photo {
+        height: 260px;
+        margin-bottom: 0;
+        border-width: 0 0 var(--edge);
+    }
+
+    .al-photo.is-initials {
+        height: 120px;
+    }
+
+    .al-card-text {
+        padding: 1rem 1.25rem 1.25rem;
+    }
+
     .al {
         padding: 2rem 1rem 4rem;
         gap: 2.5rem;
@@ -916,13 +831,8 @@
    ================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-    .al-card,
     .al-btn,
     .al-chip {
         transition: none;
-    }
-
-    .al-card:hover {
-        transform: none;
     }
 }

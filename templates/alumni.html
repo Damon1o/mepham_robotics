@@ -18,44 +18,31 @@
 href="{{ url }}"{% if url.startswith('http') %} target="_blank" rel="noopener"{% endif %}
 {%- endmacro %}
 
-{#- One alum: photo or initials, where they went, what they said. -#}
+{#- One alum, like a yearbook print: the photo (or initials) to the card's edge, then where they
+    went in plain words. The class is the heading above; the pathway shows when no major is given. -#}
 {% macro card(p) -%}
-{%- set path = paths.get(p.path) or paths['other'] -%}
-<li class="al-card al-p-{{ p.path if p.path in paths else 'other' }}{% if p.mentor %} is-mentor{% endif %}" data-alum
+<li class="al-card" data-alum
     data-path="{{ p.path if p.path in paths else 'other' }}" data-class-year="{{ p.class_year }}"
     data-school="{{ (p.school or '')|trim|lower }}"{% if p.mentor %} data-mentor{% endif %}
     data-search="{{ [p.name, p.school, p.study, p.now, p.team, p.class_year|string, p.topics]|join(' ')|lower }}">
-    <div class="al-card-head">
-        <div class="al-avatar" aria-hidden="true">
-            {%- if p.photo %}{{ site_photo({'image': p.photo}, '64px', decorative=True) }}{% else %}{{ p.initials }}{% endif -%}
-        </div>
-        <div class="al-card-who">
-            <h4>{{ p.name }}</h4>
-            <p class="al-card-class">Class of {{ p.class_year }}{% if p.team %} · {{ p.team }}{% endif %}</p>
-        </div>
-        {% if p.link %}
-        <a class="al-card-link" href="{{ p.link }}" target="_blank" rel="noopener" aria-label="{{ p.name }} online">
-            <i data-lucide="{{ 'linkedin' if 'linkedin.com' in p.link else 'arrow-up-right' }}" aria-hidden="true"></i></a>
+    <div class="al-photo{% if not p.photo %} is-initials{% endif %}" aria-hidden="true">
+        {%- if p.photo %}{{ site_photo({'image': p.photo}, '(max-width: 600px) 100vw, 208px', decorative=True) }}{% else %}{{ p.initials }}{% endif -%}
+    </div>
+    <div class="al-card-text">
+        <h4>{{ p.name }}</h4>
+        {% if p.team %}<p class="al-card-role">{{ p.team }}</p>{% endif %}
+        {% if p.school %}<p class="al-card-school">{{ p.school }}</p>{% endif %}
+        <p>{{ p.study or (paths.get(p.path) or paths['other'])[0] }}</p>
+        {% if p.now %}<p>{{ p.now }}</p>{% endif %}
+        {% if p.quote %}<blockquote>“{{ p.quote }}”</blockquote>{% endif %}
+        {% if p.mentor and p.topic_list %}<p>Ask me about {{ p.topic_list|join(', ') }}.</p>{% endif %}
+        {% if p.link or (p.mentor and al.ask_show) %}
+        <p class="al-card-links">
+            {% if p.mentor and al.ask_show %}<a href="#ask" data-ask="{{ p.name }}">Ask {{ p.name.split()[0] }}</a>{% endif %}
+            {% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener">{{ 'LinkedIn' if 'linkedin.com' in p.link else 'Website' }}<span class="visually-hidden"> of {{ p.name }} (opens in a new tab)</span></a>{% endif %}
+        </p>
         {% endif %}
     </div>
-    <ul class="al-card-facts">
-        {% if p.school %}<li><i data-lucide="graduation-cap" aria-hidden="true"></i><span>{{ p.school }}{% if p.study %}<small>{{ p.study }}</small>{% endif %}</span></li>
-        {% elif p.study %}<li><i data-lucide="book-open" aria-hidden="true"></i><span>{{ p.study }}</span></li>{% endif %}
-        {% if p.now %}<li><i data-lucide="briefcase" aria-hidden="true"></i><span>{{ p.now }}</span></li>{% endif %}
-    </ul>
-    {% if p.quote %}<blockquote class="al-card-quote">{{ p.quote }}</blockquote>{% endif %}
-    {% if p.mentor %}
-    <div class="al-card-ask">
-        {% if p.topic_list %}
-        <p class="al-ask-label">Ask me about</p>
-        <ul class="al-topics">{% for t in p.topic_list %}<li>{{ t }}</li>{% endfor %}</ul>
-        {% endif %}
-        {% if al.ask_show %}
-        <a class="al-btn al-btn--small" href="#ask" data-ask="{{ p.name }}"><i data-lucide="message-circle-question" aria-hidden="true"></i> Ask {{ p.name.split()[0] }}</a>
-        {% endif %}
-    </div>
-    {% endif %}
-    <span class="al-badge"><i data-lucide="{{ path[1] }}" aria-hidden="true"></i>{{ path[0] }}</span>
 </li>
 {%- endmacro %}
 
@@ -96,16 +83,19 @@ href="{{ url }}"{% if url.startswith('http') %} target="_blank" rel="noopener"{%
     <!-- PATHWAYS: a share bar whose legend filters the wall -->
     <section class="al-paths" aria-labelledby="al-paths-heading">
         <h3 id="al-paths-heading" class="al-heading">Where they went</h3>
+        {% set ranked = view.paths|sort(attribute=3, reverse=true) %}
+        {% if ranked|length > 1 %}
         <div class="al-bar" aria-hidden="true">
-            {% for key, name, icon, count, percent in view.paths %}
-            <span class="al-p-{{ key }}" style="--share: {{ count }}" title="{{ name }}: {{ count }}"></span>
+            {% for key, name, icon, count, percent in ranked %}
+            <span class="al-shade-{{ loop.index }}" style="--share: {{ count }}" title="{{ name }}: {{ count }}"></span>
             {% endfor %}
         </div>
+        {% endif %}
         <div class="al-chips" role="group" aria-label="Filter by pathway">
             <button type="button" class="al-chip" data-path-filter="" aria-pressed="true">Everyone <span>{{ view.count }}</span></button>
-            {% for key, name, icon, count, percent in view.paths %}
-            <button type="button" class="al-chip al-p-{{ key }}" data-path-filter="{{ key }}" aria-pressed="false">
-                <i class="al-dot" aria-hidden="true"></i>{{ name }} <span>{{ percent }}%</span></button>
+            {% for key, name, icon, count, percent in ranked %}
+            <button type="button" class="al-chip al-shade-{{ loop.index }}" data-path-filter="{{ key }}" aria-pressed="false">
+                {% if ranked|length > 1 %}<i class="al-dot" aria-hidden="true"></i>{% endif %}{{ name }} <span>{{ percent }}%</span></button>
             {% endfor %}
         </div>
     </section>
