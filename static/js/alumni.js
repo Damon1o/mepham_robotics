@@ -5,6 +5,27 @@
 (function () {
     'use strict';
 
+    // Filtering slides what stays to its new place and brings in what returns, so the
+    // eye can follow (FLIP). A click during a move starts from where things are now.
+    function reflow(items, change) {
+        const before = window.prefersReducedMotion() ? null
+            : new Map(items.map(el => [el, el.getClientRects().length ? el.getBoundingClientRect() : null]));
+        items.forEach(el => el.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel()));
+        change();
+        if (!before) return;
+        items.forEach(el => {
+            if (!el.getClientRects().length) return;
+            const was = before.get(el);
+            const now = el.getBoundingClientRect();
+            if (now.bottom < 0 || now.top > window.innerHeight) return;
+            if (was && was.left === now.left && was.top === now.top) return;
+            el.animate(was
+                ? [{ translate: `${was.left - now.left}px ${was.top - now.top}px` }, { translate: '0 0' }]
+                : [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+            { duration: 280, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+        });
+    }
+
     function initWall() {
         const cards = [...document.querySelectorAll('[data-alum]')];
         if (!cards.length) return;
@@ -18,6 +39,10 @@
         let path = '';
 
         function apply() {
+            reflow(cards, narrow);
+        }
+
+        function narrow() {
             const words = (search?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
             let shown = 0;
             cards.forEach(card => {

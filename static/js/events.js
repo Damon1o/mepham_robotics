@@ -13,7 +13,7 @@
     const FILTER_KEY = 'events-filter';
     const ZOOM_KEY = 'events-zoom';
     const ZOOM_STEPS = 4;  // 100% plus four steps to 200%; see events.css
-    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const EASE_OUT = 'cubic-bezier(0.25, 1, 0.5, 1)';
     const page = document.querySelector('.ev');
     if (!page) return;
 
@@ -50,6 +50,17 @@
         return kind === 'all' || page.querySelector(`.ev-chip[data-filter="${CSS.escape(kind)}"]`) !== null;
     }
 
+    // What a filter brings back slides into place; what was already there stays put.
+    function filterFromClick(kind) {
+        const items = [...page.querySelectorAll('.ev-list [data-kind], .ev-cal [data-kind]')];
+        const hidden = items.filter(el => !el.getClientRects().length);
+        applyFilter(kind);
+        if (window.prefersReducedMotion()) return;
+        hidden.filter(el => el.getClientRects().length).forEach(el => el.animate(
+            [{ opacity: 0, translate: '-10px 0' }, { opacity: 1, translate: '0 0' }],
+            { duration: 280, easing: EASE_OUT }));
+    }
+
     function initFilters() {
         // Delegated on the page: the chips are replaced when the month changes.
         page.addEventListener('click', e => {
@@ -57,7 +68,7 @@
             if (!chip) return;
             const kind = chip.classList.contains('is-on') && chip.dataset.filter !== 'all' ? 'all' : chip.dataset.filter;
             currentKind = kind;
-            applyFilter(kind);
+            filterFromClick(kind);
             try { localStorage.setItem(FILTER_KEY, kind); } catch (err) { /* storage blocked */ }
         });
         let saved = 'all';
@@ -117,15 +128,29 @@
         return fresh;
     }
 
-    function showMonth(href, { push, direction, focusLabel }) {
+    // The month before the one shown ("?month=2026-11"), which also says which of two
+    // calendars is the later one.
+    function monthKey(cal) {
+        return cal.querySelector('.ev-cal-nav a[aria-label="Previous month"]')?.getAttribute('href') || '';
+    }
+
+    // Every click asks for its own month and only the last answer is used, so quick
+    // clicking cannot queue slides or land on the wrong month.
+    function showMonth(href, { push, focusLabel }) {
         const token = ++navToken;
         page.querySelector('.ev-cal').classList.add('is-loading');
         return fetchMonth(href).then(doc => {
             if (token !== navToken) return;  // a later click won
             if (!doc.querySelector('.ev-cal')) throw new Error('No calendar in the response');
             swap('.ev-filters', doc, '.ev-main');
+            const was = monthKey(page.querySelector('.ev-cal'));
             const cal = swap('.ev-cal', doc, '.ev-list');
-            if (direction && !REDUCED.matches) cal.querySelector('.ev-days').classList.add(`is-entering-${direction}`);
+            // Later months come in from the right, earlier ones from the left, whichever
+            // of Previous, Next, Today, Back or Forward asked for them.
+            const is = monthKey(cal);
+            if (is !== was && !window.prefersReducedMotion()) {
+                cal.querySelector('.ev-days').classList.add(`is-entering-${is > was ? 'next' : 'prev'}`);
+            }
             window.lucide?.createIcons();
             if (!hasChip(currentKind)) currentKind = 'all';
             applyFilter(currentKind);
@@ -149,11 +174,10 @@
             if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             const label = link.getAttribute('aria-label') || '';
-            const direction = /previous/i.test(label) ? 'prev' : /next/i.test(label) ? 'next' : '';
-            showMonth(link.href, { push: true, direction, focusLabel: label || null });
+            showMonth(link.href, { push: true, focusLabel: label || null });
         });
         window.addEventListener('popstate', () => {
-            showMonth(location.href, { push: false, direction: '' });
+            showMonth(location.href, { push: false });
         });
         // Seed the cache with this page and fetch the months either side.
         history.replaceState({ evMonth: true }, '', location.href);
@@ -162,6 +186,18 @@
     }
 
     // --- Day view -----------------------------------------------------------------------
+
+    // The panel opens out of the day that was clicked.
+    function growFrom(panel, button) {
+        if (window.prefersReducedMotion()) return;
+        const day = button.getBoundingClientRect();
+        const box = panel.getBoundingClientRect();
+        const origin = `${day.left + day.width / 2 - box.left}px 0px`;
+        panel.animate([
+            { opacity: 0, scale: 0.6, transformOrigin: origin },
+            { opacity: 1, scale: 1, transformOrigin: origin },
+        ], { duration: 280, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+    }
 
     function initDayView() {
         // Delegated on the page: the grid is replaced when the month changes.
@@ -181,7 +217,8 @@
             const panel = page.querySelector(`[data-day-panel="${button.dataset.day}"]`);
             if (panel) {
                 panel.hidden = false;
-                panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                growFrom(panel, button);
+                panel.scrollIntoView({ block: 'nearest', behavior: window.prefersReducedMotion() ? 'auto' : 'smooth' });
             }
         });
     }
@@ -291,6 +328,7 @@
             navigator.clipboard.writeText(button.dataset.copy).then(() => {
                 const before = label.textContent;
                 label.textContent = 'Copied!';
+                window.stampIn(button);
                 setTimeout(() => { label.textContent = before; }, 2000);
             }).catch(() => { /* permission denied: the link is still on the Subscribe button */ });
         });
@@ -351,7 +389,9 @@
     function showRsvp(box, data) {
         Object.entries(data.counts).forEach(([key, n]) => {
             const el = box.querySelector(`[data-rsvp-count="${key}"]`);
-            if (el) el.textContent = n;
+            if (!el || el.textContent === String(n)) return;
+            el.textContent = n;
+            window.stampIn(el);
         });
         box.querySelectorAll('[data-rsvp]').forEach(b => {
             const on = b.dataset.rsvp === data.mine;
@@ -381,6 +421,7 @@
             }).then(r => r.json().then(data => {
                 if (!r.ok) throw new Error(data.error || 'Could not save that.');
                 showRsvp(box, data);
+                if (answer) window.stampIn(button);
                 status.textContent = answer ? `Saved: ${button.textContent.trim()}.` : 'Answer removed.';
             })).catch(err => {
                 status.textContent = err.message || 'Could not save that. Try again.';
@@ -412,6 +453,7 @@
                 label.textContent = on ? "You're going" : 'Sign up';
                 button.replaceChildren(icon, label);
                 window.lucide?.createIcons();
+                window.stampIn(button);
             })).catch(err => showToast(err.message, 'error'))
                 .finally(() => { button.disabled = false; });
         });

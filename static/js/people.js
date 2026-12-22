@@ -32,6 +32,7 @@
         if (!label) return;
         const before = label.textContent;
         label.textContent = text;
+        window.stampIn(button);
         setTimeout(() => { label.textContent = before; }, 2000);
     }
 
@@ -190,6 +191,7 @@
         try {
             await send('visibility', { visibility: next });
             profile.visibility = next;
+            window.stampIn(visibilityBadge);
             visibilityBadge.classList.toggle('pf-visibility--public', next === 'public');
             visibilityBadge.classList.toggle('pf-visibility--members', next !== 'public');
             say(next === 'public' ? 'Your page is public: anyone with the link can see it.'

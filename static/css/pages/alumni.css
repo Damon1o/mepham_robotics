@@ -119,10 +119,6 @@
     height: 1rem;
 }
 
-.al-btn:active {
-    transform: scale(0.97);
-}
-
 .al-btn:disabled {
     opacity: 0.6;
     cursor: progress;
@@ -241,7 +237,12 @@
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
+    transition: border-color var(--transition-fast), background var(--transition-fast),
+        translate var(--transition-fast);
+}
+
+.al-chip:active {
+    translate: 2px 2px;
 }
 
 .al-chip span {
@@ -292,10 +293,12 @@
     border: var(--edge) solid var(--card-line);
     border-radius: 999px;
     background: var(--al-paper);
+    transition: translate var(--transition-fast), border-color var(--transition-fast);
 }
 
 .al-search:focus-within {
     border-color: var(--maroon-dark);
+    translate: -2px -2px;
 }
 
 .al-search svg {
@@ -425,6 +428,26 @@
     border-radius: var(--r-sm);
     background: var(--al-paper);
     box-shadow: var(--shadow-sm);
+    transition: rotate var(--transition-base) var(--ease-spring), translate var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+/* A print picked up off the table: it lifts and sits a little askew. */
+@media (hover: hover) and (pointer: fine) {
+    .al-card:hover {
+        rotate: -0.7deg;
+        translate: 0 -4px;
+        box-shadow: var(--shadow-card);
+    }
+
+    .al-card:nth-child(even):hover {
+        rotate: 0.7deg;
+    }
+}
+
+.al-card:active {
+    rotate: -0.4deg;
+    translate: 1px 1px;
 }
 
 .al-card[hidden] {
@@ -832,7 +855,61 @@
 
 @media (prefers-reduced-motion: reduce) {
     .al-btn,
-    .al-chip {
+    .al-chip,
+    .al-search,
+    .al-card {
         transition: none;
+    }
+
+    .al-card:hover,
+    .al-card:active {
+        rotate: none;
+        translate: none;
+    }
+}
+
+/* The same for the switch on My Account. */
+[data-motion="reduce"] .al-card:hover,
+[data-motion="reduce"] .al-card:active {
+    rotate: none;
+    translate: none;
+}
+
+/* --- ANSWERS TO ACTIONS --- */
+
+/* Picking a pathway picks out its stretch of the share bar. */
+.al-bar span {
+    transition: opacity var(--transition-base);
+}
+
+.al-paths:has(.al-shade-1[aria-pressed="true"]) .al-bar span:not(.al-shade-1),
+.al-paths:has(.al-shade-2[aria-pressed="true"]) .al-bar span:not(.al-shade-2),
+.al-paths:has(.al-shade-3[aria-pressed="true"]) .al-bar span:not(.al-shade-3),
+.al-paths:has(.al-shade-4[aria-pressed="true"]) .al-bar span:not(.al-shade-4),
+.al-paths:has(.al-shade-5[aria-pressed="true"]) .al-bar span:not(.al-shade-5),
+.al-paths:has(.al-shade-6[aria-pressed="true"]) .al-bar span:not(.al-shade-6),
+.al-paths:has(.al-shade-7[aria-pressed="true"]) .al-bar span:not(.al-shade-7),
+.al-paths:has(.al-shade-8[aria-pressed="true"]) .al-bar span:not(.al-shade-8) {
+    opacity: 0.25;
+}
+
+/* Sent is stamped beside the button; a problem slides in. */
+.al-form-status.is-ok {
+    animation: stamp-in 0.36s var(--ease-spring) both;
+}
+
+.al-form-status.is-error {
+    animation: al-flag 0.32s var(--ease-out-quart);
+}
+
+@keyframes al-flag {
+    0% {
+        opacity: 0;
+        translate: -10px 0;
+    }
+
+    55% {
+        opacity: 1;
+        translate: 5px 0;
     }
 }

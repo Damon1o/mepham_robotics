@@ -468,17 +468,20 @@ button.pf-visibility[aria-busy="true"] {
     padding: 1rem 1.1rem;
     border: var(--edge) solid var(--card-line);
     border-radius: var(--r-md);
-    background:
-        linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%) -200% 0 / 250% 100% no-repeat,
-        linear-gradient(160deg, #ffe55c 0%, var(--accent-gold) 55%, #e6b800 100%);
+    background: linear-gradient(160deg, #ffe55c 0%, var(--accent-gold) 55%, #e6b800 100%);
     color: var(--ink-on-gold);
     box-shadow: var(--shadow-card);
-    animation: pf-shine 5s ease-in-out 1s infinite;
 }
 
-@keyframes pf-shine {
-    0%, 70% { background-position: -200% 0, 0 0; }
-    100% { background-position: 200% 0, 0 0; }
+/* The honor's medallion turns to the visitor who points at or taps its plaque. */
+.pf-plaque-icon {
+    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+}
+
+.pf-plaque:hover .pf-plaque-icon,
+.pf-plaque:active .pf-plaque-icon {
+    rotate: -12deg;
+    scale: 1.12;
 }
 
 .pf-plaque-icon {
@@ -1723,8 +1726,8 @@ button.pf-visibility[aria-busy="true"] {
    ================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-    .pf-plaque {
-        animation: none;
+    .pf-plaque-icon {
+        transition: none;
     }
 
     .pf-gallery figure,
@@ -1824,4 +1827,59 @@ button.pf-visibility[aria-busy="true"] {
         width: 100%;
         height: 100%;
     }
+}
+
+/* --- ANSWERS TO ACTIONS --- */
+
+.pf-team:active,
+.pf-links a:active,
+.pf-gallery figure:active {
+    translate: 2px 2px;
+}
+
+.pf-links a {
+    transition: border-color var(--transition-fast), translate var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pf-links a:hover {
+        translate: -2px -2px;
+    }
+}
+
+/* An editor unfolds where its section was, and a status note is stamped on. */
+.pf form[data-editor]:not([hidden]) {
+    animation: pf-unfold var(--transition-base) var(--ease-out-quart);
+}
+
+@keyframes pf-unfold {
+    from {
+        opacity: 0;
+        translate: 0 -10px;
+    }
+}
+
+.pf [data-page-status]:not([hidden]) {
+    animation: stamp-in 0.36s var(--ease-spring) both;
+}
+
+/* A new skill or row drops into the list. */
+.pf-chip,
+.pf [data-rows] > [data-row] {
+    animation: pf-drop-in var(--transition-base) var(--ease-spring);
+}
+
+@keyframes pf-drop-in {
+    from {
+        opacity: 0;
+        scale: 0.9;
+    }
+}
+
+.pf-drop {
+    transition: border-color var(--transition-fast), background var(--transition-fast), scale var(--transition-fast);
+}
+
+.pf-drop.is-over {
+    scale: 1.02;
 }
