@@ -142,7 +142,7 @@
 <section class="live-ticker" data-live-ticker data-team-url="{{ url_for('team_page', team_number='TEAM') }}"
     aria-labelledby="live-ticker-title" hidden>
     <div class="live-ticker-head">
-        <p class="live-ticker-kicker"><span class="live-dot" aria-hidden="true"></span> Live now</p>
+        <p class="live-ticker-kicker"><span class="live-dot pulse-live" aria-hidden="true"></span> Live now</p>
         <h2 id="live-ticker-title"><a href="{{ url_for('event_page', event_id=live_event.id) }}">{{ live_event.name }}</a></h2>
         <p class="live-ticker-next" data-live-next hidden></p>
     </div>
@@ -177,7 +177,7 @@
     <ul class="latest-grid">
         {% for card in latest %}
         <li class="latest-card">
-            <a href="{{ card.url }}">
+            <a href="{{ card.url }}" class="lift-card">
                 <span class="latest-icon" aria-hidden="true"><i data-lucide="{{ card.icon }}"></i></span>
                 <span class="latest-kicker">{{ card.kicker }}</span>
                 <strong class="latest-title">{{ card.title }}</strong>

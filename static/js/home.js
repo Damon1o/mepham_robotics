@@ -5,8 +5,9 @@
 (function () {
     'use strict';
 
-    const device = matchMedia('(prefers-reduced-motion: reduce)');
-    const still = () => device.matches || document.documentElement.getAttribute('data-motion') === 'reduce';
+    const still = () => window.prefersReducedMotion();
+    const SPRING = 'cubic-bezier(0.34, 1.4, 0.64, 1)';
+    const OUT = 'cubic-bezier(0.25, 1, 0.5, 1)';
     const loadedAt = Date.now();
 
     function el(tag, className, text) {
@@ -14,6 +15,12 @@
         if (className) node.className = className;
         if (text !== undefined) node.textContent = text;
         return node;
+    }
+
+    // What a press just brought up slides into place like a slip of paper.
+    function slip(node) {
+        if (still()) return;
+        node.animate([{ translate: '0 10px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 280, easing: OUT });
     }
 
     // --- Rolling digits -------------------------------------------------------------
@@ -94,6 +101,20 @@
         }
 
         let vessel;
+        let hull;            // inside the vessel, so a rock never fights its place on the line
+        let pointed = -1;    // the stop under the pointer or the keyboard
+
+        const buoys = () => [...svg.querySelectorAll('circle')];
+        function point(n) {
+            pointed = n;
+            buoys().forEach((c, i) => c.classList.toggle('is-pointed', i === n));
+        }
+        function rock() {
+            if (still() || hull.getAnimations().length) return;
+            hull.animate({ rotate: ['0deg', '-14deg', '8deg', '0deg'], translate: ['0 0', '0 -12px', '0 2px', '0 0'] },
+                { duration: 700, easing: OUT });
+        }
+
         function place() {
             const w = svg.clientWidth;
             const x = boat * w;
@@ -110,9 +131,11 @@
             if (progress) shape('path', { class: 'sailed', d: line(0, today, w) });
             stops.forEach((stop, n) => shape('circle', { cx: stopX(n, w), cy: wave(stopX(n, w), w), r: 7, ...('done' in stop.dataset ? { class: 'done' } : {}) }));
             vessel = shape('g', {});
-            shape('path', { class: 'hull', d: 'M-24-20H24Q18-7 10-6H-14Q-21-9-24-20Z' }, vessel);
-            shape('path', { class: 'sail', d: 'M-1-24V-62Q24-46 22-24Z' }, vessel);
-            shape('path', { class: 'hull', d: 'M-5-24V-54Q-19-40-20-24Z' }, vessel);
+            hull = shape('g', { class: 'boat' }, vessel);
+            shape('path', { class: 'hull', d: 'M-24-20H24Q18-7 10-6H-14Q-21-9-24-20Z' }, hull);
+            shape('path', { class: 'sail', d: 'M-1-24V-62Q24-46 22-24Z' }, hull);
+            shape('path', { class: 'hull', d: 'M-5-24V-54Q-19-40-20-24Z' }, hull);
+            point(pointed);
             if (!frame) boat = stopX(at, w) / w;
             place();
         }
@@ -127,6 +150,7 @@
                 boat = from + (to - from) * (1 - (1 - k) ** 4);
                 place();
                 frame = k < 1 ? requestAnimationFrame(step) : 0;
+                if (!frame) rock();   // made port
             };
             frame = requestAnimationFrame(step);
         }
@@ -139,7 +163,27 @@
             stops.forEach((s, n) => s.setAttribute('aria-pressed', String(n === at)));
             legs.forEach((leg, n) => { leg.hidden = n !== at; });
             tick();
+            slip(legs[at]);
             sail();
+        });
+
+        stops.forEach((stop, n) => {
+            stop.addEventListener('pointerenter', () => point(n));
+            stop.addEventListener('pointerleave', () => point(-1));
+            stop.addEventListener('focus', () => point(n));
+            stop.addEventListener('blur', () => point(-1));
+        });
+        // The chart itself answers too: the boat rocks, a buoy swells and picks its stop.
+        svg.addEventListener('pointerover', e => {
+            if (e.target.closest('.boat')) rock();
+            const n = buoys().indexOf(e.target);
+            if (n >= 0) point(n);
+        });
+        svg.addEventListener('pointerout', e => { if (e.target.matches('circle')) point(-1); });
+        svg.addEventListener('click', e => {
+            if (e.target.closest('.boat')) rock();
+            const n = buoys().indexOf(e.target);
+            if (n >= 0) stops[n].click();
         });
         new ResizeObserver(draw).observe(svg);
     })();
@@ -194,6 +238,8 @@
                 row.addEventListener('click', () => {
                     rows.forEach(r => r.setAttribute('aria-pressed', String(r === row)));
                     show(m, team);
+                    slip(what);
+                    if (!still()) row.animate([{ scale: 0.96 }, { scale: 1 }], { duration: 280, easing: SPRING });
                 });
                 return row;
             });
@@ -205,7 +251,11 @@
         pick.replaceChildren(...numbers.map(number => {
             const tab = el('button', '', number);
             tab.type = 'button';
-            tab.addEventListener('click', () => choose(number));
+            tab.addEventListener('click', () => {
+                choose(number);
+                slip(games);
+                slip(what);
+            });
             return tab;
         }));
         const day = event.start ? new Date(event.start).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) : '';
@@ -220,4 +270,127 @@
             .then(feed => { if (feed) showScores(feed); })
             .catch(() => { /* no results: the scoreboard stays hidden */ });
     }
+
+    // --- Loops rest off screen ------------------------------------------------------
+    // The two strips sit next to each other, so only the one showing more of itself runs.
+    (function restOffScreen() {
+        const gallery = document.querySelector('.photo-carousel-section');
+        const sponsors = document.querySelector('.sponsor-strip');
+        const parts = [document.querySelector('.hero-image'), document.querySelector('.voyage'), gallery, sponsors].filter(Boolean);
+        const seen = new Map();
+        const watch = new IntersectionObserver(entries => {
+            entries.forEach(e => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
+            parts.forEach(part => {
+                let resting = !seen.get(part);
+                if (part === gallery) resting = resting || seen.get(sponsors) > seen.get(gallery);
+                if (part === sponsors) resting = resting || seen.get(gallery) >= seen.get(sponsors);
+                part.classList.toggle('is-offscreen', resting);
+            });
+        }, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+        parts.forEach(part => watch.observe(part));
+    })();
+
+    // --- Sponsor strip: the same speed at any width ----------------------------------
+    (function paceSponsors() {
+        const track = document.querySelector('.sponsor-strip-track');
+        if (!track) return;
+        const PX_PER_SECOND = 55;
+        new ResizeObserver(() => {
+            const slide = track.getAnimations()[0];
+            if (!slide) return;   // motion reduced: the list stands still
+            const half = (track.scrollWidth + parseFloat(getComputedStyle(track).columnGap || 0)) / 2;
+            const before = slide.effect.getComputedTiming().duration;
+            const done = ((slide.currentTime || 0) % before) / before;
+            track.style.setProperty('--strip-time', `${(half / PX_PER_SECOND).toFixed(2)}s`);
+            slide.currentTime = done * slide.effect.getComputedTiming().duration;
+        }).observe(track);
+        // Logos loading one by one would widen the track mid-slide, so fetch them all on approach.
+        const near = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            track.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+            near.disconnect();
+        }, { rootMargin: '600px' });
+        near.observe(track);
+        // Tabbing to a sponsor scrolls the window to it; undo that once focus leaves.
+        track.addEventListener('focusout', e => {
+            if (!track.contains(e.relatedTarget)) track.parentElement.scrollLeft = 0;
+        });
+    })();
+
+    // --- Photo strip: drag, flick and arrow keys --------------------------------------
+    // Moves the strip's own CSS loop by setting its time, so it carries on from wherever
+    // it is let go and never shows an end. With motion reduced there is no loop and the
+    // strip is scrolled by hand as before.
+    (function dragPhotos() {
+        const box = document.querySelector('.carousel-container');
+        if (!box) return;
+        const track = box.querySelector('.carousel-track');
+        let slide = null;
+        let frame = 0;
+        let last = 0;       // pointer x
+        let at = 0;         // when it was there
+        let speed = 0;      // px per ms
+        let held = false;
+
+        function grab() {
+            cancelAnimationFrame(frame);
+            slide = still() ? null : track.getAnimations()[0];
+            if (slide) box.classList.add('is-dragging');
+            return slide;
+        }
+        function move(px) {
+            const length = slide.effect.getComputedTiming().duration;
+            const half = (track.scrollWidth + parseFloat(getComputedStyle(track).columnGap || 0)) / 2;
+            const time = (slide.currentTime || 0) - px / half * length;
+            slide.currentTime = ((time % length) + length) % length;
+        }
+        const letGo = () => box.classList.remove('is-dragging');
+        function coast(before) {
+            frame = requestAnimationFrame(now => {
+                const dt = Math.min(50, Math.max(0, now - before));
+                move(speed * dt);
+                speed *= Math.exp(-dt / 260);
+                if (Math.abs(speed) > 0.04) coast(now);
+                else letGo();
+            });
+        }
+
+        box.addEventListener('pointerdown', e => {
+            if (e.button || !grab()) return;
+            held = true;
+            last = e.clientX;
+            at = e.timeStamp;
+            speed = 0;
+            box.setPointerCapture(e.pointerId);
+        });
+        box.addEventListener('pointermove', e => {
+            if (!held) return;
+            const dx = e.clientX - last;
+            speed = dx / Math.max(8, e.timeStamp - at);
+            last = e.clientX;
+            at = e.timeStamp;
+            move(dx);
+        });
+        const release = e => {
+            if (!held) return;
+            held = false;
+            if (e.timeStamp - at > 80) speed = 0;   // held still before letting go
+            speed = Math.max(-3, Math.min(3, speed));
+            if (speed) coast(performance.now());
+            else letGo();
+        };
+        box.addEventListener('pointerup', release);
+        box.addEventListener('pointercancel', release);
+        box.addEventListener('dragstart', e => e.preventDefault());
+        // A press must not leave the strip focused, which would hold it still once let go.
+        box.addEventListener('mousedown', e => e.preventDefault());
+        box.addEventListener('keydown', e => {
+            const way = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+            if (!way || !grab()) return;
+            e.preventDefault();
+            const item = track.firstElementChild;
+            speed = way * (item.offsetWidth + 32) / 260;   // coasts about one photo
+            coast(performance.now());
+        });
+    })();
 })();
