@@ -125,7 +125,7 @@
 .gy-tile .gy-portrait {
     box-shadow: var(--shadow-card);
     transition: translate var(--transition-fast), box-shadow var(--transition-fast),
-        rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+        rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {

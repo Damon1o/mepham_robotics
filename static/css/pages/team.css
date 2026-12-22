@@ -1365,7 +1365,7 @@ body.has-lightbox {
 /* Faces tip like a photo nudged on a desk. */
 .roster-photo,
 .roster-initials {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .roster-card:active :is(.roster-photo, .roster-initials) {
@@ -1374,7 +1374,7 @@ body.has-lightbox {
 }
 
 .roster-role-chip--main {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .results-thumb {
@@ -1397,7 +1397,7 @@ body.has-lightbox {
 }
 
 .results-gallery[open] .results-strip {
-    animation: strip-out var(--transition-base) var(--ease-out-quart);
+    animation: strip-out 0.28s var(--ease-out-quart);
 }
 
 @keyframes strip-out {

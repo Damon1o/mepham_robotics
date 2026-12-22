@@ -709,7 +709,7 @@ a.mf-team-number:hover {
 
 /* A match answers the pointer or a tap: its result badge steps forward. */
 .mf-result {
-    transition: scale var(--transition-base) var(--ease-spring), rotate var(--transition-base) var(--ease-spring);
+    transition: scale 0.28s var(--ease-spring), rotate 0.28s var(--ease-spring);
 }
 
 .mf-match:active .mf-result {

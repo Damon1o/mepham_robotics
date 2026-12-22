@@ -317,7 +317,7 @@ a.bento-tile:focus-visible {
 
 /* The faces in the Team tile stand up one after another; a goal ring turns when tapped. */
 .bento-face {
-    transition: translate var(--transition-base) var(--ease-spring);
+    transition: translate 0.28s var(--ease-spring);
 }
 
 .bento-face:nth-child(2) { transition-delay: 30ms; }
@@ -331,7 +331,7 @@ a.bento-tile:focus-visible {
 }
 
 .bento-ring {
-    transition: scale var(--transition-base) var(--ease-spring);
+    transition: scale 0.28s var(--ease-spring);
 }
 
 .bento-ring-item:active .bento-ring {

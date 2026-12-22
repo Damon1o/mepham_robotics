@@ -210,7 +210,7 @@
     height: 88px;
     object-fit: contain;
     filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
-    transition: transform var(--transition-base) var(--ease-spring);
+    transition: transform 0.28s var(--ease-spring);
 }
 
 /* The award answers a pointer or a tap; the card itself opens nothing, so it stays. */
@@ -283,7 +283,7 @@
 }
 
 .ach-roll-icon img {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .ach-roll-row:hover .ach-roll-icon img,

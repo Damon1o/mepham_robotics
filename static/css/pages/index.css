@@ -544,7 +544,7 @@
 
 .latest-icon,
 .latest-link svg {
-    transition: rotate var(--transition-fast) var(--ease-spring), translate var(--transition-fast) var(--ease-spring);
+    transition: rotate 0.18s var(--ease-spring), translate 0.18s var(--ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1220,7 +1220,7 @@
 }
 
 a.sponsor-chip-card .sponsor-chip-logo {
-    transition: translate var(--transition-fast) var(--ease-spring), rotate var(--transition-fast) var(--ease-spring);
+    transition: translate 0.18s var(--ease-spring), rotate 0.18s var(--ease-spring);
 }
 
 a.sponsor-chip-card:focus-visible .sponsor-chip-logo {
@@ -1446,7 +1446,7 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
 
 /* Season line: the date hops and its buoy on the chart swells when pointed at or pressed. */
 .season .stops b {
-    transition: translate var(--transition-fast) var(--ease-spring);
+    transition: translate 0.18s var(--ease-spring);
 }
 
 .season .stops button:focus-visible b,
@@ -1457,7 +1457,7 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
 .course circle {
     transform-box: fill-box;
     transform-origin: center;
-    transition: scale var(--transition-fast) var(--ease-spring);
+    transition: scale 0.18s var(--ease-spring);
     cursor: pointer;
 }
 

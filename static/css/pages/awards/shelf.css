@@ -86,7 +86,7 @@
     height: 96px;
     object-fit: contain;
     filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.65));
-    transition: transform var(--transition-base) var(--ease-spring);
+    transition: transform 0.28s var(--ease-spring);
 }
 
 .trophy:active .trophy-icon {

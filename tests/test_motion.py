@@ -207,3 +207,14 @@ def test_reduced_motion_helper_loads_before_the_page_scripts(client, db):
     page = client.get('/').get_data(as_text=True)
     assert 'window.prefersReducedMotion = function' in (STATIC / 'js' / 'theme.js').read_text(encoding='utf-8')
     assert page.index('js/theme.js') < page.index('js/script.js')
+
+
+def test_transition_tokens_are_not_given_a_second_easing():
+    """--transition-* already hold an easing; a second one voids the whole declaration."""
+    import pathlib
+    import re
+
+    css = pathlib.Path(__file__).resolve().parent.parent / 'static' / 'css'
+    bad = [str(path.relative_to(css)) for path in css.rglob('*.css')
+           if re.search(r'var\(--transition-(fast|base)\)\s+(var\(--ease|ease|linear|cubic)', path.read_text(encoding='utf-8'))]
+    assert not bad, bad

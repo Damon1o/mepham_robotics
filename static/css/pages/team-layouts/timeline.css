@@ -196,7 +196,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale var(--transition-base) var(--ease-out-quart);
+    transition: scale 0.28s var(--ease-out-quart);
 }
 
 .tl-photo:focus-visible img {
@@ -213,7 +213,7 @@
 
 /* The spine's dot answers for its entry. */
 .tl-dot {
-    transition: scale var(--transition-base) var(--ease-spring);
+    transition: scale 0.28s var(--ease-spring);
 }
 
 .tl-item:active .tl-dot {

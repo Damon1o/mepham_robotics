@@ -154,7 +154,7 @@
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--maroon-dark);
-    transition: translate var(--transition-base) var(--ease-spring);
+    transition: translate 0.28s var(--ease-spring);
 }
 
 .hub-tile:hover,

@@ -419,7 +419,7 @@
 
 /* The faces bunch up to the pointer, and the list unfolds when opened. */
 .about-faces .about-face {
-    transition: translate var(--transition-fast) var(--ease-spring);
+    transition: translate 0.18s var(--ease-spring);
 }
 
 .about-subteam-people summary:hover .about-face,
@@ -432,7 +432,7 @@
 }
 
 .about-subteam-people[open] > ul {
-    animation: about-unfold var(--transition-base) var(--ease-out-quart);
+    animation: about-unfold 0.28s var(--ease-out-quart);
 }
 
 @keyframes about-unfold {

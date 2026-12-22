@@ -82,7 +82,7 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    transition: translate var(--transition-base) var(--ease-spring);
+    transition: translate 0.28s var(--ease-spring);
 }
 
 .crew-face + .crew-face {

@@ -674,7 +674,7 @@ svg.dn-embed-fallback-icon {
 
 /* Only the button is clickable, so the card stays put and its medal answers. */
 .dn-tier-icon {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .dn-tier:has(.dn-tier-pick:hover) .dn-tier-icon,
@@ -1081,7 +1081,7 @@ a.dn-sponsor-link:active {
 
 /* Older fundraisers unfold under their toggle. */
 .dn-past-more[open] > ul {
-    animation: dn-unfold var(--transition-base) var(--ease-out-quart);
+    animation: dn-unfold 0.28s var(--ease-out-quart);
 }
 
 @keyframes dn-unfold {

@@ -475,7 +475,7 @@ button.pf-visibility[aria-busy="true"] {
 
 /* The honor's medallion turns to the visitor who points at or taps its plaque. */
 .pf-plaque-icon {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .pf-plaque:hover .pf-plaque-icon,
@@ -1849,7 +1849,7 @@ button.pf-visibility[aria-busy="true"] {
 
 /* An editor unfolds where its section was, and a status note is stamped on. */
 .pf form[data-editor]:not([hidden]) {
-    animation: pf-unfold var(--transition-base) var(--ease-out-quart);
+    animation: pf-unfold 0.28s var(--ease-out-quart);
 }
 
 @keyframes pf-unfold {
@@ -1866,7 +1866,7 @@ button.pf-visibility[aria-busy="true"] {
 /* A new skill or row drops into the list. */
 .pf-chip,
 .pf [data-rows] > [data-row] {
-    animation: pf-drop-in var(--transition-base) var(--ease-spring);
+    animation: pf-drop-in 0.28s var(--ease-spring);
 }
 
 @keyframes pf-drop-in {

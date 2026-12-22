@@ -378,7 +378,7 @@
 
 /* The row being read: its rank steps up. */
 .lb-rank strong {
-    transition: scale var(--transition-base) var(--ease-spring);
+    transition: scale 0.28s var(--ease-spring);
 }
 
 .lb-table tbody tr:active .lb-rank strong {

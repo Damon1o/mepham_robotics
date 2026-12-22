@@ -818,11 +818,11 @@ html.ev-cal-locked {
 }
 
 .ev-days.is-entering-next {
-    animation: ev-from-right var(--transition-base) var(--ease-out-quart);
+    animation: ev-from-right 0.28s var(--ease-out-quart);
 }
 
 .ev-days.is-entering-prev {
-    animation: ev-from-left var(--transition-base) var(--ease-out-quart);
+    animation: ev-from-left 0.28s var(--ease-out-quart);
 }
 
 /* The sliding month must not flash a scrollbar. Zoomed, the body really scrolls. */

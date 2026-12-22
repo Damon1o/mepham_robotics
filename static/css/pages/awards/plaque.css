@@ -171,7 +171,7 @@
 
 /* An award tapped or pointed at: its medallion turns to face you. */
 .plaque-medallion {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .plaque-line:not(.is-zero):active .plaque-medallion {

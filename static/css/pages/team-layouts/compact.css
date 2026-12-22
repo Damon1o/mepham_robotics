@@ -251,7 +251,7 @@
 }
 
 .cc-chip-face {
-    transition: rotate var(--transition-base) var(--ease-spring), scale var(--transition-base) var(--ease-spring);
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
 }
 
 .cc-chip:active .cc-chip-face {
