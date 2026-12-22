@@ -38,7 +38,9 @@
         });
 
         guide.querySelector('[data-guide-count]').textContent = done.size;
-        guide.querySelector('[data-guide-bar]').value = done.size;
+        const bar = guide.querySelector('[data-guide-bar]');
+        bar.setAttribute('aria-valuenow', done.size);
+        bar.querySelector('rect').style.transform = `translateX(${done.size / total * 100 - 100}px)`;
 
         const next = chapters.find(ch => !done.has(ch.dataset.chapter));
         const resume = guide.querySelector('[data-guide-resume]');
@@ -60,12 +62,20 @@
         on ? done.add(key) : done.delete(key);
         paint();
         status.textContent = '';
+        pop(btn, 0.92);
         post({ key, done: on })
             .then(data => {
                 // The account's list is the truth; keep only chapters on this page.
                 const saved = new Set(data.done || []);
                 done = new Set(chapters.map(ch => ch.dataset.chapter).filter(k => saved.has(k)));
                 paint();
+                // The stamps land once the account has the tick.
+                if (on && done.has(key)) {
+                    const chapter = chapters.find(ch => ch.dataset.chapter === key);
+                    window.stampIn(chapter.querySelector('.guide-ch-badge'));
+                    window.stampIn(guide.querySelector(`[data-toc="${key}"] .guide-toc-mark`));
+                    pop(guide.querySelector('[data-guide-count]'));
+                }
                 if (on && done.size === total) {
                     guide.querySelector('[data-guide-finish]').scrollIntoView({ behavior: smooth(), block: 'center' });
                 }
@@ -78,8 +88,7 @@
     });
 
     function smooth() {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            || document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth';
+        return window.prefersReducedMotion() ? 'auto' : 'smooth';
     }
 
     // --- The chapter being read, lit up in the list ------------------------------------

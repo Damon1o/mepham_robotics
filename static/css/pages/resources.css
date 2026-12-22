@@ -247,14 +247,7 @@
     flex: none;
     border-radius: 50%;
     background: #22a05a;
-    box-shadow: 0 0 0 0 rgba(34, 160, 90, 0.6);
-    animation: hub-pulse 1.8s ease-out infinite;
-}
-
-@keyframes hub-pulse {
-    to {
-        box-shadow: 0 0 0 0.6rem rgba(34, 160, 90, 0);
-    }
+    animation: pulse-live var(--pulse-time) ease-in-out infinite;
 }
 
 .hub-rosters {
@@ -1082,17 +1075,26 @@
 
 .hub-balance-dot {
     --pos: 50%;
+    /* As wide as the track, so a percentage moves the marker that far along it. */
+    position: absolute;
+    inset: 0;
+    transform: translateX(var(--pos));
+    transition: transform 0.45s var(--ease-spring);
+}
+
+.hub-balance-dot::before {
+    content: '';
     position: absolute;
     top: 50%;
-    left: var(--pos);
+    left: 0;
     width: 22px;
     height: 22px;
+    box-sizing: border-box;
     border: 4px solid #fff;
     border-radius: 50%;
     background: #120303;
     box-shadow: var(--shadow-sm);
-    transform: translate(-50%, -50%);
-    transition: left 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+    translate: -50% -50%;
 }
 
 .hub-calc-note {
@@ -1178,10 +1180,83 @@
     color: #c0392b;
 }
 
+/* Waiting on the server: the button stays pushed in and a ring turns where its icon was.
+   Nothing says "done" until the answer comes back. */
 .hub-mini-btn.is-busy,
-.hub-sign-btn.is-busy {
-    opacity: 0.6;
+.hub-sign-btn.is-busy,
+.hub-event-toggle.is-busy,
+.hub-guide-btn.is-busy {
     cursor: progress;
+}
+
+.hub-sign-btn.is-busy,
+.hub-event-toggle.is-busy,
+.hub-guide-btn.is-busy {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.hub-mini-btn.is-busy svg,
+.hub-sign-btn.is-busy svg,
+.hub-event-toggle.is-busy svg,
+.hub-guide-btn.is-busy svg {
+    display: none;
+}
+
+.hub-mini-btn.is-busy::before,
+.hub-sign-btn.is-busy::before,
+.hub-event-toggle.is-busy::before,
+.hub-guide-btn.is-busy::before {
+    content: '';
+    flex: none;
+    width: 1em;
+    height: 1em;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: hub-spin 0.7s linear infinite;
+}
+
+@keyframes hub-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+/* Stamps (motion.css). The sign-in heading is a whole line, so it lands gently. */
+.hub-sign-title.stamp-in {
+    transform-origin: left center;
+    animation-name: hub-stamp;
+}
+
+@keyframes hub-stamp {
+    from {
+        opacity: 0;
+        scale: 1.08;
+        rotate: -2deg;
+    }
+}
+
+.hub-event-count strong,
+.hub-readout output {
+    display: inline-block;
+}
+
+/* Things opened by a tap slide out like a slip of paper. */
+.hub-sheet-form:not([hidden]),
+.hub-roll-edit:not([hidden]),
+.hub-role-row,
+.hub-roll-bulk[open] > form,
+.hub-sheets-past[open] > :not(summary) {
+    animation: hub-slip 0.28s var(--ease-out-quart);
+}
+
+@keyframes hub-slip {
+    from {
+        opacity: 0;
+        translate: 0 -8px;
+    }
 }
 
 .hub-x {
@@ -2031,9 +2106,9 @@
     box-shadow: none;
 }
 
-.hub-event-toggle.is-busy {
-    opacity: 0.6;
-    cursor: progress;
+.hub-event-toggle:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
 }
 
 /* Upcoming events turn past one at a time (hub-sheets.js): the current card sits in the
@@ -2142,7 +2217,6 @@
     border: 0;
     background: none;
     cursor: pointer;
-    transition: width 0.3s var(--ctl-ease-out, ease);
 }
 
 .hub-carousel-dot::before {
@@ -2152,7 +2226,7 @@
     border-radius: 999px;
     background: var(--hub-rule);
     box-shadow: inset 0 0 0 1.5px var(--hub-muted);
-    transition: width 0.3s var(--ctl-ease-out, ease), background 0.3s ease;
+    transition: background-color var(--transition-fast);
 }
 
 .hub-carousel-dot[aria-current='true'] {
@@ -2163,6 +2237,13 @@
     width: 1.5rem;
     background: var(--hub-gold);
     box-shadow: inset 0 0 0 1.5px #1a1414;
+    animation: hub-dot 0.3s var(--ease-spring);
+}
+
+@keyframes hub-dot {
+    from {
+        scale: 0.35 1;
+    }
 }
 
 .hub-carousel-dot:focus-visible {
@@ -2507,7 +2588,18 @@
 
 @media (prefers-reduced-motion: reduce) {
     .hub-pulse,
-    .hub-star.is-popping svg {
+    .hub-sign-title.stamp-in,
+    .hub-star.is-popping svg,
+    .hub-carousel-dot[aria-current='true']::before,
+    .hub-mini-btn.is-busy::before,
+    .hub-sign-btn.is-busy::before,
+    .hub-event-toggle.is-busy::before,
+    .hub-guide-btn.is-busy::before,
+    .hub-sheet-form:not([hidden]),
+    .hub-roll-edit:not([hidden]),
+    .hub-role-row,
+    .hub-roll-bulk[open] > form,
+    .hub-sheets-past[open] > :not(summary) {
         animation: none;
     }
 
@@ -2526,6 +2618,22 @@
     .hub-rosters a:hover {
         transform: none;
     }
+}
+
+[data-motion="reduce"] .hub-pulse,
+[data-motion="reduce"] .hub-sign-title.stamp-in,
+[data-motion="reduce"] .hub-star.is-popping svg,
+[data-motion="reduce"] .hub-carousel-dot[aria-current='true']::before,
+[data-motion="reduce"] .hub-mini-btn.is-busy::before,
+[data-motion="reduce"] .hub-sign-btn.is-busy::before,
+[data-motion="reduce"] .hub-event-toggle.is-busy::before,
+[data-motion="reduce"] .hub-guide-btn.is-busy::before,
+[data-motion="reduce"] .hub-sheet-form:not([hidden]),
+[data-motion="reduce"] .hub-roll-edit:not([hidden]),
+[data-motion="reduce"] .hub-role-row,
+[data-motion="reduce"] .hub-roll-bulk[open] > form,
+[data-motion="reduce"] .hub-sheets-past[open] > :not(summary) {
+    animation: none;
 }
 
 /* Sign-up sheets turn like the events, with a wider card for their roles. */

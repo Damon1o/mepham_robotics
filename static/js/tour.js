@@ -34,10 +34,10 @@
     let ui = null;         // the layer's elements, built once
     let current = null;    // the element spotlighted now
     let frame = 0;
+    let pending = 0;       // the step waiting to be drawn; only the newest one is
 
     function reducedMotion() {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            || document.documentElement.dataset.motion === 'reduce';
+        return window.prefersReducedMotion();
     }
 
     function onThisPage(step) {
@@ -127,6 +127,7 @@
         ui.next.textContent = 'Back to the Member Hub';
         ui.next.onclick = () => { hide(); if (location.pathname !== new URL(hub, location.href).pathname) location.href = hub; };
         open();
+        window.stampIn(ui.meta);
     }
 
     function markDone(key) {
@@ -161,11 +162,11 @@
             <div class="tour-pop" role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-text" tabindex="-1">
                 <div class="tour-bar" aria-hidden="true"><span></span></div>
                 <div class="tour-head">
-                    <p class="tour-meta" id="tour-meta"></p>
+                    <p class="tour-meta" id="tour-meta" aria-live="polite"></p>
                     <button type="button" class="tour-close" aria-label="End the tour" data-tour-end>&times;</button>
                 </div>
-                <h2 class="tour-title" id="tour-title"></h2>
-                <p class="tour-text" id="tour-text"></p>
+                <h2 class="tour-title" id="tour-title" aria-live="polite"></h2>
+                <p class="tour-text" id="tour-text" aria-live="polite"></p>
                 <div class="tour-actions">
                     <span class="tour-count" aria-hidden="true"></span>
                     <button type="button" class="tour-btn tour-btn--ghost" data-tour-back>Back</button>
@@ -189,16 +190,20 @@
         layer.querySelector('[data-tour-end]').addEventListener('click', end);
     }
 
-    function open() {
+    function open(from = []) {
         ui.layer.hidden = false;
         document.documentElement.classList.add('tour-on');
         requestAnimationFrame(() => {
             place();
-            ui.next.focus({ preventScroll: true });
+            glide(from);
+            // Focus follows the step, staying on Back while someone is walking backwards.
+            const button = state && state.dir === -1 && !ui.back.disabled ? ui.back : ui.next;
+            button.focus({ preventScroll: true });
         });
     }
 
     function hide() {
+        clearTimeout(pending);
         if (!ui) return;
         ui.layer.hidden = true;
         ui.pop.classList.remove('tour-pop--center');
@@ -209,8 +214,32 @@
     function show(step) {
         build();
         const waitForNav = setNav(step.nav);
-        // The menu slides in; measure once it has landed.
-        setTimeout(() => draw(step), waitForNav ? (reducedMotion() ? 60 : 420) : 0);
+        // The menu slides in; measure once it has landed. A newer step (Next pressed again)
+        // cancels the one still waiting, so the spotlight can't end up on an old target.
+        clearTimeout(pending);
+        pending = setTimeout(() => draw(step), waitForNav ? (reducedMotion() ? 60 : 420) : 0);
+    }
+
+    // Where the spotlight and the card are on screen right now, mid-glide or not.
+    function positions() {
+        if (ui.layer.hidden) return [];
+        return [ui.spot, ui.pop].filter(el => !el.hidden).map(el => [el, el.getBoundingClientRect()]);
+    }
+
+    // Each was just placed at its new spot; start it from where it was seen last.
+    function glide(from) {
+        from.forEach(([el, old]) => {
+            el.getAnimations().forEach(a => { if (a.id === 'tour-glide') a.cancel(); });
+            if (el.hidden || reducedMotion()) return;
+            // The phone card is docked to the bottom; gliding it would push its buttons off screen.
+            if (el === ui.pop && document.documentElement.clientWidth <= 600) return;
+            const now = el.getBoundingClientRect();
+            const dx = old.left - now.left;
+            const dy = old.top - now.top;
+            if (!dx && !dy) return;
+            el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
+                { id: 'tour-glide', duration: 350, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+        });
     }
 
     function draw(step) {
@@ -221,6 +250,7 @@
             return to < 0 ? go(state.i + 1, 1) : go(to, state.dir || 1);
         }
 
+        const from = positions();
         current = el;
         const last = state.i === state.steps.length - 1;
         ui.meta.textContent = step.chapters > 1
@@ -232,6 +262,12 @@
         ui.bar.style.setProperty('--tour-done', String((state.i + 1) / state.steps.length));
         ui.back.hidden = false;
         ui.back.disabled = state.i === 0;
+        // The new words turn in from the side they came from.
+        if (!reducedMotion()) {
+            [ui.title, ui.text].forEach(node => node.animate(
+                [{ translate: `${(state.dir || 1) * 12}px 0`, opacity: 0.2 }, { translate: '0 0', opacity: 1 }],
+                { duration: 200, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' }));
+        }
         ui.back.onclick = back;
         ui.next.textContent = last ? 'Finish' : step.chapterEnd ? 'Next chapter' : 'Next';
         ui.next.onclick = next;
@@ -242,7 +278,7 @@
         if (el && !el.closest('#mySidenav')) {
             el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
         }
-        open();
+        open(from);
     }
 
     // Keep the spotlight and the card on the element while the page scrolls or resizes.

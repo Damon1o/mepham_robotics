@@ -18,6 +18,7 @@ function flashLabel(button, text) {
     const label = button.querySelector('span');
     const before = label.textContent;
     label.textContent = text;
+    pop(button, 0.92);
     setTimeout(() => { label.textContent = before; }, 2000);
 }
 
@@ -76,7 +77,10 @@ window.addEventListener('afterprint', () => document.body.classList.remove('is-p
             else a.removeAttribute('aria-current');
             // On the phone strip, slide the active chip into view without moving the page.
             if (on && strip.scrollWidth > strip.clientWidth) {
-                strip.scrollTo({ left: a.offsetLeft - strip.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+                strip.scrollTo({
+                    left: a.offsetLeft - strip.clientWidth / 2 + a.offsetWidth / 2,
+                    behavior: window.prefersReducedMotion() ? 'auto' : 'smooth',
+                });
             }
         });
     };
@@ -171,7 +175,9 @@ window.addEventListener('afterprint', () => document.body.classList.remove('is-p
         avatars.forEach(el => {
             [...el.classList].filter(c => c.startsWith('avatar-tone--')).forEach(c => el.classList.remove(c));
             if (input.value !== 'gold') el.classList.add(`avatar-tone--${input.value}`);
+            pop(el, 0.85);
         });
+        pop(input.nextElementSibling);
     }));
 })();
 
@@ -188,7 +194,16 @@ document.querySelectorAll('[data-autosave]').forEach(form => {
     if (!picker || !window.MephamMotion) return;
     const current = picker.querySelector(`input[value="${window.MephamMotion.get()}"]`);
     if (current) current.checked = true;
-    picker.addEventListener('change', e => window.MephamMotion.set(e.target.value));
+    picker.addEventListener('change', e => {
+        window.MephamMotion.set(e.target.value);
+        // CSS answers the switch by itself. Movement a script already started does not.
+        if (window.prefersReducedMotion()) {
+            document.getAnimations()
+                .filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
+                .forEach(a => a.cancel());
+        }
+        pop(e.target.nextElementSibling, 0.9);
+    });
 })();
 
 // --- Theme picker ---------------------------------------------------------------
@@ -200,7 +215,21 @@ document.querySelectorAll('[data-autosave]').forEach(form => {
     if (current) current.checked = true;
     picker.addEventListener('change', e => {
         window.MephamTheme.set(e.target.value);
+        pop(e.target.nextElementSibling, 0.9);
         // The footer toggle shows the theme's name; keep it in step.
         if (typeof paintThemeLabel === 'function') paintThemeLabel();
     });
 })();
+
+// --- Saving: the button that was pressed waits with a turning ring --------------
+
+document.querySelector('.acct')?.addEventListener('submit', e => {
+    const button = e.submitter;
+    // A moment later, so a handler that stops the submit has had its say.
+    setTimeout(() => {
+        if (button && !e.defaultPrevented) button.classList.add('is-busy');
+    });
+});
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('.acct .is-busy').forEach(el => el.classList.remove('is-busy'));
+});
