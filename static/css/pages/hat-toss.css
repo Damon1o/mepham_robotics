@@ -128,7 +128,12 @@ body:has(.hat-toss-page) {
 .ht-stat-streak.is-hot {
     border-color: rgba(255, 160, 60, 0.7);
     background: linear-gradient(180deg, rgba(255, 120, 30, 0.22), rgba(255, 120, 30, 0.05));
-    animation: ht-glow 1.2s ease-in-out infinite alternate;
+}
+
+/* On a hot streak the flame flickers. */
+.ht-stat-streak.is-hot .ht-stat-label svg {
+    animation: ht-flame 0.45s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
 }
 
 .ht-stat-streak.is-hot .ht-stat-label,
@@ -136,9 +141,9 @@ body:has(.hat-toss-page) {
     color: #ffb46b;
 }
 
-@keyframes ht-glow {
-    from { box-shadow: 0 0 0 rgba(255, 140, 40, 0); }
-    to { box-shadow: 0 0 18px rgba(255, 140, 40, 0.45); }
+@keyframes ht-flame {
+    from { rotate: -9deg; scale: 1; }
+    to { rotate: 9deg; scale: 1.25; }
 }
 
 .ht-stage {
@@ -198,7 +203,28 @@ body:has(.hat-toss-page) {
     border-radius: var(--r-md);
     background: var(--ht-card-strong);
     text-align: center;
-    animation: ht-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* The card drops onto the field and lands with a little give. */
+.ht-card.is-arriving {
+    animation: ht-drop 0.4s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* Round over: the score is stamped down, then the tallies are dealt out. */
+.ht-card.is-arriving .ht-final {
+    animation: ht-stamp 0.36s cubic-bezier(0.34, 1.4, 0.64, 1) 0.18s both;
+}
+
+.ht-card.is-arriving .ht-summary div {
+    animation: ht-deal 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) 0.32s both;
+}
+
+.ht-card.is-arriving .ht-summary div:nth-child(2) {
+    animation-delay: 0.36s;
+}
+
+.ht-card.is-arriving .ht-summary div:nth-child(3) {
+    animation-delay: 0.4s;
 }
 
 .ht-card p {
@@ -266,9 +292,16 @@ body:has(.hat-toss-page) {
     font-size: 0.82rem;
 }
 
-@keyframes ht-pop {
-    from { transform: scale(0.92); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+@keyframes ht-drop {
+    from { translate: 0 -28px; rotate: -2deg; opacity: 0; }
+}
+
+@keyframes ht-stamp {
+    from { scale: 1.8; rotate: -8deg; opacity: 0; }
+}
+
+@keyframes ht-deal {
+    from { translate: 0 12px; opacity: 0; }
 }
 
 .ht-kicker {
@@ -411,10 +444,11 @@ body:has(.hat-toss-page) {
 .ht-bar span {
     display: block;
     height: 100%;
-    width: 0;
-    border-radius: inherit;
+    width: 100%;
     background: linear-gradient(90deg, #b35d5f, var(--ht-gold));
-    transition: width 0.5s ease;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .ht-sound {
@@ -793,12 +827,32 @@ body:has(.hat-toss-page) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ht-stat-streak.is-hot,
-    .ht-card {
+    .ht-stat-streak.is-hot .ht-stat-label svg,
+    .ht-card.is-arriving,
+    .ht-card.is-arriving .ht-final,
+    .ht-card.is-arriving .ht-summary div {
         animation: none;
     }
 
     .ht-bar span {
         transition: none;
     }
+}
+
+/* The same for the switch on My Account. */
+[data-motion="reduce"] .ht-stat-streak.is-hot .ht-stat-label svg,
+[data-motion="reduce"] .ht-card.is-arriving,
+[data-motion="reduce"] .ht-card.is-arriving .ht-final,
+[data-motion="reduce"] .ht-card.is-arriving .ht-summary div {
+    animation: none;
+}
+
+/* --- ANSWERS TO ACTIONS --- */
+/* This page does not load motion.css, so its presses are spelled out here. */
+.ht-level:active,
+.ht-tabs [role="tab"]:active,
+.ht-sound:active,
+.ht-buy:active:not(:disabled),
+.ht-skin:active:not(:disabled) {
+    translate: 1px 2px;
 }

@@ -22,7 +22,7 @@
         <h3>{{ f.name }}</h3>
         {% if f.raised is not none %}
         <p class="dn-past-raised"><strong>${{ '{:,}'.format(f.raised) }}</strong> raised{% if f.goal %} of ${{ '{:,}'.format(f.goal) }}{% endif %}</p>
-        {% if f.percent is not none %}<progress max="100" value="{{ f.percent }}" aria-label="{{ f.name }}: {{ f.percent }}% of the goal"></progress>{% endif %}
+        {% if f.percent is not none %}<span class="dn-meter"><progress max="100" value="{{ f.percent }}" aria-label="{{ f.name }}: {{ f.percent }}% of the goal"></progress></span>{% endif %}
         {% endif %}
         {% if f.description %}<p class="dn-past-text">{{ f.description }}</p>{% endif %}
     </div>
@@ -32,7 +32,7 @@
 {% macro now_card(f) -%}
 <li class="dn-now-card{% if f.live %} is-live{% endif %}">
     <p class="dn-now-when">
-        {%- if f.live %}<span class="dn-now-pulse" aria-hidden="true"></span> Happening now
+        {%- if f.live %}<span class="dn-now-pulse pulse-live" aria-hidden="true"></span> Happening now
         {%- elif f.days_away == 0 %}Today
         {%- elif f.days_away == 1 %}Tomorrow
         {%- else %}{{ f.start.strftime('%a, %b ') ~ f.start.day }}{% endif -%}
@@ -42,7 +42,7 @@
     {% if f.description %}<p class="dn-now-text">{{ f.description }}</p>{% endif %}
     {% if f.percent is not none %}
     <div class="dn-now-goal">
-        <progress max="100" value="{{ f.percent }}" aria-label="{{ f.name }}: {{ f.percent }}% of the goal"></progress>
+        <span class="dn-meter"><progress max="100" value="{{ f.percent }}" aria-label="{{ f.name }}: {{ f.percent }}% of the goal"></progress></span>
         <p><strong>${{ '{:,}'.format(f.raised or 0) }}</strong> of ${{ '{:,}'.format(f.goal) }} <span>{{ f.percent }}%</span></p>
     </div>
     {% endif %}

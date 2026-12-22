@@ -4,6 +4,27 @@
 (function () {
     'use strict';
 
+    // Filtering slides what stays to its new place and brings in what returns, so the
+    // eye can follow (FLIP). A click during a move starts from where things are now.
+    function reflow(items, change) {
+        const before = window.prefersReducedMotion() ? null
+            : new Map(items.map(el => [el, el.getClientRects().length ? el.getBoundingClientRect() : null]));
+        items.forEach(el => el.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel()));
+        change();
+        if (!before) return;
+        items.forEach(el => {
+            if (!el.getClientRects().length) return;
+            const was = before.get(el);
+            const now = el.getBoundingClientRect();
+            if (now.bottom < 0 || now.top > window.innerHeight) return;
+            if (was && was.left === now.left && was.top === now.top) return;
+            el.animate(was
+                ? [{ translate: `${was.left - now.left}px ${was.top - now.top}px` }, { translate: '0 0' }]
+                : [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+            { duration: 280, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+        });
+    }
+
     // --- Season filter ------------------------------------------------------------------
 
     function initSeasons() {
@@ -20,7 +41,12 @@
                 c.classList.toggle('is-on', on);
                 c.setAttribute('aria-pressed', String(on));
             });
-            seasons.forEach(s => { s.hidden = pick !== 'all' && s.dataset.season !== pick; });
+            // The chips stay under the pointer, even when the page gets shorter above the fold.
+            const top = bar.getBoundingClientRect().top;
+            reflow([...seasons], () => {
+                seasons.forEach(s => { s.hidden = pick !== 'all' && s.dataset.season !== pick; });
+                window.scrollBy({ top: bar.getBoundingClientRect().top - top, behavior: 'instant' });
+            });
         });
     }
 
@@ -48,6 +74,7 @@
             }
             navigator.clipboard.writeText(url.href).then(() => {
                 label.textContent = 'Link copied';
+                window.stampIn(button);
                 live.textContent = 'Link to the award copied.';
                 setTimeout(() => { label.textContent = 'Share'; }, 2000);
             }).catch(() => { /* permission denied */ });

@@ -153,21 +153,7 @@
 
 .station-status.is-open .status-dot {
     background: #1b7a3c;
-    animation: stationPulse 2.4s ease-out infinite;
-}
-
-@keyframes stationPulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(27, 122, 60, 0.5);
-    }
-
-    70% {
-        box-shadow: 0 0 0 8px rgba(27, 122, 60, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(27, 122, 60, 0);
-    }
+    animation: pulse-live var(--pulse-time) ease-in-out infinite;   /* motion.css */
 }
 
 /* Channel switcher */
@@ -210,7 +196,30 @@
     border-radius: var(--r-md);
     background: var(--paper-card);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+        translate var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .channel-option:hover input:not(:checked)+span {
+        translate: 0 -2px;
+    }
+}
+
+.channel-option:active span {
+    translate: 2px 2px;
+}
+
+/* The chosen card's icon hops. */
+.channel-option input:checked+span [data-lucide] {
+    animation: contact-pick 0.32s var(--ease-spring);
+}
+
+@keyframes contact-pick {
+    from {
+        scale: 0.6;
+        rotate: -14deg;
+    }
 }
 
 .channel-option [data-lucide] {
@@ -306,7 +315,8 @@
     font-size: 1.05rem;
     color: var(--text-light);
     pointer-events: none;
-    transition: all var(--transition-fast);
+    transform-origin: left top;
+    transition: translate var(--transition-fast), scale var(--transition-fast), color var(--transition-fast);
 }
 
 /* placeholder=" " keeps :placeholder-shown true only while empty */
@@ -314,10 +324,12 @@
 .field input:not(:placeholder-shown)+label,
 .field textarea:focus+label,
 .field textarea:not(:placeholder-shown)+label {
-    top: -0.65rem;
+    /* Lifted with transforms: the same 0.7rem caps at -0.65rem, without moving layout. */
+    translate: 0 -1.5rem;
+    scale: 0.6667;
+    white-space: nowrap;
     font-family: var(--font-label);
-    font-size: 0.7rem;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--maroon-light);
 }
@@ -342,6 +354,20 @@
 
 .field-error.is-visible {
     display: block;
+    animation: contact-flag 0.32s var(--ease-out-quart);
+}
+
+/* Only the message moves, never the form: enough to catch the eye. */
+@keyframes contact-flag {
+    0% {
+        opacity: 0;
+        translate: -10px 0;
+    }
+
+    55% {
+        opacity: 1;
+        translate: 5px 0;
+    }
 }
 
 .field-foot {
@@ -362,6 +388,7 @@
 
 .char-counter.is-near-limit {
     color: #c0392b;
+    animation: contact-flag 0.32s var(--ease-out-quart);
 }
 
 /* Submit */
@@ -387,18 +414,31 @@
     font-size: 1.05rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all var(--transition-base);
+    transition: background-color var(--transition-fast), translate var(--transition-fast);
 }
 
 .send-btn:hover {
     background: #5c0000;
-    transform: translateY(-2px);
+    translate: 0 -2px;
+}
+
+.send-btn:active {
+    translate: 1px 2px;
 }
 
 .send-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    transform: none;
+    translate: none;
+}
+
+/* While the message is on its way the helm turns beside the words. */
+.send-btn:disabled::after {
+    content: '';
+    width: 1.3em;
+    height: 1.3em;
+    background: var(--rig-helm) center / contain no-repeat;
+    animation: rig-turn 1.4s linear infinite;
 }
 
 .send-btn [data-lucide] {
@@ -438,6 +478,15 @@
 
 .contact-form-status.is-visible {
     display: block;
+}
+
+/* Sent lands like a stamp; a failure slides in like the field messages. */
+.contact-form-status--success.is-visible {
+    animation: stamp-in 0.36s var(--ease-spring) both;
+}
+
+.contact-form-status--error.is-visible {
+    animation: contact-flag 0.32s var(--ease-out-quart);
 }
 
 .contact-form-status--success {
@@ -503,7 +552,18 @@
     border: 1px solid var(--rule, rgba(20, 16, 15, 0.14));
     border-radius: var(--r-md);
     color: var(--maroon-dark);
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+        color var(--transition-fast), translate var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .strip-socials a:hover {
+        translate: 0 -3px;
+    }
+}
+
+.strip-socials a:active {
+    translate: 1px 1px;
 }
 
 .strip-socials a:hover {
@@ -696,7 +756,9 @@
     color: var(--maroon-light);
 }
 
-.faq-section .faq-item.active .faq-answer {
+/* No side padding, open or shut, so the words don't jump sideways as it opens. Once
+   script.js is running, styles.css folds the bottom gap inside .faq-answer-inner. */
+.faq-section .faq-answer {
     padding: 0 0 1.4rem;
 }
 
@@ -946,7 +1008,8 @@
    ================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-    .station-status.is-open .status-dot {
+    .station-status.is-open .status-dot,
+    .send-btn:disabled::after {
         animation: none;
     }
 
@@ -967,4 +1030,10 @@
 /* Checked channel caption at 60% white on maroon measured 4.48:1. */
 .channel-option input:checked+span small {
     color: rgba(255, 255, 255, 0.8);
+}
+
+/* The same for the switch on My Account. */
+[data-motion="reduce"] .station-status.is-open .status-dot,
+[data-motion="reduce"] .send-btn:disabled::after {
+    animation: none;
 }
