@@ -111,4 +111,10 @@
     };
 
     applyMotion(storedMotion());
+
+    // Asked by scripts at the moment they are about to move something.
+    window.prefersReducedMotion = function () {
+        return document.documentElement.getAttribute('data-motion') === 'reduce' ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
 })();

@@ -152,3 +152,58 @@ def test_mascot_ship_is_in_the_image_manifest():
     entry = json.loads((STATIC / 'assets' / 'image-manifest.json').read_text(encoding='utf-8'))['icons/mascot_ship']
     assert (STATIC / entry['src']).is_file()
     assert entry['width'] and entry['height']
+
+
+# --- Shared motion (styles.css, motion.css, paper.css) --------------------------------
+
+SHARED = {name: stylesheet(name) for name in ('styles.css', 'motion.css', 'paper.css')}
+SPEED_WORDS = {'infinite', 'linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'step-start', 'step-end',
+               'both', 'forwards', 'backwards', 'none', 'normal', 'reverse', 'alternate', 'alternate-reverse',
+               'running', 'paused', 'initial', 'inherit', 'unset', 'important'}
+
+
+def animation_names(value):
+    """The keyframe names in an `animation` or `animation-name` value."""
+    while '(' in value:  # var(), cubic-bezier(), steps()
+        value = re.sub(r'[\w-]*\([^()]*\)', ' ', value)
+    return [word for word in re.findall(r'(?<![\w.#-])-?[a-zA-Z_][\w-]*', value.replace('!important', ''))
+            if word not in SPEED_WORDS]
+
+
+@pytest.mark.parametrize('name', SHARED)
+def test_shared_transitions_name_their_properties(name):
+    """`transition: all`, or a shorthand with only a duration, also animates layout."""
+    for value in re.findall(r'(?<![-\w])transition:\s*([^;}]+)', SHARED[name]):
+        for part in re.sub(r'\([^()]*\)', '', value.replace('var(--transition', 'DUR(')).split(','):
+            first = (part.split() or [''])[0]
+            assert re.fullmatch(r'[a-z-]+', first) and first != 'all' or first == 'none', f'{name}: {value}'
+
+
+def test_every_animation_has_keyframes():
+    sheets = [stylesheet(path.relative_to(STATIC / 'css')) for path in (STATIC / 'css').rglob('*.css')]
+    defined = {kf for css in sheets for kf in re.findall(r'@keyframes\s+([\w-]+)', css)}
+    used = {word for css in sheets
+            for value in re.findall(r'(?<![-\w])animation(?:-name)?:\s*([^;}]+)', css)
+            for word in animation_names(value)}
+    assert used - defined == set()
+
+
+@pytest.mark.parametrize('name', SHARED)
+def test_shared_loops_are_stilled_under_both_switches(name):
+    css = SHARED[name]
+    loops = {' '.join(selector.split())
+             for selectors, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css)
+             if re.search(r'(?<![-\w])animation[^;]*\binfinite\b', body)
+             for selector in selectors.split(',')}
+    reduced = set()
+    for block in re.findall(r'@media \(prefers-reduced-motion: reduce\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}', css):
+        reduced |= stilled_selectors(block)
+    for selector in loops:
+        assert selector in reduced, selector
+        assert f'[data-motion="reduce"] {selector}' in stilled_selectors(css), selector
+
+
+def test_reduced_motion_helper_loads_before_the_page_scripts(client, db):
+    page = client.get('/').get_data(as_text=True)
+    assert 'window.prefersReducedMotion = function' in (STATIC / 'js' / 'theme.js').read_text(encoding='utf-8')
+    assert page.index('js/theme.js') < page.index('js/script.js')
