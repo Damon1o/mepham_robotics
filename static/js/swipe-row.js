@@ -44,7 +44,8 @@
         const b = hist[hist.length - 1];
         return ((b[1] - a[1]) / Math.max(1, b[0] - a[0])) * 1000;
     };
-    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Either reduced motion switch, asked at the moment something is about to move.
+    const reduced = () => Boolean(window.prefersReducedMotion?.());
     const easeOut = t => 1 - Math.pow(1 - t, 4);
 
     // An animatable number. to() runs a spring ({ duration, bounce, velocity })
@@ -253,13 +254,14 @@
 
         function settle(target, v = 0) {
             heading = target;
-            if (reduced()) return x.to(s * target, { duration: 0.2, ease: true });
+            if (reduced()) { x.set(s * target); return Promise.resolve(); }
             const flick = Math.abs(v) >= FLICK;
             return x.to(s * target, flick
                 ? { duration: 0.4, bounce: snapBounce, velocity: s * clamp(v, -VMAX, VMAX) }
                 : { ...UI, velocity: s * v });
         }
         function setSpread(on) {
+            commitBtn.classList.toggle('is-armed', on);
             if ((spread.get() === 1) === on) return;
             if (reduced()) spread.set(on ? 1 : 0);
             else spread.to(on ? 1 : 0, UI);
@@ -304,7 +306,7 @@
             if (viaKey || reduced()) {
                 if (leap) { spread.set(1); landed.set(1); }
                 if (viaKey) { x.set(s * w); afterLeap(a); }
-                else x.to(s * w, { duration: 0.2, ease: true }).then(() => afterLeap(a));
+                else { x.set(s * w); afterLeap(a); }
                 return;
             }
             if (leap) {
@@ -323,6 +325,7 @@
             }
             setOpen(false);
             setPhase('idle');
+            commitBtn.classList.remove('is-armed');
             spread.set(0);
             landed.set(0);
             settle(0);
@@ -361,6 +364,12 @@
             if (g.hist.length > 4) g.hist.shift();
             setSpread(canCommit() && ex >= commitPoint());
         }
+        // The click that ends a drag, or a tap that only shuts the drawer, is not a
+        // press on whatever lies under it.
+        function swallow() {
+            swallowClick = true;
+            setTimeout(() => { swallowClick = false; }, 0);
+        }
         function up(e) {
             const g = grip;
             if (!g || g.id !== e.pointerId) return;
@@ -371,15 +380,16 @@
             root.removeAttribute('data-dragging');
             try { surface.releasePointerCapture(e.pointerId); } catch (err) { /* not captured */ }
             const ex = exposed();
-            const v = velocityOf(g.hist);
+            // A finger that rested before lifting is not flicking any more.
+            const now = performance.now();
+            const v = velocityOf(g.hist.filter(sample => now - sample[0] < 100));
             if (!g.moved) {
-                if (open) { setOpen(false); settle(0); }
+                // A tap closes the drawer, and catches a row grabbed on its way shut.
+                if (open || ex) { setOpen(false); settle(0); swallow(); }
                 return;
             }
-            // The click that ends a drag is not a press on whatever lies under it.
-            swallowClick = true;
-            setTimeout(() => { swallowClick = false; }, 0);
-            if (canCommit() && ex >= commitPoint()) { commit(primary, false, v); return; }
+            swallow();
+            if (e.type !== 'pointercancel' && canCommit() && ex >= commitPoint()) { commit(primary, false, v); return; }
             const target = Math.abs(v) >= FLICK ? (v > 0 ? D : 0) : ex + project(v) > D / 2 ? D : 0;
             setSpread(false);
             setOpen(target === D);

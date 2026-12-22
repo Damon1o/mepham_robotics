@@ -304,7 +304,21 @@ const AdminTabs = (function () {
         return { name: known ? name : fallback, params: new URLSearchParams(known ? query : '') };
     }
 
+    let shown = null;
+
+    // A tab picked by hand: it springs, and its panel slides in from that side.
+    function arrive(name) {
+        const names = tabs().map(tab => tab.dataset.tab);
+        const side = Math.sign(names.indexOf(name) - names.indexOf(shown));
+        tabs().find(tab => tab.dataset.tab === name)?.animate([{ scale: 0.9 }, { scale: 1 }],
+            { duration: 280, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+        panels().find(panel => panel.dataset.panel === name)?.animate(
+            [{ translate: `${side * 16}px 0`, opacity: 0.4 }, { translate: '0 0', opacity: 1 }],
+            { duration: 240, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+    }
+
     function show(name) {
+        const switched = shown !== null && shown !== name;
         tabs().forEach(tab => {
             const active = tab.dataset.tab === name;
             tab.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -314,6 +328,8 @@ const AdminTabs = (function () {
         panels().forEach(panel => {
             panel.hidden = panel.dataset.panel !== name;
         });
+        if (switched && !window.prefersReducedMotion?.()) arrive(name);
+        shown = name;
     }
 
     function act(name, params) {
@@ -629,6 +645,10 @@ const Autosave = (function () {
             const max = input.max ? Number(input.max) : Infinity;
             input.value = String(Math.min(max, Math.max(0, (parseInt(input.value, 10) || 0) + Number(button.dataset.step))));
             schedule(input);
+            // The number that just changed answers the press.
+            if (!window.prefersReducedMotion?.()) {
+                input.animate([{ scale: 1.2 }, { scale: 1 }], { duration: 240, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+            }
         });
 
         document.addEventListener('input', e => {

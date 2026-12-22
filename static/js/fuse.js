@@ -30,7 +30,8 @@
     const armed = new Map();
     let status;
 
-    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Either reduced motion switch, asked at the moment something is about to move.
+    const reduced = () => Boolean(window.prefersReducedMotion?.());
 
     function announce(text) {
         if (!status) {
@@ -103,8 +104,10 @@
         button.setAttribute('aria-keyshortcuts', 'Escape');
         button.title = 'Undo';
 
+        // Reduced motion: the rim loses a fifth at a time instead of creeping, so the
+        // time left still reads. The end, when the action runs, is the same.
         state.anim = rect.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -1 }], {
-            duration: opts.window || WINDOW, easing: 'linear', fill: 'forwards',
+            duration: opts.window || WINDOW, easing: reduced() ? 'steps(5, end)' : 'linear', fill: 'forwards',
         });
         state.anim.onfinish = () => finish(button);
         state.nodes = { idle, undo, svg };
@@ -135,8 +138,7 @@
         if (state.title === null) button.removeAttribute('title');
         else button.title = state.title;
         if (fade && !reduced()) {
-            button.animate([{ opacity: 0.2, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }],
-                { duration: FADE, easing: 'ease' });
+            button.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: FADE, easing: 'ease' });
         }
         return state;
     }

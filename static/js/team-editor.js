@@ -16,7 +16,19 @@
 
     // --- Status line -------------------------------------------------------------
 
+    // The page-wide line reacts when a save lands or fails; typing and "Saving…" stay still.
+    function bump(before) {
+        const state = status.dataset.state;
+        if (!before || before === state || window.prefersReducedMotion?.()) return;
+        if (state === 'saved') {
+            status.animate([{ scale: 1.15 }, { scale: 1 }], { duration: 280, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+        } else if (state === 'error') {
+            status.animate(['0 0', '-5px 0', '5px 0', '-3px 0', '0 0'].map(translate => ({ translate })), { duration: 360 });
+        }
+    }
+
     function setStatus() {
+        const before = status.dataset.state;
         if (inFlight > 0) {
             status.textContent = 'Saving…';
             status.dataset.state = 'saving';
@@ -27,6 +39,7 @@
             status.textContent = 'All changes saved';
             status.dataset.state = 'saved';
         }
+        bump(before);
     }
 
     function mark(node, state) {

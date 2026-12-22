@@ -961,3 +961,24 @@ select[data-member-field] {
         repeating-linear-gradient(90deg, transparent 0 30%, var(--admin-bg) 30% 35%),
         linear-gradient(180deg, var(--maroon-light, #944547) 0 60%, var(--admin-line-strong) 60%);
 }
+
+/* --- Under the finger ------------------------------------------------------------- */
+.layout-option:active,
+.team-picker-list a:active,
+.owner-chip:active {
+    scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-picker-list a {
+        transition: none;
+    }
+
+    .team-picker-list a:hover {
+        transform: none;
+    }
+}
+
+[data-motion="reduce"] .team-picker-list a:hover {
+    transform: none;
+}
