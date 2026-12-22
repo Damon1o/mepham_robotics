@@ -1,14 +1,6 @@
-{#- The strip of sea every page hero sits above (static/css/motion.css). Only the
-    homepage adds the ship's wheel and cog turning half under it; inner pages keep a
-    plain wave edge so the theme frames the site instead of decorating every page.
-    The homepage also draws its waves as a three-layer swell (pages/index.css).
-    Decoration only. -#}
+{#- The strip of sea every page hero sits above (static/css/motion.css). The homepage has its own
+    hero without it. Decoration only. -#}
 <div class="hero-sea" aria-hidden="true">
-    {% if request.endpoint == 'index' %}
-    <span class="rig-helm"></span>
-    <span class="rig-cog"></span>
-    {% endif %}
     <span class="sea-wave sea-wave--back"></span>
-    {% if request.endpoint == 'index' %}<span class="sea-wave sea-wave--mid"></span>{% endif %}
     <span class="sea-wave sea-wave--front"></span>
 </div>

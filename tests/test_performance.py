@@ -69,7 +69,7 @@ def test_only_the_login_visual_loads_eagerly(client):
 
 
 def test_hero_backgrounds_prefer_webp_with_a_jpeg_fallback():
-    for page in ('index', 'about', 'achievements', 'contact', 'resources'):
+    for page in ('about', 'achievements', 'contact', 'resources'):
         css = (STATIC / 'css' / 'pages' / f'{page}.css').read_text(encoding='utf-8')
         assert "type('image/webp')" in css, page
         assert 'hero.png' not in css, page

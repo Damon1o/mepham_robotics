@@ -48,8 +48,8 @@ def test_auto_mode_drives_the_homepage(admin, db):
     resp = admin.post('/admin/api/stats', json={'field': 'teams_count', 'mode': 'auto'})
     assert resp.get_json() == {'ok': True, 'mode': 'auto', 'value': 1}
     page = admin.get('/').get_data(as_text=True)
-    assert '<div class="stat-number">1</div>' in page          # teams: live
-    assert '<div class="stat-number">9</div>' in page          # members: still typed
+    assert '<span class="stat-number">1</span>' in page          # teams: live
+    assert '<span class="stat-number">9</span>' in page          # members: still typed
 
 
 def test_auto_hours_add_up_the_sign_in_sheet(admin, db):
@@ -61,7 +61,7 @@ def test_auto_hours_add_up_the_sign_in_sheet(admin, db):
     ])
     resp = admin.post('/admin/api/stats', json={'field': 'hours_built', 'mode': 'auto'})
     assert resp.get_json() == {'ok': True, 'mode': 'auto', 'value': 3}
-    assert '<div class="stat-number">3</div>' in admin.get('/').get_data(as_text=True)
+    assert '<span class="stat-number">3</span>' in admin.get('/').get_data(as_text=True)
 
 
 def test_homepage_hides_hours_until_there_are_some(client, db):
@@ -70,7 +70,7 @@ def test_homepage_hides_hours_until_there_are_some(client, db):
     assert 'Hours Built' not in page
     db['site_metadata'].update_one({'_id': 'global_stats'}, {'$set': {'hours_built': 1250}})
     page = client.get('/').get_data(as_text=True)
-    assert '<div class="stat-number">1,250</div>' in page and '+</div>' not in page
+    assert '<span class="stat-number">1,250</span>' in page and '+</span>' not in page
 
 
 def test_live_numbers_refresh_after_roster_changes(admin, db, make_user):

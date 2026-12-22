@@ -1,4 +1,4 @@
-"""The sea and the rigging: the homepage voyage, hero waves and the footer ship.
+"""The sea and the rigging: hero and footer waves, and the homepage depth lines.
 
 Browser behaviour (the pinned scroll) is checked by hand; these guard the markup the
 script and stylesheets rely on, and the reduced-motion and no-script fallbacks.
@@ -19,57 +19,12 @@ def stylesheet(path):
 
 MOTION = stylesheet('motion.css')
 INDEX = stylesheet('pages/index.css')
-VOYAGE = (STATIC / 'js' / 'voyage.js').read_text(encoding='utf-8')
-
-
-# --- The voyage (homepage club numbers) ---------------------------------------------
-
-def test_voyage_wraps_the_club_numbers(client, db):
-    db['site_metadata'].insert_one({'_id': 'global_stats', 'hours_built': 40})
-    page = client.get('/').get_data(as_text=True)
-    section = page[page.index('data-voyage'):page.index('</section>', page.index('data-voyage'))]
-    assert section.count('data-voyage-stop') == 4
-    assert section.count('class="stat-number"') == 4
-    assert 'The Voyage So Far</h2>' in section
-    assert 'mascot-ship.webp' in section
-    assert re.search(r'<script src="/static/js/voyage\.js[^"]*" defer>', page)
-
-
-def test_voyage_scenery_is_hidden_from_screen_readers(client, db):
-    page = client.get('/').get_data(as_text=True)
-    assert '<div class="voyage-sea" aria-hidden="true">' in page
-    assert '<span class="voyage-sun rig-cog" aria-hidden="true">' in page
-
-
-def test_voyage_heading_and_script_follow_site_settings(client, db):
-    db['site_metadata'].insert_one({'_id': SITE_CONTENT_ID, 'values': {'home': {'stats_heading': 'Ship log'}}})
-    page = client.get('/').get_data(as_text=True)
-    assert 'Ship log</h2>' in page and 'The Voyage So Far' not in page
-
-    db['site_metadata'].update_one({'_id': SITE_CONTENT_ID}, {'$set': {'values': {'home': {'show_stats': False}}}})
-    page = client.get('/').get_data(as_text=True)
-    assert 'data-voyage' not in page and 'voyage.js' not in page
-
-
-def test_voyage_script_stands_down_for_reduced_motion():
-    assert "(prefers-reduced-motion: reduce)" in VOYAGE
-    assert "getAttribute('data-motion') === 'reduce'" in VOYAGE
-    # The pinned layout hangs off .is-live, which only the script adds.
-    assert VOYAGE.index('if (reduced || !sticky) return;') < VOYAGE.index("classList.add('is-live')")
-    assert '.voyage.is-live .voyage-stage' in INDEX
-    assert not re.search(r'^\.voyage\s*\{[^}]*height:', INDEX, re.M)
-
-
-def test_the_old_stat_counter_does_not_fight_the_voyage(client, db):
-    """script.js counts .stat-number up when it finds .stats-section; the voyage counts
-    its own numbers, one at a time."""
-    page = client.get('/').get_data(as_text=True)
-    assert 'stats-section' not in page
+HOME_JS = (STATIC / 'js' / 'home.js').read_text(encoding='utf-8')
 
 
 # --- Heroes and the footer ----------------------------------------------------------------
 
-@pytest.mark.parametrize('path', ['/', '/about', '/achievements', '/events', '/alumni', '/contact', '/donate'])
+@pytest.mark.parametrize('path', ['/about', '/achievements', '/events', '/alumni', '/contact', '/donate'])
 def test_every_hero_sits_on_the_sea(client, db, path):
     page = client.get(path).get_data(as_text=True)
     assert page.count('<div class="hero-sea" aria-hidden="true">') == 1, path
@@ -82,7 +37,7 @@ def test_team_hero_sits_on_the_sea(client, db):
     assert 'class="hero-sea"' in client.get('/team/77628A').get_data(as_text=True)
 
 
-@pytest.mark.parametrize('path', ['/', '/about', '/privacy', '/credits'])
+@pytest.mark.parametrize('path', ['/about', '/privacy', '/credits'])
 def test_footer_sea_is_on_every_page(client, db, path):
     page = client.get(path).get_data(as_text=True)
     sea = re.search(r'<div class="footer-sea" aria-hidden="true">(.*?)</div>\s*<footer>', page, re.S)
@@ -90,17 +45,14 @@ def test_footer_sea_is_on_every_page(client, db, path):
     assert 'sea-wave--front' in sea.group(1)
 
 
-def test_the_ship_sails_on_the_homepage_only(client, db):
-    home = client.get('/').get_data(as_text=True)
-    sea = re.search(r'<div class="footer-sea" aria-hidden="true">(.*?)</div>\s*<footer>', home, re.S)
-    img = re.search(r'<img\b[^>]*>', sea.group(1)).group(0)
-    assert 'mascot-ship.webp' in img and 'alt=""' in img
-    assert 'width="' in img and 'height="' in img and 'loading="lazy"' in img
-    assert 'class="rig-helm"' in home
-    about = client.get('/about').get_data(as_text=True)
-    assert 'footer-ship' not in about and 'class="rig-helm"' not in about
-    assert 'class="hero-sea"' in about
-    assert 'scroll-indicator' not in home
+def test_the_homepage_has_its_own_sea(client, db):
+    """Depth lines and a season course drawn by home.js, in place of the waves."""
+    page = client.get('/').get_data(as_text=True)
+    assert 'sea-wave' not in page
+    assert '<canvas aria-hidden="true">' in page
+    assert re.search(r'<script src="/static/js/home\.js[^"]*" defer>', page)
+    assert "(prefers-reduced-motion: reduce)" in HOME_JS
+    assert "getAttribute('data-motion') === 'reduce'" in HOME_JS
 
 
 def test_motion_stylesheet_is_linked_after_the_base_styles(client, db):
@@ -131,7 +83,7 @@ def stilled_selectors(css):
     return found
 
 
-@pytest.mark.parametrize('css, only', [(MOTION, None), (INDEX, ('.voyage', '.countdown-section::'))],
+@pytest.mark.parametrize('css, only', [(MOTION, None), (INDEX, None)],
                          ids=['motion.css', 'index.css'])
 def test_looping_decoration_is_stilled_when_motion_is_reduced(css, only):
     """styles.css cuts animations to an instant, which leaves a loop on its last frame
@@ -141,8 +93,6 @@ def test_looping_decoration_is_stilled_when_motion_is_reduced(css, only):
     for selector in animated_selectors(css):
         if only and not selector.startswith(only):
             continue
-        if 'is-landed' in selector:
-            continue  # a one-off, and only the script (off when motion is reduced) sets it
         assert selector in stilled, selector
         assert f'[data-motion="reduce"] {selector}' in stilled, selector
 

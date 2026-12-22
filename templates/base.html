@@ -47,10 +47,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/paper.css') }}">
 </head>
 
-<body{% if current_user %} data-current-user="{{ current_user }}" {% endif %}>
+<body class="{% block body_class %}{% endblock %}"{% if current_user %} data-current-user="{{ current_user }}" {% endif %}>
 
+    {% block menu %}
     <button class="menu-toggle" data-nav-toggle aria-controls="mySidenav" aria-expanded="false"><i
             data-lucide="menu"></i> MENU</button>
+    {% endblock %}
     <div id="overlay" class="overlay" data-nav-toggle></div>
 
     <div id="mySidenav" class="sidenav">
@@ -186,18 +188,14 @@
         {% block content %}{% endblock %}
     </main>
 
-    {#- Waves rolling in above the footer (css/motion.css). The mascot's ship crosses
-        them on the homepage only. -#}
+    {% block footer_sea %}
+    {#- Waves rolling in above the footer (css/motion.css). -#}
     <div class="footer-sea" aria-hidden="true">
         <span class="sea-wave sea-wave--back"></span>
-        {% if request.endpoint == 'index' %}
-        {% set ship = image_manifest['icons/mascot_ship'] %}
-        <span class="footer-ship"><img src="{{ url_for('static', filename=ship.src) }}" alt=""
-                width="{{ ship.width }}" height="{{ ship.height }}" loading="lazy" decoding="async"></span>
-        {% endif %}
         <span class="sea-wave sea-wave--mid"></span>
         <span class="sea-wave sea-wave--front"></span>
     </div>
+    {% endblock %}
 
     <footer>
         <div class="footer-grid">

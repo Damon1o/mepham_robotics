@@ -3,17 +3,22 @@
 {% block title %}{{ site.general.club_name }} | VEX Robotics Team {{ site.general.team_number }}{% if site.general.town %} in {{ site.general.town }}{% if site.general.region %}, {{ site.general.region }}{% endif %}{% endif %}{% endblock %}
 {% block meta_description %}{{ site.home.meta_description }}{% endblock %}
 
+{% block body_class %}race{% endblock %}
+
+{% block fonts %}
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+{% endblock %}
+
 {% block page_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/index.css') }}">
 {% endblock %}
 
 {% block page_scripts %}
 {% if live_event %}<script src="{{ url_for('static', filename='js/home-live.js') }}" defer></script>{% endif %}
-{% if site.home.show_stats %}<script src="{{ url_for('static', filename='js/voyage.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
 {% endblock %}
 
-{% from "partials/picture.html" import picture %}
-{% from "partials/site_macros.html" import hero_attrs, site_photo %}
+{% from "partials/site_macros.html" import site_photo %}
 {% set home = site.home %}
 
 {#- "Happening now", "Today", "Tomorrow", or "In 5 days". -#}
@@ -43,238 +48,267 @@
 </div>
 {% endif %}
 {% if f.link_url and not link_closed(f.link_url) %}
-<a class="{{ 'cta-donate-btn fundraiser-cta' if big else 'fundraiser-link' }}" href="{{ f.link_url }}"
+<a class="{{ 'btn btn--gold fundraiser-cta' if big else 'fundraiser-link' }}" href="{{ f.link_url }}"
     {%- if f.link_url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ f.link_label or 'Fundraiser details' }}</a>
 {% endif %}
 {%- endmacro %}
-{% block content %}
-<!-- HERO SECTION -->
-<div {{ hero_attrs(home.hero_image) }}>
-    {% include "partials/hero_sea.html" %}
-    {{ picture('photos/carousel2', '', '342px', class_='hero-side-photo hero-side-photo--portrait hero-side-photo--l1', decorative=True) }}
-    {{ picture('photos/carousel1', '', '342px', class_='hero-side-photo hero-side-photo--landscape hero-side-photo--l2', decorative=True) }}
-    {{ picture('photos/carousel3', '', '342px', class_='hero-side-photo hero-side-photo--portrait hero-side-photo--l3', decorative=True) }}
-    {{ picture('photos/carousel7', '', '342px', class_='hero-side-photo hero-side-photo--landscape hero-side-photo--l4', decorative=True) }}
-    {{ picture('photos/carousel9', '', '342px', class_='hero-side-photo hero-side-photo--landscape hero-side-photo--r1', decorative=True) }}
-    {{ picture('photos/carousel4', '', '342px', class_='hero-side-photo hero-side-photo--portrait hero-side-photo--r2', decorative=True) }}
-    {{ picture('photos/carousel10', '', '342px', class_='hero-side-photo hero-side-photo--landscape hero-side-photo--r3', decorative=True) }}
-    {{ picture('photos/carousel5', '', '342px', class_='hero-side-photo hero-side-photo--portrait hero-side-photo--r4', decorative=True) }}
-    <div class="hero-content">
-        <h1>{{ home.hero_title }}</h1>
-        {% if home.hero_tagline %}<p>{{ home.hero_tagline }}</p>{% endif %}
-        {% set show_primary = home.cta_primary_label and home.cta_primary_url and not link_closed(home.cta_primary_url) %}
-        {% set show_secondary = home.cta_secondary_label and home.cta_secondary_url and not link_closed(home.cta_secondary_url) %}
-        {% if show_primary or show_secondary %}
-        <div class="hero-cta">
-            {% if show_primary %}
-            <a href="{{ home.cta_primary_url }}" class="cta-button cta-primary">{{ home.cta_primary_label }}</a>
-            {% endif %}
-            {% if show_secondary %}
-            <a href="{{ home.cta_secondary_url }}" class="cta-button cta-secondary">{{ home.cta_secondary_label }}</a>
-            {% endif %}
-        </div>
-        {% endif %}
-    </div>
-</div>
+{#- A photo, or a labelled blank slot until someone uploads one in Site settings. -#}
+{% macro photo_slot(image, label, sizes) -%}
+{%- set photo = site_photo({'image': image, 'alt': ''}, sizes)|trim -%}
+<div class="photo-slot{% if not photo %} is-blank{% endif %}">{{ photo or label }}</div>
+{%- endmacro %}
 
-<!-- COUNTDOWN SECTION -->
-{% if home.countdown_mode == 'always' or (home.countdown_mode == 'scheduled' and competition) %}
-<section class="countdown-section">
-    <div class="text-center">
-        <h2 class="ripple countdown-heading">{{ home.countdown_heading }}</h2>
-    </div>
-    <div class="countdown-container">
-        <div class="countdown-item">
-            <span id="days" class="countdown-number">{{ countdown.days if countdown else '00' }}</span>
-            <span class="countdown-label">Days</span>
-        </div>
-        <div class="countdown-item">
-            <span id="hours" class="countdown-number">{{ countdown.hours if countdown else '00' }}</span>
-            <span class="countdown-label">Hours</span>
-        </div>
-        <div class="countdown-item">
-            <span id="minutes" class="countdown-number">{{ countdown.minutes if countdown else '00' }}</span>
-            <span class="countdown-label">Mins</span>
-        </div>
-        <div class="countdown-item">
-            <span id="seconds" class="countdown-number">{{ countdown.seconds if countdown else '00' }}</span>
-            <span class="countdown-label">Secs</span>
-        </div>
-    </div>
-    <p class="countdown-event">{{ competition.name if competition else "TBD" }}</p>
-    {% if competition %}
-    <span class="visually-hidden" data-countdown-date="{{ competition.date.isoformat() }}"></span>
+{% macro clock(parts, seconds) -%}
+<div class="clock" data-clock="{{ seconds }}">
+    {% for unit, label in [('days', 'days'), ('hours', 'hours'), ('minutes', 'min'), ('seconds', 'sec')] %}
+    <div><b class="roll" data-unit="{{ unit }}">{{ parts[unit] }}</b>{{ label }}</div>
+    {% endfor %}
+</div>
+{%- endmacro %}
+
+{% set next_stop = course.stops|selectattr('is_next', 'defined')|selectattr('is_next')|first %}
+{% set countdown_on = home.countdown_mode != 'never' %}
+
+{#- The bar at the foot of the screen: the menu, the next competition and the lab. -#}
+{% block menu %}
+<div class="dock">
+    {{ super() }}
+    {% if next_stop and countdown_on %}
+    <a href="#season">Competing in <b data-dock-clock>{{ next_stop.countdown.days|int }}d {{ next_stop.countdown.hours|int }}h</b></a>
     {% endif %}
+    {% if home.show_lab %}<a href="#lab" class="dock-lab" data-dock-lab hidden></a>{% endif %}
+</div>
+{% endblock %}
+
+{% block footer_sea %}{% endblock %}
+
+{% block content %}
+<section class="race-hero" data-sea>
+    <canvas aria-hidden="true"></canvas>
+    <div class="race-in">
+        <div>
+            <h1>{{ home.hero_title }}</h1>
+            {% if home.hero_tagline %}<p>{{ home.hero_tagline }}</p>{% endif %}
+            {% set show_primary = home.cta_primary_label and home.cta_primary_url and not link_closed(home.cta_primary_url) %}
+            {% set show_secondary = home.cta_secondary_label and home.cta_secondary_url and not link_closed(home.cta_secondary_url) %}
+            {% if show_primary or show_secondary %}
+            <div class="go">
+                {% if show_primary %}<a href="{{ home.cta_primary_url }}" class="btn btn--gold">{{ home.cta_primary_label }}</a>{% endif %}
+                {% if show_secondary %}<a href="{{ home.cta_secondary_url }}">{{ home.cta_secondary_label }}</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {{ photo_slot(home.hero_image, 'Your best robot, cut out on a clear background', '(max-width: 760px) 90vw, 600px') }}
+    </div>
 </section>
-{% endif %}
 
 {% if live_event %}
 <!-- LIVE MATCHES: shown by home-live.js once RobotEvents has results for the competition on now -->
 <section class="live-ticker" data-live-ticker data-team-url="{{ url_for('team_page', team_number='TEAM') }}"
     aria-labelledby="live-ticker-title" hidden>
-    <div class="live-ticker-head">
-        <p class="live-ticker-kicker"><span class="live-dot" aria-hidden="true"></span> Live now</p>
+    <div class="race-in">
+        <p class="live-ticker-kicker">Live now</p>
         <h2 id="live-ticker-title"><a href="{{ url_for('event_page', event_id=live_event.id) }}">{{ live_event.name }}</a></h2>
         <p class="live-ticker-next" data-live-next hidden></p>
+        <ol class="live-ticker-list" data-live-list aria-live="polite"></ol>
+        <p class="live-ticker-credit">Results from RobotEvents, updated every minute</p>
     </div>
-    <ol class="live-ticker-list" data-live-list aria-live="polite"></ol>
-    <p class="live-ticker-credit">Results from RobotEvents · updates every minute</p>
 </section>
 {% endif %}
 
-<section class="timeline">
-    <h2>{{ home.events_heading }}</h2>
-    <div class="timeline-wrapper">
-        {% for event in upcoming_events %}
-        <div class="timeline-card">
-            <div class="date-pill">{{ event.month }} {{ event.day }}</div>
-            <div class="timeline-content">
-                <h3><a class="timeline-link" href="{{ url_for('event_page', event_id=event._id|string) }}">{{ event.name }}</a>
-                    {%- if event.link %} <a class="timeline-ext" href="{{ event.link }}" target="_blank" rel="noopener"
-                        aria-label="{{ event.name }}: event page (opens in a new tab)"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>{% endif %}</h3>
-                <div class="info-row">
-                    <p class="location">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                        <span>{{ event.location or 'TBA' }}</span>
-                    </p>
-                </div>
-                <div class="info-row">
-                    <p class="location">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                        <span>{{ event.time }}</span>
-                    </p>
-                </div>
-            </div>
+<!-- THE SEASON: one stop per event along a chart line; home.js draws the line and sails the boat -->
+<section class="band season" id="season" aria-labelledby="season-heading">
+    <div class="race-in">
+        <div class="band-head">
+            <h2 id="season-heading">{{ home.events_heading }}</h2>
+            <a href="{{ url_for('events_page') }}">Full calendar</a>
         </div>
-        {% endfor %}
-        {% if not upcoming_events %}
-        <p class="timeline-empty">{{ home.events_empty }}</p>
+        {% if course.stops %}
+        <div data-course data-selected="{{ course.selected }}" data-progress="{{ course.progress }}">
+            <svg class="course" aria-hidden="true"></svg>
+            <div class="stops" data-stops hidden>
+                {% for stop in course.stops %}
+                <button type="button" aria-pressed="{{ 'true' if loop.index0 == course.selected else 'false' }}"
+                    aria-controls="leg-{{ loop.index0 }}"{% if stop.countdown is not defined %} data-done{% endif %}>
+                    <b>{{ stop.start.strftime('%b ') ~ stop.start.day }}</b><span>{{ stop.name }}</span></button>
+                {% endfor %}
+            </div>
+            {% for stop in course.stops %}
+            <div class="leg" id="leg-{{ loop.index0 }}"{% if loop.index0 != course.selected %} hidden{% endif %}>
+                <div>
+                    <h3><a href="{{ url_for('event_page', event_id=stop.id) }}">{{ stop.name }}</a></h3>
+                    <p>{{ stop.start.strftime('%A, %B ') ~ stop.start.day }}{% if stop.countdown is defined %} at {{ stop.start.strftime('%I:%M %p').lstrip('0') }}{% endif %}
+                        {%- if stop.location %}<br>{{ stop.location }}{% endif %}
+                        {%- if stop.link %}<br><a href="{{ stop.link }}" target="_blank" rel="noopener">Event website<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}</p>
+                </div>
+                {% if stop.countdown is not defined %}
+                <p class="leg-done">Finished</p>
+                {% elif countdown_on %}
+                <div>
+                    {% if stop.is_next and home.countdown_heading %}<p class="clock-heading">{{ home.countdown_heading }}</p>{% endif %}
+                    {{ clock(stop.countdown, stop.seconds) }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if not course.stops or course.stops[-1].countdown is not defined %}
+        <p class="season-empty">{{ home.events_empty }}</p>
         {% endif %}
     </div>
-    <p class="timeline-more"><a href="{{ url_for('events_page') }}">See the full calendar <i data-lucide="arrow-right" aria-hidden="true"></i></a></p>
 </section>
+
+{% if home.show_scores %}
+<!-- MATCH SCORES: home.js fills this from /api/matches and shows it once there are results -->
+<section class="band scores" data-scores aria-labelledby="scores-heading" hidden>
+    <div class="race-in">
+        <h2 id="scores-heading">{{ home.scores_heading }}</h2>
+        <p class="scores-event" data-scores-event></p>
+        <div class="pick" data-pick role="group" aria-label="Team"></div>
+        <div class="board">
+            <div class="big">
+                <div class="side" data-side="us"><b class="roll">0</b><p></p></div>
+                <div class="side" data-side="them"><b class="roll">0</b><p></p></div>
+                <p class="what" data-what aria-live="polite"></p>
+            </div>
+            <div class="games" data-games role="group" aria-label="Matches"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if teams %}
+<section class="band crews" aria-labelledby="crews-heading" data-row>
+    <div class="band-head race-in">
+        <h2 id="crews-heading">{{ home.teams_heading }}</h2>
+        <div class="arrows" data-arrows hidden>
+            <button type="button" data-step="-1" aria-label="Previous team"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <button type="button" data-step="1" aria-label="Next team"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <ul class="crew-row" data-track>
+        {% for team in teams %}
+        {% set photo = team.hero_image|real_photo %}
+        <li><a href="{{ url_for('team_page', team_number=team.team_number) }}">
+            {% if photo %}<div class="photo-slot"><img src="{{ get_image_url(photo) }}" alt="" width="1040" height="832" loading="lazy" decoding="async"></div>
+            {% else %}<div class="photo-slot is-blank">{{ team.team_number }} robot</div>{% endif %}
+            <h3>{{ team.team_number }}</h3>
+            {% if team.nickname %}<p><strong>{{ team.nickname }}</strong></p>{% endif %}
+            <p data-record="{{ team.team_number }}"></p>
+        </a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if home.show_lab %}
+{% set meeting = site.meeting %}
+<section class="lab" id="lab" aria-labelledby="lab-heading">
+    {{ photo_slot(home.lab_image, 'The lab during a build session, wide shot', '(max-width: 760px) 100vw, 55vw') }}
+    <div class="lab-text">
+        {% if meeting.days %}
+        <p class="lab-status" data-meeting-status data-days="{{ meeting.days|join(',') }}"
+            data-start="{{ meeting.start }}" data-end="{{ meeting.end }}" data-tz="{{ club_timezone }}"
+            data-start-label="{{ fmt_time(meeting.start) }}" data-end-label="{{ fmt_time(meeting.end) }}"><span class="status-text">{{ fmt_days(meeting.days) }}</span></p>
+        {% endif %}
+        <h2 id="lab-heading">{{ home.lab_heading }}</h2>
+        <p>{% if meeting.days %}{{ fmt_days(meeting.days) }}, {{ fmt_time(meeting.start) }} to {{ fmt_time(meeting.end) }}. {% endif %}{{ home.lab_body }}</p>
+        {% if not link_closed(url_for('contact')) %}
+        <div class="go"><a class="btn btn--gold" href="{{ url_for('contact') }}">Ask us something</a></div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if home.show_stats %}
+<section class="band club-facts"{% if home.stats_heading %} aria-labelledby="facts-heading"{% endif %}>
+    <div class="race-in">
+        {% if home.stats_heading %}<h2 id="facts-heading">{{ home.stats_heading }}</h2>{% endif %}
+        {%- macro n(value) %}<span class="stat-number">{{ '{:,}'.format(value) }}</span>{% endmacro %}
+        <p class="facts">{{ n(stats.members_count) }} member{{ 's' if stats.members_count != 1 }} on {{ n(stats.teams_count) }} team{{ 's' if stats.teams_count != 1 }} have
+            {%- if stats.hours_built %} put {{ n(stats.hours_built) }} hour{{ 's' if stats.hours_built != 1 }} into the lab and{% endif %} won {{ n(stats.awards_count) }} award{{ 's' if stats.awards_count != 1 }}.</p>
+    </div>
+</section>
+{% endif %}
 
 {% if latest %}
 <!-- LATEST FROM THE CLUB: built from the events, achievements, alumni and fundraisers -->
-<section class="latest-section" aria-labelledby="latest-heading">
-    <h2 id="latest-heading" class="ripple">{{ home.latest_heading }}</h2>
-    <ul class="latest-grid">
-        {% for card in latest %}
-        <li class="latest-card">
-            <a href="{{ card.url }}">
-                <span class="latest-icon" aria-hidden="true"><i data-lucide="{{ card.icon }}"></i></span>
-                <span class="latest-kicker">{{ card.kicker }}</span>
-                <strong class="latest-title">{{ card.title }}</strong>
-                {% if card.text %}<span class="latest-text">{{ card.text }}</span>{% endif %}
-                <span class="latest-link">{{ card.link }} <i data-lucide="arrow-right" aria-hidden="true"></i></span>
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
+<section class="band latest-section" aria-labelledby="latest-heading">
+    <div class="race-in">
+        <h2 id="latest-heading">{{ home.latest_heading }}</h2>
+        <ul class="news">
+            {% for card in latest %}
+            <li><a href="{{ card.url }}"><span>{{ card.kicker }}</span><strong>{{ card.title }}</strong>{{ card.text }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
 </section>
 {% endif %}
 
 {% set fr = site.fundraisers %}
 {% if fr.mode == 'always' or (fr.mode == 'scheduled' and fundraisers) %}
-<!-- FUNDRAISERS -->
-<section class="fundraisers-section" aria-labelledby="fundraisers-heading">
-    <h2 id="fundraisers-heading" class="ripple">{{ fr.heading }}</h2>
-    {% if fundraisers %}
-    {% set next = fundraisers[0] %}
-    <article class="fundraiser-feature{% if not next.image %} fundraiser-feature--no-photo{% endif %}">
-        {% if next.image %}
-        <div class="fundraiser-photo">{{ site_photo({'image': next.image}, '(max-width: 768px) 100vw, 480px', decorative=True) }}</div>
+<section class="band fundraisers-section" aria-labelledby="fundraisers-heading">
+    <div class="race-in">
+        <h2 id="fundraisers-heading">{{ fr.heading }}</h2>
+        {% if fundraisers %}
+        {% set next = fundraisers[0] %}
+        <article class="fundraiser-feature{% if not next.image %} fundraiser-feature--no-photo{% endif %}">
+            {% if next.image %}
+            <div class="photo-slot">{{ site_photo({'image': next.image}, '(max-width: 760px) 90vw, 480px', decorative=True) }}</div>
+            {% endif %}
+            <div class="fundraiser-body">
+                {{ fundraiser_badge(next) }}
+                <h3>{{ next.name }}</h3>
+                {{ fundraiser_details(next, big=True) }}
+            </div>
+        </article>
+        {% if fundraisers|length > 1 %}
+        {% if fr.more_heading %}<h3 class="fundraisers-more">{{ fr.more_heading }}</h3>{% endif %}
+        <ul class="fundraiser-list">
+            {% for f in fundraisers[1:] %}
+            <li>
+                {{ fundraiser_badge(f) }}
+                <h4>{{ f.name }}</h4>
+                {{ fundraiser_details(f) }}
+            </li>
+            {% endfor %}
+        </ul>
         {% endif %}
-        <div class="fundraiser-body">
-            {{ fundraiser_badge(next) }}
-            <h3>{{ next.name }}</h3>
-            {{ fundraiser_details(next, big=True) }}
-        </div>
-    </article>
-    {% if fundraisers|length > 1 %}
-    {% if fr.more_heading %}<h3 class="fundraisers-more">{{ fr.more_heading }}</h3>{% endif %}
-    <ul class="fundraiser-grid">
-        {% for f in fundraisers[1:] %}
-        <li class="fundraiser-card">
-            {{ fundraiser_badge(f) }}
-            <h4>{{ f.name }}</h4>
-            {{ fundraiser_details(f) }}
-        </li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-    {% else %}
-    <p class="fundraisers-empty">{{ fr.empty_text }}</p>
-    {% endif %}
-</section>
-{% endif %}
-
-<!-- STATS SECTION -->
-{% if home.show_stats %}
-{#- The voyage: voyage.js pins this section and ties the ship's crossing to the scroll, so each
-    number is hoisted as the ship sails under it. Without scripts, or with motion reduced,
-    it is a plain row of numbers above a still sea. -#}
-{% set ship = image_manifest['icons/mascot_ship'] %}
-<section class="voyage" data-voyage{% if home.stats_heading %} aria-labelledby="voyage-heading"{% endif %}>
-    <div class="voyage-stage">
-        <span class="voyage-sun rig-cog" aria-hidden="true"></span>
-        {% if home.stats_heading %}<h2 id="voyage-heading" class="voyage-heading">{{ home.stats_heading }}</h2>{% endif %}
-        <div class="stats-container">
-            <div class="stat-item" data-voyage-stop>
-                <div class="stat-number">{{ stats.teams_count }}</div>
-                <div class="stat-label">Teams</div>
-            </div>
-            <div class="stat-item" data-voyage-stop>
-                <div class="stat-number">{{ stats.members_count }}</div>
-                <div class="stat-label">Members</div>
-            </div>
-            <div class="stat-item" data-voyage-stop>
-                <div class="stat-number">{{ stats.awards_count }}</div>
-                <div class="stat-label">Awards</div>
-            </div>
-            {%- if stats.hours_built %}
-            <div class="stat-item" data-voyage-stop>
-                <div class="stat-number">{{ '{:,}'.format(stats.hours_built) }}</div>
-                <div class="stat-label">Hours Built</div>
-            </div>
-            {%- endif %}
-        </div>
-        <div class="voyage-sea" aria-hidden="true">
-            <span class="voyage-route"></span>
-            <span class="voyage-mark"></span>
-            <span class="sea-wave sea-wave--back"></span>
-            <span class="voyage-ship"><img src="{{ url_for('static', filename=ship.src) }}" alt=""
-                    width="{{ ship.width }}" height="{{ ship.height }}" loading="lazy" decoding="async"></span>
-            <span class="sea-wave sea-wave--mid"></span>
-            <span class="sea-wave sea-wave--front"></span>
-        </div>
+        {% else %}
+        <p>{{ fr.empty_text }}</p>
+        {% endif %}
     </div>
 </section>
 {% endif %}
 
-<!-- PHOTO CAROUSEL -->
-{% if home.show_gallery %}
-{% with carousel_title=home.gallery_heading %}{% include "partials/photo_carousel.html" %}{% endwith %}
+{% if home.show_gallery and site.gallery.photos %}
+<section class="band shots" aria-labelledby="shots-heading" data-row>
+    <div class="band-head race-in">
+        <h2 id="shots-heading">{{ home.gallery_heading }}</h2>
+        <div class="arrows" data-arrows hidden>
+            <button type="button" data-step="-1" aria-label="Previous photo"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <button type="button" data-step="1" aria-label="Next photo"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <ul class="shot-row" data-track tabindex="0" aria-labelledby="shots-heading">
+        {% for photo in site.gallery.photos %}
+        <li>{{ site_photo(photo, '(max-width: 760px) 420px, 640px') }}</li>
+        {% endfor %}
+    </ul>
+</section>
 {% endif %}
 
-<!-- SPONSORS & PARTNERS -->
 {% if sponsors %}{% include "partials/sponsor_strip.html" %}{% endif %}
 
-<!-- DONATION CTA -->
 {% if home.show_donate and not link_closed(url_for('donate')) %}
-<section class="donation-cta">
-    <div class="donate-container">
-        <h2 class="ripple">{{ home.donate_heading }}</h2>
-        {% if home.donate_body %}<p>{{ home.donate_body }}</p>{% endif %}
-        <a href="{{ url_for('donate') }}" class="cta-donate-btn">{{ home.donate_button }}</a>
+<section class="band donation-cta">
+    <div class="race-in">
+        <h2>{{ home.donate_heading }}</h2>
+        <div>
+            {% if home.donate_body %}<p>{{ home.donate_body }}</p>{% endif %}
+            <a href="{{ url_for('donate') }}" class="btn btn--deep">{{ home.donate_button }}</a>
+        </div>
     </div>
 </section>
 {% endif %}

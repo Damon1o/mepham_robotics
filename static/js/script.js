@@ -824,55 +824,6 @@ function showToast(message, type = 'info') {
         observer.observe(bar);
     });
 })();
-// --- COUNTDOWN TIMER ---
-(function initCountdown() {
-    const daysEl = document.getElementById('days');
-    const hoursEl = document.getElementById('hours');
-    const minutesEl = document.getElementById('minutes');
-    const secondsEl = document.getElementById('seconds');
-
-    if (!daysEl) return;
-
-    const dateEl = document.querySelector('[data-countdown-date]');
-    if (!dateEl) {
-        document.querySelector('.countdown-section')?.setAttribute('hidden', '');
-        return;
-    }
-
-    // The next competition's date comes from the template as a data attribute
-    // (an inline script would be blocked by the public page CSP).
-    const dateStr = dateEl.dataset.countdownDate;
-    const countDownDate = new Date(dateStr).getTime();
-
-    // The server already filled in the numbers; tick straight away so they never jump a second later.
-    const tick = function () {
-        const now = new Date().getTime();
-        const distance = countDownDate - now;
-
-        // Time calculations
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        // Display results with leading zeros
-        daysEl.textContent = days < 10 ? '0' + days : days;
-        hoursEl.textContent = hours < 10 ? '0' + hours : hours;
-        minutesEl.textContent = minutes < 10 ? '0' + minutes : minutes;
-        secondsEl.textContent = seconds < 10 ? '0' + seconds : seconds;
-
-        // If the count down is finished, write some text
-        if (distance < 0) {
-            clearInterval(updateTimer);
-            const day = document.createElement('h3');
-            day.className = 'countdown-today';
-            day.textContent = 'Competition day';
-            document.querySelector('.countdown-container').replaceChildren(day);
-        }
-    };
-    const updateTimer = setInterval(tick, 1000);
-    tick();
-})();
 /* ============================================
    SITE SEARCH
    ============================================ */

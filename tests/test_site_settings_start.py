@@ -27,15 +27,15 @@ def test_every_page_is_in_exactly_one_group():
 
 def test_homepage_blocks_follow_the_page():
     titles = [b.title for b in site_content.PAGE_MAP['home'].blocks]
-    assert titles == ['Top of the page', 'Countdown & events', 'Live match results', 'Latest from the club',
-                      'Fundraisers', 'Club numbers', 'Photo gallery', 'Sponsors & partners', 'Donation band',
-                      'Search & sharing']
+    assert titles == ['Top of the page', 'Live match results', 'Countdown & events', 'Match scores', 'Teams', 'The lab',
+                      'Club numbers', 'Latest from the club', 'Fundraisers', 'Photo gallery', 'Sponsors & partners',
+                      'Donation band', 'Search & sharing']
 
 
 # Parts a page only draws when there is something in them (no data in the test database).
 SOMETIMES = {'Live match results', 'Fundraisers', 'Latest from the club', 'Past fundraisers', 'Where the money goes',
              'Your impact', 'Headline honors', 'Awards by team', 'Live results', 'Photo gallery', 'Club numbers',
-             'Competition log', 'Sponsors & partners'}
+             'Competition log', 'Sponsors & partners', 'Teams'}
 
 
 @pytest.mark.parametrize('key,path', [('home', '/'), ('about', '/about'), ('achievements', '/achievements'),
@@ -78,8 +78,8 @@ def test_editor_opens_on_the_page_list(admin):
         assert f'<p class="settings-nav-group" aria-hidden="true">{title}</p>' in page
     assert 'data-key="announcement.text" data-kind="rich" data-needs="announcement.enabled"' in page
     # A page lists its parts, and each part knows where it is on the page.
-    assert 'href="#home-2" data-block-link>Countdown &amp; events</a>' in page
-    assert 'id="home-2" data-find=".countdown-section"' in page
+    assert 'href="#home-3" data-block-link>Countdown &amp; events</a>' in page
+    assert 'id="home-3" data-find=".season"' in page
 
 
 def test_pages_carry_their_preview(admin):

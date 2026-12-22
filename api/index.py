@@ -743,7 +743,7 @@ def _search_entry(t):
 
 app.jinja_env.globals['search_index'] = search_index
 app.jinja_env.globals.update(
-    fmt_time=site_content.fmt_time, fmt_schedule=site_content.fmt_schedule,
+    fmt_time=site_content.fmt_time, fmt_days=site_content.fmt_days, fmt_schedule=site_content.fmt_schedule,
     social_links=site_content.social_links, announcement_live=site_content.announcement_live,
     club_now=lambda: club_now(), club_timezone=CLUB_TIMEZONE)
 
@@ -1282,7 +1282,7 @@ def healthz():
         return jsonify({'status': 'degraded', 'database': 'down'}), 503
 
 
-UPCOMING_EVENTS_LIMIT = 12
+COURSE_UPCOMING = 4
 
 
 def club_now():
@@ -1303,28 +1303,63 @@ def club_now():
 @app.route('/')
 def index():
     stats = public_stats(db['site_metadata'].find_one({'_id': 'global_stats'}))
-    upcoming_events = list(db['competitions'].find(
-        {'date': {'$gte': club_now()}}).sort('date', 1).limit(UPCOMING_EVENTS_LIMIT))
-    for event in upcoming_events:
-        event['month'] = event['date'].strftime('%b').upper()
-        event['day'] = str(event['date'].day)
-        event['time'] = event['date'].strftime('%I:%M %p').lstrip('0')
-    competition = next_competition(club_now())
+    now = club_now()
+    competition = next_competition(now)
     settings = site().fundraisers
     fundraisers = (site_content.fundraiser_cards(settings.entries, club_now(), settings.max_shown)
                    if settings.mode != 'never' else [])
     home = site().home
     return render_template('index.html', active_page='index', stats=stats,
-                           competition=competition, upcoming_events=upcoming_events, fundraisers=fundraisers,
-                           countdown=countdown_parts(competition['date'], club_now()) if competition else None,
+                           course=season_course(competition, now), fundraisers=fundraisers,
+                           teams=season_teams() if home.show_teams else [],
                            latest=home_latest() if home.show_latest else [],
                            live_event=live_competition() if home.show_live and robotevents.get_token() else None,
                            sponsors=load_sponsors() if home.show_sponsors else [])
 
 
+def last_competition(now):
+    """The last competition or scrimmage that is over: one still going on is in the live ticker instead."""
+    return next((i for i in map(events.event_item, db['competitions'].find(
+        {'date': {'$lt': now}, **events.competitive_query()}).sort('date', -1).limit(5)) if i and i['end'] < now), None)
+
+
+def season_course(competition, now):
+    """The homepage season line: the last competition, then the next few events.
+
+    {'stops': [event items], 'selected': index, 'progress': how far along the line today is}.
+    The next competition is always a stop, and the one selected, however many outreach
+    events come before it. Upcoming stops carry `countdown` and `seconds` to go.
+    """
+    rows = list(db['competitions'].find({'date': {'$gte': now}}).sort('date', 1).limit(COURSE_UPCOMING))
+    if competition and all(row['_id'] != competition['_id'] for row in rows):
+        rows[COURSE_UPCOMING - 1:] = [competition]
+    upcoming = [item for item in map(events.event_item, rows) if item]
+    for item in upcoming:
+        item.update(countdown=countdown_parts(item['start'], now),
+                    seconds=int((item['start'] - now).total_seconds()),
+                    is_next=bool(competition) and item['id'] == str(competition['_id']))
+    last = last_competition(now)
+    stops = ([last] if last else []) + upcoming
+    progress = 0
+    if last and upcoming:
+        progress = (now - last['start']) / (upcoming[0]['start'] - last['start'])
+    elif last:
+        progress = 1
+    return {'stops': stops, 'progress': round(progress, 3),
+            'selected': next((n for n, s in enumerate(stops) if s.get('is_next')), len(stops) - len(upcoming)
+                             if upcoming else 0)}
+
+
+def season_teams():
+    """The robot teams of the newest season, for the homepage row."""
+    teams = [t for t in listed_teams() if not is_group(t)]
+    newest = max((t.get('season') or '' for t in teams), default='')
+    return [t for t in teams if (t.get('season') or '') == newest]
+
+
 def countdown_parts(when, now):
     """Days, hours, minutes and seconds until `when`, two digits each, so the homepage countdown
-    shows the real numbers before (or without) script.js taking over the ticking."""
+    shows the real numbers before (or without) home.js taking over the ticking."""
     left = max(0, int((when - now).total_seconds()))
     days, left = divmod(left, 86400)
     hours, left = divmod(left, 3600)
@@ -1359,9 +1394,7 @@ def home_latest():
     """
     cards = []
     now = club_now()
-    # The last one that is over: one still going on is in the live ticker instead.
-    item = next((i for i in map(events.event_item, db['competitions'].find(
-        {'date': {'$lt': now}, **events.competitive_query()}).sort('date', -1).limit(5)) if i and i['end'] < now), None)
+    item = last_competition(now)
     if item:
         cards.append({'icon': 'flag', 'kicker': 'Last competition', 'title': item['name'],
                       'text': f"{item['start']:%B} {item['start'].day}, {item['start'].year}"
@@ -2904,7 +2937,7 @@ def _newest_season_docs(query=None):
     newest = {}
     for team in db['teams'].find(query or {}, {'team_number': 1, 'season': 1, 'members': 1, 'nickname': 1,
                                                'hidden': 1, 'kind': 1, 'title': 1,
-                                               'robotevents_number': 1, 'since': 1}):
+                                               'robotevents_number': 1, 'since': 1, 'hero_image': 1}):
         number = team.get('team_number')
         if number and (number not in newest
                        or (team.get('season') or '') > (newest[number].get('season') or '')):
