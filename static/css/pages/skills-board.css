@@ -302,8 +302,12 @@
     cursor: pointer;
 }
 
+.lb-more {
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
+}
+
 .lb-more:active {
-    transform: translate(3px, 3px);
+    translate: 3px 3px;
     box-shadow: none;
 }
 
@@ -372,8 +376,17 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .lb-more:active {
-        transform: none;
+/* The row being read: its rank steps up. */
+.lb-rank strong {
+    transition: scale 0.28s var(--ease-spring);
+}
+
+.lb-table tbody tr:active .lb-rank strong {
+    scale: 1.25;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lb-table tbody tr:hover .lb-rank strong {
+        scale: 1.18;
     }
 }

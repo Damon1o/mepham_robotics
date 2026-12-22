@@ -14,6 +14,8 @@
     gap: var(--spacing-xs);
     overflow-x: auto;
     scrollbar-width: none;
+    /* Keeps the travelling marker (z-index -1) above the page and under the other tabs. */
+    isolation: isolate;
     /* Room for the offset shadows, which overflow would otherwise clip. */
     padding: 4px 10px 10px 4px;
 }
@@ -36,21 +38,41 @@
     box-shadow: 4px 4px 0 var(--ink);
     cursor: pointer;
     white-space: nowrap;
-    transition: var(--transition-base);
+    position: relative;
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .hub-tab:hover {
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    transform: translate(-2px, -2px);
+    translate: -2px -2px;
     box-shadow: 6px 6px 0 var(--ink);
 }
 
+.hub-tab:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* The open tab is drawn by its ::before, the marker team.js slides from tab to tab. */
 .hub-tab[aria-selected='true'] {
-    background: var(--maroon-dark);
+    background: transparent;
+    border-color: transparent;
     color: #fff;
-    box-shadow: 4px 4px 0px var(--accent-gold);
-    transform: none;
+    box-shadow: none;
+    translate: none;
+}
+
+.hub-tab[aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    background: var(--maroon-dark);
+    border: 3px solid var(--text-dark);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--accent-gold);
+    transform-origin: left center;
 }
 
 .hub-tab:focus-visible {
@@ -75,13 +97,13 @@
 }
 
 .hub-panel {
-    animation: hub-panel-in 0.35s ease;
+    animation: hub-panel-in 0.2s var(--ease-out-quart);
 }
 
 @keyframes hub-panel-in {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        translate: 0 8px;
     }
 }
 
@@ -89,6 +111,10 @@
     .hub-panel {
         animation: none;
     }
+}
+
+[data-motion="reduce"] .hub-panel {
+    animation: none;
 }
 
 /* --- OVERVIEW TILES --- */
@@ -117,7 +143,7 @@
     box-shadow: var(--shadow-card);
     color: var(--text-dark);
     text-decoration: none;
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .hub-tile::after {
@@ -128,18 +154,17 @@
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--maroon-dark);
-    transition: transform 0.2s ease;
+    transition: translate 0.28s var(--ease-spring);
 }
 
 .hub-tile:hover,
 .hub-tile:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
     border-color: var(--maroon-dark);
 }
 
-.hub-tile:hover::after {
-    transform: translateX(4px);
+.hub-tile:hover::after,
+.hub-tile:focus-visible::after {
+    translate: 5px 0;
 }
 
 .hub-tile-label {
@@ -182,9 +207,14 @@
 }
 
 [data-theme='dark'] .hub-tab[aria-selected='true'] {
+    background: transparent;
+    border-color: transparent;
+    color: #fff;
+}
+
+[data-theme='dark'] .hub-tab[aria-selected='true']::before {
     background: var(--maroon-light);
     border-color: #d4a0a1;
-    color: #fff;
 }
 
 [data-theme='dark'] .hub-tile-label,

@@ -346,3 +346,33 @@
         padding-top: 6rem;
     }
 }
+
+/* --- MOTION ---------------------------------------------------------------
+   One set of responses for all five group layouts: faces tip, goal rings turn. */
+.g-face--lg,
+.g-ring {
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
+}
+
+:is(.gm-person, .gh-card, .gc-member, .gy-tile):active .g-face--lg,
+:is(.gm-person, .gh-card, .gc-member, .gy-tile):active .gy-portrait {
+    rotate: -6deg;
+    scale: 0.96;
+}
+
+:is(.gm-goal, .gh-goal):active .g-ring {
+    rotate: 14deg;
+    scale: 1.12;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is(.gm-person, .gh-card, .gc-member):hover .g-face--lg {
+        rotate: -4deg;
+        scale: 1.05;
+    }
+
+    :is(.gm-goal, .gh-goal):hover .g-ring {
+        rotate: 9deg;
+        scale: 1.08;
+    }
+}

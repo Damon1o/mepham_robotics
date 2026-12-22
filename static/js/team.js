@@ -43,6 +43,84 @@
         return 'NEW First appearance';
     }
 
+    // --- motion ------------------------------------------------------------
+
+    const EASE_OUT = 'cubic-bezier(0.25, 1, 0.5, 1)';
+
+    // Asked each time, so a change on My Account counts without a reload.
+    function reducedMotion() {
+        return !!(window.prefersReducedMotion && window.prefersReducedMotion());
+    }
+
+    // Slides a goal bar back in from the left of its track. The bar's width (its
+    // value) is never touched, so it stays right with or without this.
+    function refill(fill) {
+        if (reducedMotion() || !fill.animate) return;
+        fill.animate([{ translate: '-100% 0' }, { translate: '0 0' }], { duration: 400, easing: EASE_OUT });
+    }
+
+    // A goal opened or tapped, on any layout, fills its bar again.
+    function initGoalTaps() {
+        document.addEventListener('click', function (event) {
+            const goal = event.target.closest('.goal-item, .gc-chapter, .gt-card, .gt-summary, .gy-check');
+            if (goal) goal.querySelectorAll('.progress-fill').forEach(refill);
+        });
+    }
+
+    // Season pills are links, so the stamp lands on the page that was chosen.
+    function initSeasonStamp() {
+        const KEY = 'mepham-season-switched';
+        try {
+            const active = document.querySelector('.season-pill.is-active');
+            if (sessionStorage.getItem(KEY) && active && window.stampIn) window.stampIn(active);
+            sessionStorage.removeItem(KEY);
+            document.addEventListener('click', function (event) {
+                if (event.target.closest('.season-pill:not(.is-active)')) sessionStorage.setItem(KEY, '1');
+            });
+        } catch (err) {
+            // Storage blocked: the pill is still marked, it just does not stamp.
+        }
+    }
+
+    // Rafter banners swing away from a pointer that brushes them, and hang still off screen.
+    function initBanners() {
+        document.querySelectorAll('.banner').forEach(function (banner) {
+            function brush(event) {
+                if (reducedMotion() || banner.classList.contains('is-brushed')) return;
+                const box = banner.getBoundingClientRect();
+                banner.style.setProperty('--brush', event.clientX < box.left + box.width / 2 ? '-1' : '1');
+                banner.classList.add('is-brushed');
+            }
+            banner.addEventListener('pointerenter', brush);
+            banner.addEventListener('pointerdown', brush);
+            banner.addEventListener('animationend', function (event) {
+                if (event.animationName === 'banner-brush') banner.classList.remove('is-brushed');
+            });
+        });
+        if (!('IntersectionObserver' in window)) return;
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+            });
+        });
+        document.querySelectorAll('.rafters').forEach(function (rafters) { observer.observe(rafters); });
+    }
+
+    // Robot photos open large. They become buttons only here, so without this
+    // script they are plain pictures.
+    function initRobotPhotos() {
+        document.querySelectorAll('.robot-photos-item, .viewer-gallery-photo').forEach(function (img) {
+            img.setAttribute('role', 'button');
+            img.tabIndex = 0;
+            img.addEventListener('click', function () { openLightbox(img.currentSrc || img.src, img.alt, img); });
+            img.addEventListener('keydown', function (event) {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                img.click();
+            });
+        });
+    }
+
     // --- live panels -------------------------------------------------------
 
     function fillSkills(panel, data) {
@@ -518,7 +596,7 @@
             const controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             // Auto-spin is motion the viewer did not ask for.
-            controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            controls.autoRotate = !reducedMotion();
             controls.autoRotateSpeed = 1.2;
 
             new STLLoader().load(url, function (geometry) {
@@ -633,6 +711,7 @@
 
         function select(key, opts) {
             const tab = byKey(key) || shown()[0];
+            const was = tabs.find(other => other.getAttribute('aria-selected') === 'true');
             tabs.forEach(function (other) {
                 const on = other === tab;
                 other.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -642,12 +721,28 @@
             });
             if (opts.focus) tab.focus();
             centerTab(tab);
+            // Only a choice the visitor made (not a deep link) moves the marker.
+            if (opts.hash && was && was !== tab) {
+                slideMarker(was, tab);
+                panelOf(tab).querySelectorAll('.progress-fill').forEach(refill);
+            }
             if (opts.hash) {
                 const first = tab === shown()[0];
                 history.replaceState(null, '', first ? location.pathname + location.search : '#' + tab.dataset.hubTab);
             }
             // A switch from far down a long panel lands at the top of the new one.
             if (opts.scroll && hub.getBoundingClientRect().top < 0) hub.scrollIntoView({ block: 'start' });
+        }
+
+        // The open tab is painted by its ::before; start it where the last one was.
+        function slideMarker(from, to) {
+            if (reducedMotion() || !to.animate) return;
+            const shift = from.offsetLeft - to.offsetLeft;
+            const stretch = from.offsetWidth / to.offsetWidth;
+            to.animate([
+                { transform: 'translateX(' + shift + 'px) scaleX(' + stretch + ')' },
+                { transform: 'none' }
+            ], { duration: 250, easing: EASE_OUT, pseudoElement: '::before' });
         }
 
         tabs.forEach(function (tab) {
@@ -704,6 +799,10 @@
     function boot() {
         initHub();
         initPhotoButtons();
+        initRobotPhotos();
+        initGoalTaps();
+        initSeasonStamp();
+        initBanners();
         loadLiveData();
         initViewer();
         initDossierRail();

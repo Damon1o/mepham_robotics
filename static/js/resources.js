@@ -90,6 +90,12 @@
                 c.setAttribute('aria-pressed', String(c === chip));
             });
             apply();
+            // The shelf that was asked for arrives under the chip that asked for it.
+            pop(chip, 0.92);
+            if (!window.prefersReducedMotion()) {
+                library.animate([{ translate: '0 10px' }, { translate: '0 0' }],
+                    { duration: 280, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+            }
         }));
 
         library.addEventListener('click', event => {
@@ -217,9 +223,18 @@
         calc.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
             write(btn.dataset.preset.split(','));
             update();
+            pop(btn, 0.92);
         }));
         form.addEventListener('submit', event => event.preventDefault());
-        form.addEventListener('change', update);
+        form.addEventListener('change', event => {
+            update();
+            if (event.target.type === 'radio') pop(event.target.nextElementSibling, 0.9);
+        });
+        // A new setup lands on the readouts; loading the saved one doesn't.
+        ['change', 'click'].forEach(type => calc.addEventListener(type, event => {
+            if (type === 'click' && !event.target.closest('[data-preset]')) return;
+            pop(out('fps'), 0.85);
+        }));
         form.addEventListener('input', update);
 
         const saved = store.get('hub-calc', null);

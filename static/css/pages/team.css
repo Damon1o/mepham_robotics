@@ -125,14 +125,19 @@
     border: 3px solid var(--text-dark);
     border-radius: 999px;
     padding: 0.3rem 0.9rem;
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .season-pill:hover,
 .season-pill:focus-visible {
     background: var(--accent-gold);
-    transform: translate(-2px, -2px);
+    translate: -2px -2px;
     box-shadow: 4px 4px 0 var(--ink);
+}
+
+.season-pill:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 .season-pill.is-active {
@@ -174,12 +179,7 @@
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
     text-align: center;
-    transition: var(--transition-base);
-}
-
-.roster-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .roster-photo,
@@ -234,41 +234,11 @@
     color: var(--text-dark);
 }
 
-/* The main role: gold, with a shine that sweeps across it now and then. */
+/* The main role: gold. It tips when its card is pointed at (see MOTION below). */
 .roster-role-chip--main {
-    position: relative;
-    overflow: hidden;
     background: var(--accent-gold);
     color: var(--ink-on-gold);
     font-weight: 700;
-}
-
-.roster-role-chip--main::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
-    transform: translateX(-100%);
-    animation: role-shine 3.2s ease-in-out infinite;
-    pointer-events: none;
-}
-
-@keyframes role-shine {
-    0%,
-    55% {
-        transform: translateX(-100%);
-    }
-
-    100% {
-        transform: translateX(100%);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .roster-role-chip--main::after {
-        animation: none;
-        display: none;
-    }
 }
 
 .roster-subteam {
@@ -511,7 +481,7 @@
     border-radius: var(--r-md);
     padding: var(--spacing-md);
     text-align: center;
-    transition: var(--transition-base);
+    transition: border-color var(--transition-fast);
 }
 
 .skills-tile:hover {
@@ -677,12 +647,6 @@
     border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
     padding: var(--spacing-md);
-    transition: var(--transition-base);
-}
-
-.results-row:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .results-head {
@@ -949,7 +913,7 @@ body.has-lightbox {
     border: 0;
     border-radius: 50%;
     cursor: pointer;
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .viewer-btn svg {
@@ -1151,13 +1115,12 @@ body.has-lightbox {
     border-radius: var(--r-md);
     padding: 1.5rem;
     text-align: center;
-    transition: all 0.3s ease;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .spec-card:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: var(--accent-gold);
-    transform: scale(1.05);
 }
 
 .spec-label {
@@ -1218,20 +1181,12 @@ body.has-lightbox {
     border: var(--edge) solid var(--card-line);
 }
 
+/* The width is the value (script.js sets it); team.js slides the fill in from the
+   left of its track when a goal is opened or tapped. */
 .progress-fill {
     height: 100%;
     background: linear-gradient(90deg, var(--maroon-dark), var(--accent-gold));
     border-radius: var(--r-md);
-    transition: width 1s ease-out;
-    position: relative;
-}
-
-.progress-fill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    animation: shimmer 2s infinite;
 }
 
 .robot-showcase {
@@ -1264,12 +1219,17 @@ body.has-lightbox {
     font-stretch: var(--display-stretch);
     font-weight: 700;
     box-shadow: 6px 6px 0 var(--ink);
-    transition: all 0.3s ease;
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .download-btn:hover {
-    transform: translate(-3px, -3px);
+    translate: -3px -3px;
     box-shadow: 8px 8px 0 var(--ink);
+}
+
+.download-btn:active {
+    translate: 3px 3px;
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 .download-icon {
@@ -1395,5 +1355,97 @@ body.has-lightbox {
     .roster-name {
         font-size: 0.95rem;
         overflow-wrap: anywhere;
+    }
+}
+
+/* --- MOTION ---------------------------------------------------------------
+   Shared by every team and group layout. Everything here answers something the
+   visitor did; layouts add only what is really their own. */
+
+/* Faces tip like a photo nudged on a desk. */
+.roster-photo,
+.roster-initials {
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
+}
+
+.roster-card:active :is(.roster-photo, .roster-initials) {
+    rotate: -6deg;
+    scale: 0.96;
+}
+
+.roster-role-chip--main {
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
+}
+
+.results-thumb {
+    box-shadow: 0 0 0 var(--ink);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.results-thumb:active {
+    translate: 2px 2px;
+    box-shadow: 0 0 0 var(--ink);
+}
+
+.results-gallery summary {
+    width: fit-content;
+    transition: translate var(--transition-fast);
+}
+
+.results-gallery summary:active {
+    translate: 1px 1px;
+}
+
+.results-gallery[open] .results-strip {
+    animation: strip-out 0.28s var(--ease-out-quart);
+}
+
+@keyframes strip-out {
+    from {
+        translate: -14px 0;
+        opacity: 0;
+    }
+}
+
+.team-lightbox:not([hidden]) .team-lightbox-img {
+    animation: photo-open 0.3s var(--ease-out-quart);
+}
+
+@keyframes photo-open {
+    from {
+        scale: 0.9;
+        opacity: 0;
+    }
+}
+
+/* Robot photos open in the lightbox once team.js has made them buttons. */
+:is(.robot-photos-item, .viewer-gallery-photo)[role="button"] {
+    cursor: zoom-in;
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+:is(.robot-photos-item, .viewer-gallery-photo)[role="button"]:active {
+    translate: 2px 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .roster-card:hover .roster-role-chip--main {
+        rotate: -3deg;
+        scale: 1.05;
+    }
+
+    .roster-card.is-person:hover :is(.roster-photo, .roster-initials) {
+        rotate: -4deg;
+        scale: 1.05;
+    }
+
+    .results-thumb:hover {
+        translate: -2px -2px;
+        box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    :is(.robot-photos-item, .viewer-gallery-photo)[role="button"]:hover {
+        translate: -2px -2px;
+        box-shadow: var(--shadow-card-hover);
     }
 }

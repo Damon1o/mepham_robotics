@@ -29,11 +29,6 @@ body {
     background-size: 220px 220px;
 }
 
-/* The old dotted backdrop pulsed forever; the grain replaces it. */
-body::before {
-    content: none;
-}
-
 ::selection {
     background: var(--accent-gold);
     color: var(--ink-on-gold);
@@ -96,7 +91,8 @@ h3 {
 .hub-guide-btn:active,
 .hub-sign-btn:active,
 .page-back-cta:active,
-.auth-submit:active {
+.auth-submit:active,
+.quiz-btn:not(:disabled):active {
     transform: translate(3px, 3px);
     box-shadow: 1px 1px 0 var(--ink);
 }
@@ -127,8 +123,8 @@ h3 {
 }
 
 /* 4. Cards ================================================================== */
-/* Grid cards are pinned up by hand, so none sits quite straight. They square up
-   and lift when you point at them. The grain goes only on plain cards: as a
+/* Grid cards are pinned up by hand, so none sits quite straight. The ones that open
+   something square up and lift when you point at them. The grain goes only on plain cards: as a
    background-image it would replace the gradient on the coloured bento tiles
    (gold, maroon, dark), leaving their light text on cream. */
 .feature-card,
@@ -159,10 +155,19 @@ h3 {
     transform: rotate(0.6deg);
 }
 
-:is(.feature-card, .team-card, .subteam-card, .safety-card, .about-value-card,
-    .about-subteam-card, .about-culture-card, .pf-card, .gh-card, .tl-card):hover {
-    transform: translate(-3px, -3px) rotate(0deg);
-    box-shadow: var(--shadow-card-hover);
+/* Only the ones that open something move: a link, or a roster card with a page. */
+@media (hover: hover) and (pointer: fine) {
+    :is(a, .is-person):is(.feature-card, .team-card, .subteam-card, .safety-card, .about-value-card,
+        .about-subteam-card, .about-culture-card, .pf-card, .gh-card, .tl-card):hover {
+        transform: translate(-3px, -3px) rotate(0deg);
+        box-shadow: var(--shadow-card-hover);
+    }
+}
+
+:is(a, .is-person):is(.feature-card, .team-card, .subteam-card, .safety-card, .about-value-card,
+    .about-subteam-card, .about-culture-card, .pf-card, .gh-card, .tl-card):active {
+    transform: translate(2px, 2px) rotate(0deg);
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 /* Icons in cards sit on a gold paper chip. */

@@ -7,8 +7,25 @@
    wheel, cog and ship appear on the homepage only, where the voyage
    (pages/index.css) builds its scene from the same parts.
 
-   Everything here is decoration: aria-hidden in the markup, no pointer events,
-   and still (not hidden) when motion is reduced.
+   The sea parts are decoration: aria-hidden in the markup and still (not hidden)
+   when motion is reduced. Pointing at or tapping the wheel, cog or ship moves it
+   once (script.js).
+
+   SHARED PIECES for every page and script:
+     --ease-out-quart   entering and responding.
+     --ease-spring      a small overshoot on something the visitor just did.
+     --pulse-time       the one beat for "this is live".
+     .press             pushed flat onto the page on :active. For things with a
+                        hard shadow. Plain buttons already nudge without it.
+     .lift-card         clickable paper card: lifts on hover, pushes flat on press.
+     .stamp-in          a paper stamp landing, once, for a confirmed success.
+                        window.stampIn(el) adds or replays it.
+     .pulse-live        calm beat for a live marker. Only on something live now.
+     window.prefersReducedMotion()   either switch, right now (theme.js).
+
+   .press, .lift-card and .stamp-in move with `translate`, `scale` and `rotate`,
+   so an element's own `transform` tilt survives. An element whose own rule sets
+   `transition` must list `translate` there to ease; otherwise it just snaps.
  ============================================
 */
 
@@ -18,6 +35,8 @@
     --sea-mid: #944547;
     --sea-back: #b35d5f;
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --pulse-time: 1.6s;
 
     /* One scallop per 80px tile, inked on its top edge like the site's borders. */
     --wave-front: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M-2 2Q40 38 82 2V44H-2Z' fill='%237f1420' stroke='%231a1a1a' stroke-width='3'/%3E%3C/svg%3E");
@@ -26,6 +45,73 @@
 
     --rig-helm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ffd700' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M50 5V95M5 50H95M18.2 18.2L81.8 81.8M81.8 18.2L18.2 81.8'/%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3Ccircle cx='50' cy='50' r='21' stroke-width='2.5'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='9' fill='%23ffd700'/%3E%3C/svg%3E");
     --rig-cog: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffd700' fill-rule='evenodd' d='M84.4 43.4L95.7 45.1L95.7 54.9L84.4 56.6L81.7 64.9L89.9 72.9L84.1 80.9L74 75.5L66.9 80.7L68.8 92L59.5 95L54.4 84.7L45.6 84.7L40.5 95L31.2 92L33.1 80.7L26 75.5L15.9 80.9L10.1 72.9L18.3 64.9L15.6 56.6L4.3 54.9L4.3 45.1L15.6 43.4L18.3 35.1L10.1 27.1L15.9 19.1L26 24.5L33.1 19.3L31.2 8L40.5 5L45.6 15.3L54.4 15.3L59.5 5L68.8 8L66.9 19.3L74 24.5L84.1 19.1L89.9 27.1L81.7 35.1ZM50 36a14 14 0 1 0 0 28a14 14 0 1 0 0-28Z'/%3E%3C/svg%3E");
+}
+
+/* --- SHARED PIECES ----------------------------------------------------------- */
+/* Zero specificity, so any page can do its own thing instead. */
+:where(button, [type="submit"], [type="button"]):where(:not(:disabled)):active {
+    translate: 1px 1px;
+}
+
+.press {
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.press:active {
+    translate: 3px 3px;
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.lift-card {
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lift-card:hover {
+        translate: -3px -3px;
+        box-shadow: var(--shadow-card-hover);
+    }
+}
+
+.lift-card:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.stamp-in {
+    animation: stamp-in 0.36s var(--ease-spring) both;
+}
+
+@keyframes stamp-in {
+    from {
+        opacity: 0;
+        scale: 1.5;
+        rotate: -9deg;
+    }
+}
+
+.pulse-live {
+    animation: pulse-live var(--pulse-time) ease-in-out infinite;
+}
+
+@keyframes pulse-live {
+    50% {
+        opacity: 0.45;
+        scale: 0.8;
+    }
+}
+
+/* A field hops as it takes focus, like a sheet picked up. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])):focus,
+:where(textarea):focus,
+:where(select):focus {
+    animation: field-focus 0.28s var(--ease-out-quart);
+}
+
+@keyframes field-focus {
+    50% {
+        translate: -2px -2px;
+    }
 }
 
 /* --- WAVES ---------------------------------------------------------------- */
@@ -167,6 +253,12 @@
     --wave-h: 26px;
 }
 
+.hero-sea .rig-helm,
+.hero-sea .rig-cog,
+.footer-ship {
+    pointer-events: auto;
+}
+
 .footer-ship {
     position: absolute;
     left: 0;
@@ -240,8 +332,24 @@
     .footer-ship,
     .footer-ship img,
     .sidenav.active .nav-brand img,
-    #chatbot-bubble {
+    #chatbot-bubble,
+    .pulse-live,
+    .stamp-in,
+    .press,
+    .lift-card,
+    :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])):focus,
+    :where(textarea):focus,
+    :where(select):focus {
         animation: none;
+    }
+
+    .press,
+    .lift-card {
+        transition: none;
+    }
+
+    .lift-card:hover {
+        translate: none;
     }
 
     .footer-ship {
@@ -255,8 +363,17 @@
 [data-motion="reduce"] .footer-ship,
 [data-motion="reduce"] .footer-ship img,
 [data-motion="reduce"] .sidenav.active .nav-brand img,
-[data-motion="reduce"] #chatbot-bubble {
+[data-motion="reduce"] #chatbot-bubble,
+[data-motion="reduce"] .pulse-live,
+[data-motion="reduce"] .stamp-in,
+[data-motion="reduce"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])):focus,
+[data-motion="reduce"] :where(textarea):focus,
+[data-motion="reduce"] :where(select):focus {
     animation: none;
+}
+
+[data-motion="reduce"] .lift-card:hover {
+    translate: none;
 }
 
 [data-motion="reduce"] .footer-ship {

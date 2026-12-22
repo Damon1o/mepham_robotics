@@ -98,7 +98,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         if (href !== '#' && document.querySelector(href)) {
             e.preventDefault();
             document.querySelector(href).scrollIntoView({
-                behavior: 'smooth',
+                behavior: window.prefersReducedMotion() ? 'auto' : 'smooth',
                 block: 'start'
             });
         }
@@ -106,92 +106,10 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    // --- ENHANCED AWARD CARD INTERACTIONS ---
-    const awardBoxes = document.querySelectorAll('.award-box:not(.is-zero)');
-
-    awardBoxes.forEach(box => {
-        box.addEventListener('mouseenter', function (e) {
-            // Add slight tilt effect based on mouse position
-            this.addEventListener('mousemove', tiltCard);
-        });
-
-        box.addEventListener('mouseleave', function () {
-            this.removeEventListener('mousemove', tiltCard);
-            this.style.transform = '';
-        });
-    });
-
-    function tiltCard(e) {
-        const card = e.currentTarget;
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        const rotateX = (y - centerY) / 10;
-        const rotateY = (centerX - x) / 10;
-
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
-    }
-
-    // --- ANIMATED COUNTER FOR AWARD COUNTS ---
-    const animateCounters = () => {
-        const counters = document.querySelectorAll('.award-count');
-
-        counters.forEach(counter => {
-            const text = counter.textContent;
-            const match = text.match(/×(\d+)/);
-
-            if (match && parseInt(match[1]) > 0) {
-                const target = parseInt(match[1]);
-                let current = 0;
-                const increment = target / 30;
-                const duration = 1000;
-                const stepTime = duration / 30;
-
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= target) {
-                        counter.textContent = `×${target}`;
-                        clearInterval(timer);
-                    } else {
-                        counter.textContent = `×${Math.floor(current)}`;
-                    }
-                }, stepTime);
-            }
-        });
-    };
-
-    // Trigger counter animation when awards section is visible
-    const awardSection = document.querySelector('.award-container');
-    if (awardSection) {
-        const counterObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    animateCounters();
-                    counterObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.3 });
-
-        counterObserver.observe(awardSection);
-    }
-
     // Custom cursor removed per user request
     // --- SCROLL PROGRESS INDICATOR ---
     const scrollProgress = document.createElement('div');
-    scrollProgress.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #800000, #ffd700);
-        z-index: 9999;
-        transition: width 0.1s ease;
-        width: 0;
-    `;
+    scrollProgress.className = 'scroll-progress';
     document.body.appendChild(scrollProgress);
 
     // One layout read and style write per frame, not per scroll event.
@@ -202,11 +120,9 @@ document.addEventListener('DOMContentLoaded', () => {
             progressFrame = 0;
             const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
             const scrolled = windowHeight > 0 ? (window.pageYOffset / windowHeight) * 100 : 0;
-            scrollProgress.style.width = scrolled + '%';
+            scrollProgress.style.transform = `scaleX(${scrolled / 100})`;
         });
     }, { passive: true });
-
-
 
     // --- KEYBOARD NAVIGATION ---
     document.addEventListener('keydown', (e) => {
@@ -220,38 +136,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
-
-    // --- TEAM CARD STAGGER ANIMATION ---
-    const teamCards = document.querySelectorAll('.team-card');
-
-    if (teamCards.length > 0) {
-        const teamObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    const cards = entry.target.querySelectorAll('.team-card');
-                    cards.forEach((card, index) => {
-                        setTimeout(() => {
-                            card.style.opacity = '0';
-                            card.style.transform = 'translateY(30px) scale(0.9)';
-                            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-
-                            setTimeout(() => {
-                                card.style.opacity = '1';
-                                card.style.transform = 'translateY(0) scale(1)';
-                            }, 50);
-                        }, index * 150);
-                    });
-                    teamObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.3 });
-
-        const teamSection = document.querySelector('.team-grid');
-        if (teamSection) {
-            teamObserver.observe(teamSection);
-        }
-    }
-
 
 });
 
@@ -275,69 +159,6 @@ if (navigator.hardwareConcurrency < 4) {
     document.documentElement.style.setProperty('--transition-slow', '0.3s ease');
     document.documentElement.style.setProperty('--transition-base', '0.2s ease');
 }
-
-// Respect user's motion preferences
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.style.setProperty('--transition-fast', '0.01s');
-    document.documentElement.style.setProperty('--transition-base', '0.01s');
-    document.documentElement.style.setProperty('--transition-slow', '0.01s');
-}
-
-// --- ANIMATED STAT COUNTERS (ENHANCED) ---
-(function initStatCounters() {
-    const statNumbers = document.querySelectorAll('.stat-number');
-
-    if (statNumbers.length === 0) return;
-
-    const animateNumber = (element) => {
-        const text = element.textContent;
-        const hasPlus = text.includes('+');
-        const cleanNumber = parseInt(text.replace(/[^0-9]/g, ''));
-
-        if (isNaN(cleanNumber) || cleanNumber === 0) return;
-
-        let current = 0;
-        const duration = 2000;
-        const increment = cleanNumber / (duration / 16);
-        const startTime = performance.now();
-
-        element.classList.add('counting');
-
-        const updateCounter = (currentTime) => {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-
-            // Easing function for smooth animation
-            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-            current = Math.floor(cleanNumber * easeOutQuart);
-
-            element.textContent = current + (hasPlus ? '+' : '');
-
-            if (progress < 1) {
-                requestAnimationFrame(updateCounter);
-            } else {
-                element.textContent = cleanNumber + (hasPlus ? '+' : '');
-                element.classList.remove('counting');
-            }
-        };
-
-        requestAnimationFrame(updateCounter);
-    };
-
-    const statsSection = document.querySelector('.stats-section');
-    if (statsSection) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    statNumbers.forEach(num => animateNumber(num));
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.5 });
-
-        observer.observe(statsSection);
-    }
-})();
 
 // --- TOAST NOTIFICATIONS ---
 function showToast(message, type = 'info') {
@@ -372,6 +193,50 @@ function showToast(message, type = 'info') {
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }
+
+// --- ACTION MOTION (shared) ---
+// A quick squash and settle on something the visitor just changed.
+function pop(el, from = 0.7) {
+    if (!el || window.prefersReducedMotion()) return;
+    el.animate([{ scale: from }, { scale: 1 }], { duration: 280, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' });
+}
+
+// Adds .stamp-in (motion.css), replaying it if it has already run.
+window.stampIn = function (el) {
+    if (!el) return;
+    el.classList.remove('stamp-in');
+    void el.offsetWidth;
+    el.classList.add('stamp-in');
+};
+
+document.addEventListener('change', (e) => {
+    if (e.target.matches('input[type="checkbox"], input[type="radio"]')) pop(e.target);
+});
+
+// Without a touch listener, iOS never shows :active.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+// The ship's wheel, cog and ship answer a touch or a pointer, once each time.
+(function initRigPokes() {
+    const busy = new WeakSet();
+    function poke(e) {
+        const el = e.target.closest?.('.rig-helm, .rig-cog, .footer-ship');
+        if (!el || busy.has(el) || window.prefersReducedMotion()) return;
+        busy.add(el);
+        // `rotate` and `translate` ride on top of the turning, crossing and bobbing loops.
+        const frames = el.matches('.footer-ship')
+            ? { translate: ['0 0', '0 -18px', '0 3px', '0 0'], rotate: ['0deg', '-12deg', '7deg', '0deg'] }
+            : { rotate: ['0deg', '360deg'] };
+        el.animate(frames, { duration: 700, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' })
+            .finished.finally(() => busy.delete(el));
+    }
+    document.addEventListener('pointerover', poke);
+    document.addEventListener('pointerdown', poke);
+})();
+
+// The photo strip can be reached by keyboard: focus pauses it (styles.css), and with
+// motion reduced it is scrolled by hand.
+document.querySelectorAll('.carousel-container').forEach(strip => { strip.tabIndex = 0; });
 
 // --- ENHANCED FORM HANDLING ---
 (function initFormHandling() {
@@ -489,18 +354,6 @@ function showToast(message, type = 'info') {
         });
     });
 
-    // Add shake animation keyframes
-    const shakeStyle = document.createElement('style');
-    shakeStyle.textContent = `
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px); }
-            40% { transform: translateX(10px); }
-            60% { transform: translateX(-10px); }
-            80% { transform: translateX(10px); }
-        }
-    `;
-    document.head.appendChild(shakeStyle);
 })();
 
 
@@ -760,6 +613,15 @@ function showToast(message, type = 'info') {
 
     faqItems.forEach(item => {
         const question = item.querySelector('.faq-question');
+        // One wrapper for the grid row to open (styles.css); .is-ready collapses it.
+        const answer = item.querySelector('.faq-answer');
+        if (answer) {
+            const inner = document.createElement('div');
+            inner.className = 'faq-answer-inner';
+            inner.append(...answer.childNodes);
+            answer.append(inner);
+            item.classList.add('is-ready');
+        }
         question.addEventListener('click', () => {
             // Close other items
             faqItems.forEach(other => {
@@ -776,28 +638,12 @@ function showToast(message, type = 'info') {
 })();
 
 
-// --- PROGRESS BAR ANIMATION ---
-(function initProgressBars() {
-    const progressBars = document.querySelectorAll('.progress-fill');
+// --- PROGRESS BARS ---
+// Filled as the page loads: growing them on scroll made them a scroll reveal.
+document.querySelectorAll('.progress-fill').forEach(bar => {
+    bar.style.width = (bar.dataset.progress || '0') + '%';
+});
 
-    if (progressBars.length === 0) return;
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const bar = entry.target;
-                const width = bar.dataset.progress || '0';
-                bar.style.width = width + '%';
-                observer.unobserve(bar);
-            }
-        });
-    }, { threshold: 0.5 });
-
-    progressBars.forEach(bar => {
-        bar.style.width = '0';
-        observer.observe(bar);
-    });
-})();
 /* ============================================
    SITE SEARCH
    ============================================ */
@@ -1039,6 +885,7 @@ function showToast(message, type = 'info') {
     ];
 
     let current = 0;
+    let shownProgress = 0;
     let answers = new Array(questions.length).fill(-1);
     const container = document.getElementById('quizContainer');
 
@@ -1066,7 +913,13 @@ function showToast(message, type = 'info') {
             </div>
         `;
         // Set through the DOM rather than an inline style attribute.
-        container.querySelector('.quiz-progress-fill').style.width = `${progress}%`;
+        const fill = container.querySelector('.quiz-progress-fill');
+        fill.style.transform = `translateX(${progress - 100}%)`;
+        if (progress !== shownProgress && !window.prefersReducedMotion()) {
+            fill.animate([{ transform: `translateX(${shownProgress - 100}%)` }, { transform: fill.style.transform }],
+                { duration: 280, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+        }
+        shownProgress = progress;
         refreshLucideIcons();
     }
 
@@ -1078,6 +931,7 @@ function showToast(message, type = 'info') {
         if (opt) {
             answers[current] = parseInt(opt.dataset.idx, 10);
             render();
+            pop(container.querySelector('.quiz-option.selected'), 0.95);
             return;
         }
 
@@ -1095,7 +949,7 @@ function showToast(message, type = 'info') {
             return;
         }
         render();
-        container.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        container.scrollIntoView({ block: 'start', behavior: window.prefersReducedMotion() ? 'auto' : 'smooth' });
     });
 
     function showResults() {
@@ -1105,7 +959,7 @@ function showToast(message, type = 'info') {
         const pass = pct >= 70;
         container.innerHTML = `
             <div class="quiz-results">
-                <div class="quiz-score-circle ${pass ? 'pass' : 'fail'}">${pct}%</div>
+                <div class="quiz-score-circle stamp-in ${pass ? 'pass' : 'fail'}">${pct}%</div>
                 <h2 class="quiz-results-title">${pass ? '<i data-lucide="party-popper"></i> You Passed!' : '<i data-lucide="circle-x"></i> Not Quite'}</h2>
                 <p class="quiz-results-text">You got ${score} out of ${questions.length} correct.
                 ${pass ? 'Great job — you know your workshop safety!' : 'Review the safety guidelines and try again.'}</p>
@@ -1195,7 +1049,7 @@ function showToast(message, type = 'info') {
         restored = true;
         if (!history.length) return;
         await loadRenderer();
-        history.forEach(turn => addMessage(turn.content, turn.role === 'assistant' ? 'bot' : 'user'));
+        history.forEach(turn => addMessage(turn.content, turn.role === 'assistant' ? 'bot' : 'user', false));
     }
 
     // Toggle Window
@@ -1234,9 +1088,9 @@ function showToast(message, type = 'info') {
     });
 
     // Helper: Add Message to UI
-    function addMessage(text, sender) {
+    function addMessage(text, sender, fresh = true) {
         const containerDiv = document.createElement('div');
-        containerDiv.className = `chatbot-msg-container ${sender}`;
+        containerDiv.className = `chatbot-msg-container ${sender}${fresh ? ' is-new' : ''}`;
 
         const msgDiv = document.createElement('div');
         msgDiv.className = `chatbot-msg ${sender}`;
@@ -1353,6 +1207,11 @@ function showToast(message, type = 'info') {
     } catch (err) { /* storage blocked: just show it */ }
     bar.querySelector('[data-announcement-close]')?.addEventListener('click', () => {
         try { localStorage.setItem(key, bar.dataset.announcement); } catch (err) { /* ignore */ }
-        bar.remove();
+        if (window.prefersReducedMotion()) {
+            bar.remove();
+            return;
+        }
+        bar.animate({ opacity: [1, 0], transform: ['none', 'translateY(-60%) rotate(-1deg)'] },
+            { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.then(() => bar.remove());
     });
 })();

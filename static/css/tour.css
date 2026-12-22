@@ -44,7 +44,9 @@
     outline: 3px solid var(--accent-gold, #f2c200);
     outline-offset: 2px;
     box-shadow: 0 0 0 200vmax rgba(20, 8, 8, 0.6);
-    transition: left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease;
+    /* tour.js glides it between targets with `translate`. Only its size eases here:
+       scaling it instead would stretch the outline and corners. */
+    transition: width 0.35s var(--ease-out-quart), height 0.35s var(--ease-out-quart);
 }
 
 /* ================================================================
@@ -61,7 +63,6 @@
     box-shadow: var(--shadow-lg);
     pointer-events: auto;
     overflow: hidden;
-    transition: left 0.35s ease, top 0.35s ease;
 }
 
 .tour-pop:focus {
@@ -86,9 +87,10 @@
 .tour-bar span {
     display: block;
     height: 100%;
-    width: calc(var(--tour-done, 0) * 100%);
+    width: 100%;
     background: linear-gradient(90deg, var(--maroon-dark, #800000), var(--accent-gold, #f2c200));
-    transition: width 0.35s ease;
+    transform: translateX(calc((var(--tour-done, 0) - 1) * 100%));
+    transition: transform var(--transition-base);
 }
 
 .tour-head {
@@ -181,7 +183,7 @@
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .tour-btn:hover {
@@ -224,6 +226,15 @@
     background: #1a1414;
     color: #fff;
     box-shadow: var(--shadow-card);
+    animation: tour-slip 0.28s var(--ease-spring);
+}
+
+@keyframes tour-slip {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+        rotate: 3deg;
+    }
 }
 
 .tour-pill .tour-btn {
@@ -291,14 +302,24 @@
 
 @media (prefers-reduced-motion: reduce) {
     .tour-spot,
-    .tour-pop,
     .tour-bar span,
     .tour-btn {
         transition: none;
     }
+
+    .tour-pill,
+    .tour-toast {
+        animation: none;
+    }
 }
 
 [data-motion="reduce"] .tour-spot,
-[data-motion="reduce"] .tour-pop {
+[data-motion="reduce"] .tour-bar span,
+[data-motion="reduce"] .tour-btn {
     transition: none;
+}
+
+[data-motion="reduce"] .tour-pill,
+[data-motion="reduce"] .tour-toast {
+    animation: none;
 }

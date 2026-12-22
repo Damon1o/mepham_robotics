@@ -14,7 +14,7 @@
     --fuse-ink: var(--ctl-text, #1f1b1a);
     --fuse-thickness: 2px;
     --fuse-fade: 200ms;
-    --fuse-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --fuse-ease-out: var(--ease-out-quart);
 }
 
 [data-theme="dark"] {
@@ -82,7 +82,6 @@
     height: calc(100% - 2 * var(--fuse-inset, 0px));
     overflow: visible;
     pointer-events: none;
-    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--fuse-line) 60%, transparent));
     animation: fuse-in var(--fuse-fade) ease both;
 }
 
@@ -121,7 +120,6 @@
 @keyframes fuse-in {
     from {
         opacity: 0;
-        filter: blur(2px);
     }
 }
 
@@ -129,6 +127,21 @@
     from {
         transform: rotate(-70deg);
     }
+}
+
+/* The rim then steps down a fifth at a time (fuse.js); nothing else moves. */
+@media (prefers-reduced-motion: reduce) {
+    .fuse-face--undo,
+    .is-fuse-armed svg.fuse-undo-icon,
+    .is-fuse-armed > svg.fuse-rim {
+        animation: none !important;
+    }
+}
+
+[data-motion="reduce"] .fuse-face--undo,
+[data-motion="reduce"] .is-fuse-armed svg.fuse-undo-icon,
+[data-motion="reduce"] .is-fuse-armed > svg.fuse-rim {
+    animation: none !important;
 }
 
 @media (forced-colors: active) {

@@ -13,6 +13,27 @@
     var root = document.querySelector('[data-voyage]');
     if (!root) return;
 
+    // Poked: a number card tips once and the ship hops, pinned or not. `rotate` and
+    // `translate` ride on top of the bob and the scroll transforms.
+    function answer(el, frames) {
+        ['pointerenter', 'pointerdown'].forEach(function (type) {
+            el.addEventListener(type, function () {
+                if (window.prefersReducedMotion() || el.hasAttribute('data-moving')) return;
+                el.setAttribute('data-moving', '');
+                el.animate(frames, { duration: 600, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' }).onfinish = function () {
+                    el.removeAttribute('data-moving');
+                };
+            });
+        });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('[data-voyage-stop]'), function (card) {
+        answer(card, { rotate: ['0deg', '-2.5deg', '1.5deg', '0deg'] });
+    });
+    var hull = root.querySelector('.voyage-ship img');
+    if (hull) {
+        answer(hull, { translate: ['0 0', '0 -18px', '0 3px', '0 0'], rotate: ['0deg', '-10deg', '6deg', '0deg'] });
+    }
+
     var reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
         || document.documentElement.getAttribute('data-motion') === 'reduce';
     var sticky = window.CSS && CSS.supports && CSS.supports('position', 'sticky');
@@ -50,6 +71,10 @@
 
     function countUp(counter) {
         if (!counter) return;
+        if (window.prefersReducedMotion()) {
+            counter.el.textContent = counter.text;
+            return;
+        }
         var started = performance.now();
         (function step(now) {
             var t = clamp((now - started) / COUNT_MS, 0, 1);
@@ -96,21 +121,30 @@
     }
 
     // --- The frame loop ----------------------------------------------------------------
-    // Runs only while something is still moving: the scroll, or the ship easing after it.
+    // Runs only while the section is on screen and something is still moving: the scroll,
+    // or the ship easing after it. Timed in milliseconds, so it sails the same at any
+    // frame rate.
+    var FOLLOW_MS = 65;     // how far behind the scroll the ship trails
+    var LEAN_MS = 140;      // how slowly its nose comes round
     var shown = 0;
     var lean = 0;
     var frame = 0;
+    var last = 0;
+    var visible = true;
 
-    function draw() {
+    function draw(now) {
         frame = 0;
+        var dt = last && now ? clamp(now - last, 1, 50) : 16;
+        last = now || 0;
         var target = progress();
-        var step = (target - shown) * 0.22;
-        if (Math.abs(target - shown) < 0.0006) {
+        var step = (target - shown) * (1 - Math.exp(-dt / FOLLOW_MS));
+        if (!visible || Math.abs(target - shown) < 0.0006) {
             step = target - shown;
         }
         shown += step;
         // Nose down when sailing ahead, up when blown back.
-        lean += (clamp(step * 420, -6, 6) - lean) * 0.16;
+        var heel = visible ? clamp(step / dt * 6700, -6, 6) : 0;
+        lean += (heel - lean) * (visible ? 1 - Math.exp(-dt / LEAN_MS) : 1);
         if (Math.abs(lean) < 0.03) lean = 0;
 
         root.style.setProperty('--p', shown.toFixed(4));
@@ -122,11 +156,13 @@
 
         if (shown !== target || lean !== 0) {
             frame = requestAnimationFrame(draw);
+        } else {
+            last = 0;
         }
     }
 
     function wake() {
-        if (!frame) frame = requestAnimationFrame(draw);
+        if (visible && !frame) frame = requestAnimationFrame(draw);
     }
 
     root.classList.add('is-live');
@@ -140,6 +176,17 @@
         shown = 1;
     }
     draw();
+
+    // Leaving the screen settles the ship at whichever end it left by, then nothing runs.
+    if (window.IntersectionObserver) {
+        new IntersectionObserver(function (entries) {
+            visible = entries[entries.length - 1].isIntersecting;
+            cancelAnimationFrame(frame);
+            frame = 0;
+            last = 0;
+            draw();
+        }).observe(root);
+    }
 
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('resize', function () {

@@ -146,12 +146,6 @@
     background: var(--dn-surface);
     border: 2px solid var(--dn-line);
     border-radius: var(--r-md);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.dn-impact-list li:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .dn-impact-amount {
@@ -313,12 +307,7 @@ svg.dn-embed-fallback-icon {
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
-    background: currentColor;
-    animation: dn-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes dn-pulse {
-    50% { opacity: 0.35; }
+    background: currentColor;   /* beats with .pulse-live (motion.css) */
 }
 
 .dn-now-card h3 {
@@ -368,7 +357,7 @@ svg.dn-embed-fallback-icon {
     font-size: 1.35rem;
 }
 
-.dn-now-goal span {
+.dn-now-goal p span {
     margin-left: auto;
     font-family: var(--font-label);
     font-weight: 700;
@@ -681,12 +670,17 @@ svg.dn-embed-fallback-icon {
     border-radius: var(--r-md);
     box-shadow: var(--dn-shadow);
     overflow: hidden;
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
-.dn-tier:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
+/* Only the button is clickable, so the card stays put and its medal answers. */
+.dn-tier-icon {
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
+}
+
+.dn-tier:has(.dn-tier-pick:hover) .dn-tier-icon,
+.dn-tier:has(.dn-tier-pick:focus-visible) .dn-tier-icon {
+    rotate: -12deg;
+    scale: 1.15;
 }
 
 .dn-tier.tier-silver { --tier: var(--dn-silver); }
@@ -777,7 +771,11 @@ svg.dn-tier-icon {
     background: var(--dn-soft);
     border: 2px solid var(--dn-line);
     border-radius: var(--r-md);
-    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    transition: background var(--transition-fast), color var(--transition-fast), translate var(--transition-fast);
+}
+
+.dn-tier-pick:active {
+    translate: 2px 2px;
 }
 
 .dn-tier-pick svg {
@@ -923,13 +921,18 @@ svg.dn-tier-icon {
     border: var(--edge) solid var(--card-line);
     border-top: 8px solid var(--tier);
     border-radius: var(--r-md);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 a.dn-sponsor-link:hover,
 a.dn-sponsor-link:focus-visible {
-    transform: translateY(-2px);
+    translate: -3px -3px;
     box-shadow: var(--shadow-card-hover);
+}
+
+a.dn-sponsor-link:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 .dn-sponsor-logo {
@@ -1042,14 +1045,53 @@ a.dn-sponsor-link:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dn-now-pulse {
-        animation: none;
-    }
-
-    .dn-tier,
-    .dn-impact-list li,
     .dn-sponsor-link,
+    .dn-tier-icon,
     .dn-tier-pick svg {
         transition: none;
     }
+}
+
+/* --- ANSWERS TO ACTIONS --- */
+
+/* The goal bars fill once, to their real value, when the page opens: a cover in the
+   track's colour draws off to the right. */
+.dn-meter {
+    position: relative;
+    display: block;
+}
+
+.dn-meter::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 999px;
+    background: var(--dn-soft);
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: right;
+    animation: dn-fill 0.8s var(--ease-out-quart);
+}
+
+@keyframes dn-fill {
+    from {
+        transform: scaleX(1);
+    }
+}
+
+/* Older fundraisers unfold under their toggle. */
+.dn-past-more[open] > ul {
+    animation: dn-unfold 0.28s var(--ease-out-quart);
+}
+
+@keyframes dn-unfold {
+    from {
+        opacity: 0;
+        translate: 0 -10px;
+    }
+}
+
+/* The reply to an inquiry is stamped under the form. */
+.sponsor-form-status:not(:empty) {
+    animation: stamp-in 0.36s var(--ease-spring) both;
 }

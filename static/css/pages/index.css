@@ -47,32 +47,22 @@
     font-size: 1.2rem;
     border-radius: var(--r-sm);
     border: 3px solid #1a1a1a;
-    transition: all 0.3s ease;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
     box-shadow: 6px 6px 0 var(--ink);
     text-transform: uppercase;
     letter-spacing: 1px;
-    position: relative;
-    overflow: hidden;
 }
 
-.cta-donate-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s ease;
+@media (hover: hover) and (pointer: fine) {
+    .cta-donate-btn:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 8px 8px 0 var(--ink);
+    }
 }
 
-.cta-donate-btn:hover::before {
-    left: 100%;
-}
-
-.cta-donate-btn:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 8px 8px 0 var(--ink);
+.cta-donate-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 .date-pill {
@@ -144,13 +134,6 @@
     border: var(--edge) solid var(--card-line);
     border-radius: var(--r-md);
     box-shadow: var(--shadow-brutal);
-    transition: var(--transition-base);
-}
-
-.stat-item:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--accent-gold);
 }
 
 .stat-number {
@@ -405,11 +388,11 @@
     align-items: flex-start;
     gap: 0.4rem;
     padding: var(--spacing-md);
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.fundraiser-card:hover {
-    transform: translateY(-2px);
+.fundraiser-card:has(a:hover, a:focus-visible) {
+    translate: -3px -3px;
     box-shadow: var(--shadow-card-hover);
 }
 
@@ -458,10 +441,14 @@
 
 @media (prefers-reduced-motion: reduce) {
     .fundraiser-card,
-    .fundraiser-card:hover {
+    .fundraiser-card:has(a:hover, a:focus-visible) {
         transition: none;
-        transform: none;
+        translate: none;
     }
+}
+
+[data-motion="reduce"] .fundraiser-card:has(a:hover, a:focus-visible) {
+    translate: none;
 }
 
 [data-theme="dark"] .fundraisers-section {
@@ -542,14 +529,32 @@
     color: var(--text-dark);
     text-decoration: none;
     box-shadow: var(--shadow-brutal);
-    transition: var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .latest-card a:hover,
 .latest-card a:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
     border-color: var(--maroon-dark);
+}
+
+.latest-card a:focus-visible {
+    translate: -3px -3px;
+    box-shadow: var(--shadow-card-hover);
+}
+
+.latest-icon,
+.latest-link svg {
+    transition: rotate 0.18s var(--ease-spring), translate 0.18s var(--ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .latest-card a:hover .latest-icon {
+        rotate: -8deg;
+    }
+
+    .latest-card a:hover .latest-link svg {
+        translate: 4px 0;
+    }
 }
 
 .latest-icon {
@@ -614,6 +619,10 @@
     box-shadow: var(--shadow-card);
 }
 
+[data-theme="dark"] .latest-card a:active {
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
 [data-theme="dark"] .latest-kicker {
     color: #d79a9c;
 }
@@ -669,11 +678,6 @@
     height: 0.65rem;
     border-radius: 50%;
     background: currentColor;
-    animation: live-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes live-pulse {
-    50% { opacity: 0.3; }
 }
 
 .live-ticker h2 {
@@ -792,12 +796,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .live-dot {
-        animation: none;
-    }
-}
-
 /* ============================================
    THE VOYAGE (club numbers)
    A sea chart the mascot's ship sails across. voyage.js pins the section and sets --p
@@ -845,6 +843,11 @@
     margin: 2.5rem -2rem 0;
     overflow: hidden;
     container-type: inline-size;
+}
+
+/* The waves ride over the hull; let a touch through to the ship. */
+.voyage-sea .sea-wave {
+    pointer-events: none;
 }
 
 .voyage-sea .sea-wave--back {
@@ -1017,10 +1020,6 @@
     .voyage.is-live [data-voyage-stop].is-reached {
         opacity: 1;
         transform: none;
-    }
-
-    .voyage.is-live [data-voyage-stop].is-reached:hover {
-        transform: translateY(-6px);
     }
 }
 
@@ -1220,6 +1219,27 @@
     text-align: center;
 }
 
+a.sponsor-chip-card .sponsor-chip-logo {
+    transition: translate 0.18s var(--ease-spring), rotate 0.18s var(--ease-spring);
+}
+
+a.sponsor-chip-card:focus-visible .sponsor-chip-logo {
+    translate: 0 -6px;
+    rotate: -2deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    a.sponsor-chip-card:hover .sponsor-chip-logo {
+        translate: 0 -6px;
+        rotate: -2deg;
+    }
+}
+
+a.sponsor-chip-card:active .sponsor-chip-logo {
+    translate: 0 2px;
+    rotate: 0deg;
+}
+
 a.sponsor-chip-card:hover .sponsor-chip-name,
 a.sponsor-chip-card:focus-visible .sponsor-chip-name {
     text-decoration: underline;
@@ -1383,3 +1403,143 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
     .roll i span, .scores .pick button::after { transition: none; }
 }
 [data-motion="reduce"] .roll i span, [data-motion="reduce"] .scores .pick button::after { transition: none; }
+
+/* ============================================
+   ANSWERING THE VISITOR (js/home.js)
+   ============================================ */
+
+/* Loops rest while their section is off screen, and only one of the two strips runs at a time. */
+.is-offscreen .sea-wave,
+.is-offscreen .rig-helm,
+.is-offscreen .rig-cog,
+.is-offscreen .voyage-ship img,
+.is-offscreen .sponsor-strip-track,
+.is-offscreen .carousel-track {
+    animation-play-state: paused;
+}
+
+/* The photo strip can be dragged. A finger left "hovering" after a swipe must not hold it still. */
+.carousel-container {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.carousel-item img {
+    -webkit-user-drag: none;
+}
+
+@media (hover: none) {
+    .photo-carousel-section:not(.is-offscreen) .carousel-container:not(:focus-within) .carousel-track:hover {
+        animation-play-state: running;
+    }
+}
+
+.carousel-container.is-dragging {
+    cursor: grabbing;
+}
+
+.photo-carousel-section .carousel-container.is-dragging .carousel-track {
+    animation-play-state: paused;
+}
+
+/* Season line: the date hops and its buoy on the chart swells when pointed at or pressed. */
+.season .stops b {
+    transition: translate 0.18s var(--ease-spring);
+}
+
+.season .stops button:focus-visible b,
+.season .stops button:active b {
+    translate: 0 -4px;
+}
+
+.course circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 0.18s var(--ease-spring);
+    cursor: pointer;
+}
+
+.course circle.is-pointed {
+    scale: 1.7;
+}
+
+.course .boat {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    cursor: pointer;
+}
+
+.season a:hover {
+    text-decoration-thickness: 3px;
+}
+
+/* Scoreboard: rows slide out toward the pointer. */
+.scores .games button {
+    transition: background-color 0.14s, color 0.14s, translate var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .season .stops button:hover b {
+        translate: 0 -4px;
+    }
+
+    .scores .games button:hover {
+        translate: 4px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .season .stops b,
+    .course circle,
+    .scores .games button,
+    .latest-icon,
+    .latest-link svg,
+    .cta-donate-btn,
+    a.sponsor-chip-card .sponsor-chip-logo {
+        transition: none;
+    }
+
+    .season .stops button b,
+    .scores .games button,
+    .latest-card a .latest-icon,
+    .latest-card a .latest-link svg,
+    a.sponsor-chip-card .sponsor-chip-logo {
+        translate: none !important;
+        rotate: none !important;
+    }
+
+    .course circle.is-pointed {
+        scale: none;
+    }
+
+    .latest-card a:focus-visible {
+        translate: none;
+    }
+
+    .cta-donate-btn:hover {
+        transform: none;
+    }
+}
+
+[data-motion="reduce"] .season .stops button b,
+[data-motion="reduce"] .scores .games button,
+[data-motion="reduce"] .latest-card a .latest-icon,
+[data-motion="reduce"] .latest-card a .latest-link svg,
+[data-motion="reduce"] a.sponsor-chip-card .sponsor-chip-logo {
+    translate: none !important;
+    rotate: none !important;
+}
+
+[data-motion="reduce"] .course circle.is-pointed {
+    scale: none;
+}
+
+[data-motion="reduce"] .latest-card a:focus-visible {
+    translate: none;
+}
+
+[data-motion="reduce"] .cta-donate-btn:hover {
+    transform: none;
+}

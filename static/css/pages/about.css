@@ -73,12 +73,6 @@
     border-radius: var(--r-md);
     padding: 2rem;
     box-shadow: var(--shadow-card);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
-}
-
-.about-value-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .about-value-icon {
@@ -159,12 +153,6 @@
     border-radius: var(--r-md);
     padding: 1.5rem;
     box-shadow: var(--shadow-card);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
-}
-
-.about-subteam-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .about-subteam-icon {
@@ -376,12 +364,6 @@
     border-radius: var(--r-md);
     padding: 2.5rem;
     box-shadow: var(--shadow-card);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
-}
-
-.about-culture-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .about-culture-icon {
@@ -431,4 +413,44 @@
     .about-culture-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* --- ANSWERS TO ACTIONS --- */
+
+/* The faces bunch up to the pointer, and the list unfolds when opened. */
+.about-faces .about-face {
+    transition: translate 0.18s var(--ease-spring);
+}
+
+.about-subteam-people summary:hover .about-face,
+.about-subteam-people summary:active .about-face {
+    translate: 0 -3px;
+}
+
+.about-subteam-people summary .about-face:nth-child(even) {
+    transition-delay: 40ms;
+}
+
+.about-subteam-people[open] > ul {
+    animation: about-unfold 0.28s var(--ease-out-quart);
+}
+
+@keyframes about-unfold {
+    from {
+        opacity: 0;
+        translate: 0 -8px;
+    }
+}
+
+.about-subteam-people a {
+    transition: translate var(--transition-fast), background var(--transition-fast);
+}
+
+.about-subteam-people a:hover,
+.about-subteam-people a:focus-visible {
+    translate: 3px 0;
+}
+
+.about-subteam-people a:active {
+    translate: 2px 2px;
 }

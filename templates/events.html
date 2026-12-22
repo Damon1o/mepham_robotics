@@ -59,7 +59,7 @@
                 <span><b data-unit="seconds">{{ (s.start - now).seconds % 60 }}</b> sec</span>
             </div>
             {% else %}
-            <p class="ev-live"><span class="ev-pulse" aria-hidden="true"></span> Happening now</p>
+            <p class="ev-live"><span class="ev-pulse pulse-live" aria-hidden="true"></span> Happening now</p>
             {% endif %}
             {{ actions(s, big=True) }}
         </article>
@@ -81,7 +81,7 @@
                 {% if next_meeting %}
                 {% set live = next_meeting[0] <= now %}
                 <p class="ev-card-next{% if live %} is-live{% endif %}">
-                    {% if live %}<span class="ev-pulse" aria-hidden="true"></span> In session until {{ clock(next_meeting[1]) }}
+                    {% if live %}<span class="ev-pulse pulse-live" aria-hidden="true"></span> In session until {{ clock(next_meeting[1]) }}
                     {% else %}Next: <strong>{{ 'Today' if next_meeting[0].date() == today else next_meeting[0].strftime('%A, %b ') ~ next_meeting[0].day }}</strong> at {{ clock(next_meeting[0]) }}{% endif %}
                 </p>
                 {% endif %}

@@ -9,10 +9,10 @@
     --mf-track: rgba(128, 0, 0, 0.1);
     --mf-shadow: var(--shadow-card);
     --mf-heading: var(--maroon-dark);
-    --mf-red: #dc2626;
+    --mf-red: #b91c1c;
     --mf-red-soft: rgba(220, 38, 38, 0.08);
-    --mf-blue: #2563eb;
-    --mf-blue-soft: rgba(37, 99, 235, 0.08);
+    --mf-blue: #1d4ed8;
+    --mf-blue-soft: rgba(29, 78, 216, 0.08);
     --mf-win: #15803d;
     --mf-loss: #b91c1c;
     --mf-tie: #6b7280;
@@ -192,7 +192,7 @@ a.mf-team-number:hover {
     width: 0;
     height: 100%;
     background: var(--mf-win);
-    transition: width 0.6s ease;
+    border-radius: inherit;
 }
 
 .mf-skill-fill {
@@ -308,11 +308,17 @@ a.mf-team-number:hover {
     border: 2px solid var(--mf-line);
     border-radius: 999px;
     cursor: pointer;
-    transition: transform var(--transition-base), background var(--transition-base);
+    transition: translate var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.mf-chip:hover {
-    transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+    .mf-chip:hover {
+        translate: 0 -2px;
+    }
+}
+
+.mf-chip:active {
+    translate: 1px 1px;
 }
 
 .mf-chip[aria-pressed="true"] {
@@ -701,9 +707,25 @@ a.mf-team-number:hover {
     color: var(--ink-on-gold);
 }
 
+/* A match answers the pointer or a tap: its result badge steps forward. */
+.mf-result {
+    transition: scale 0.28s var(--ease-spring), rotate 0.28s var(--ease-spring);
+}
+
+.mf-match:active .mf-result {
+    scale: 1.2;
+    rotate: -8deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mf-match:hover .mf-result {
+        scale: 1.15;
+        rotate: -6deg;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .mf-winrate-fill,
-    .mf-skill-fill,
+    .mf-result,
     .mf-chevron {
         transition: none;
     }

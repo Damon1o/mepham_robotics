@@ -169,10 +169,6 @@
     color: #fff;
 }
 
-.ev-btn:active {
-    transform: scale(0.97);
-}
-
 .ev-btn--primary {
     background: var(--maroon-dark);
     color: #fff;
@@ -227,7 +223,8 @@
     border-radius: var(--r-md);
     background: var(--ev-paper);
     box-shadow: var(--shadow-card);
-    animation: ev-pop 0.18s ease-out;
+    transform-origin: top left;   /* opens out of its button */
+    animation: ev-pop 0.18s var(--ease-out-quart);
 }
 
 .ev-add-menu a {
@@ -264,19 +261,7 @@
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
-    background: #1f9d55;
-    box-shadow: 0 0 0 0 rgba(31, 157, 85, 0.5);
-    animation: ev-pulse 1.6s infinite;
-}
-
-@keyframes ev-pulse {
-    70% {
-        box-shadow: 0 0 0 0.6rem rgba(31, 157, 85, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(31, 157, 85, 0);
-    }
+    background: #1f9d55;   /* beats with .pulse-live (motion.css) */
 }
 
 .ev-empty {
@@ -833,11 +818,31 @@ html.ev-cal-locked {
 }
 
 .ev-days.is-entering-next {
-    animation: ev-from-right 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: ev-from-right 0.28s var(--ease-out-quart);
 }
 
 .ev-days.is-entering-prev {
-    animation: ev-from-left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: ev-from-left 0.28s var(--ease-out-quart);
+}
+
+/* The sliding month must not flash a scrollbar. Zoomed, the body really scrolls. */
+.ev:not([data-cal-zoom]) .ev-cal-body {
+    overflow-x: clip;
+}
+
+/* A day is pressed, then settles as its panel opens. */
+button.ev-day-num:active {
+    scale: 0.82;
+}
+
+.ev-day.is-selected .ev-day-num {
+    animation: ev-day-tap 0.28s var(--ease-spring);
+}
+
+@keyframes ev-day-tap {
+    from {
+        scale: 0.7;
+    }
 }
 
 @keyframes ev-from-right {
@@ -864,7 +869,6 @@ html.ev-cal-locked {
     padding: 1rem 1.15rem;
     border-radius: var(--r-md);
     background: var(--ev-soft);
-    animation: ev-pop 0.2s ease-out;
 }
 
 .ev-dayview-panel h3 {

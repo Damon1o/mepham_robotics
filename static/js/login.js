@@ -7,6 +7,7 @@ document.querySelectorAll('.password-toggle').forEach(button => {
         input.type = show ? 'text' : 'password';
         button.setAttribute('aria-pressed', String(show));
         button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        button.classList.add('was-used');  // the eye that swaps in blinks open
     });
 });
 
@@ -26,7 +27,10 @@ if (confirmForm && confirmTarget) {
 document.querySelectorAll('.auth-form').forEach(form => {
     form.addEventListener('submit', () => {
         const submit = form.querySelector('[type="submit"]');
-        if (submit) submit.disabled = true;
+        if (!submit) return;
+        submit.disabled = true;
+        submit.classList.add('is-busy');
+        submit.setAttribute('aria-busy', 'true');
     });
 });
 
@@ -34,5 +38,7 @@ document.querySelectorAll('.auth-form').forEach(form => {
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('.auth-form [type="submit"]').forEach(button => {
         button.disabled = false;
+        button.classList.remove('is-busy');
+        button.removeAttribute('aria-busy');
     });
 });

@@ -16,6 +16,7 @@
     const list = box.querySelector('[data-live-list]');
     const next = box.querySelector('[data-live-next]');
     let timer = null;
+    let seen = null;    // match names already on the list, so only a new result is stamped
 
     function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -63,7 +64,13 @@
         const ours = event.matches.filter(m => m.ours.length);
         const played = ours.filter(m => m.played).sort((a, b) => when(b.time) - when(a.time));
         const upcoming = ours.filter(m => !m.played && m.time).sort((a, b) => when(a.time) - when(b.time));
-        list.replaceChildren(...played.slice(0, RECENT_SHOWN).map(matchRow));
+        const shown = played.slice(0, RECENT_SHOWN);
+        list.replaceChildren(...shown.map(m => {
+            const row = matchRow(m);
+            if (seen && !seen.has(m.name)) window.stampIn(row);
+            return row;
+        }));
+        seen = new Set(shown.map(m => m.name));
         if (upcoming.length) {
             const m = upcoming[0];
             next.textContent = `Next: ${m.name} · ${m.ours.map(s => `${s.number} (${s.color})`).join(', ')} · ${clock(m.time)}`;

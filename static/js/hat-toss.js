@@ -27,7 +27,14 @@
     var ctx = canvas && canvas.getContext && canvas.getContext('2d');
     if (!ctx) return;
 
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Both reduced motion switches, asked at the moment something is about to move.
+    function reduceMotion() { return window.prefersReducedMotion(); }
+    var SPRING = 'cubic-bezier(0.34, 1.4, 0.64, 1)';
+    // A quick swell and settle on the part of the page that just changed.
+    function bump(node, from) {
+        if (!node || reduceMotion()) return;
+        node.animate([{ scale: from }, { scale: 1 }], { duration: 280, easing: SPRING });
+    }
 
     // --- World constants ------------------------------------------------------
     var G = 9.8;
@@ -812,6 +819,7 @@
                 r.vx *= 0.5;
                 r.vz *= 0.5;
                 r.floorHits += 1;
+                dust(r);
                 sfx('thud');
             } else {
                 r.vy = 0;
@@ -824,9 +832,25 @@
         if (r.age > 6) landed(r);
     }
 
+    // A hat squashes and springs back when a hoop strikes it.
+    function jolt(hat, amount) {
+        hat.hitAt = game.now;
+        hat.hitAmp = amount;
+    }
+
+    // A puff off the floor where a hoop comes down.
+    function dust(r) {
+        if (reduceMotion()) return;
+        var p = project(r.x, 0, r.z);
+        for (var i = 0; i < 7; i++) {
+            game.sparks.push({ x: p.x + rand(-14, 14), y: p.y, vx: rand(-60, 60), vy: rand(-90, -30), t: 0, life: rand(0.25, 0.45), color: '#8d8a86', size: rand(2, 4) });
+        }
+    }
+
     function rimHit(r, hat, dx, dz, d, rr) {
         r.bounced = true;
         r.cool = 0.09;
+        jolt(hat, 0.07);   // how it looks only: the hat's collision shape never moves
         sfx('clink');
         var nx = d > 1e-4 ? dx / d : 0, nz = d > 1e-4 ? dz / d : -1;
         if (Math.random() < level().rattle) {
@@ -945,6 +969,7 @@
         if (slot >= 0) placeHat(slot);
         if (game.ringsLeft <= 0) { endRound(); return; }
         game.phase = 'aim';
+        game.readyAt = game.now;
         hud();
     }
 
@@ -969,7 +994,7 @@
     }
 
     function burst(x, y, n) {
-        if (reduceMotion) return;
+        if (reduceMotion()) return;
         var colors = ['#ffe066', '#ffd700', '#ffffff', '#c8676a'];
         for (var i = 0; i < n; i++) {
             var a = rand(0, Math.PI * 2), sp = rand(60, 220);
@@ -1050,8 +1075,9 @@
             r.x = r.from.x + (r.to.x - r.from.x) * e;
             r.z = r.from.z + (r.to.z - r.from.z) * e;
             r.y = r.from.y + (r.to.y - r.from.y) * e;
-            if (!reduceMotion && r.t < 1) r.y += Math.sin(r.t * Math.PI * 3) * 0.02 * (1 - r.t);
+            if (!reduceMotion() && r.t < 1) r.y += Math.sin(r.t * Math.PI * 3) * 0.02 * (1 - r.t);
             r.spin += dt * 6 * (1 - r.t);
+            if (r.t === 1 && !r.down) { r.down = true; jolt(hat, 0.16); }
         });
         if (game.phase === 'result') {
             game.timer -= dt;
@@ -1157,13 +1183,15 @@
 
     function drawFieldHat(hat) {
         var p = project(hat.x, 0, hat.z);
-        var grow = reduceMotion ? 1 : easeOut(clamp((game.now - hat.born) / 0.35, 0, 1));
+        var grow = reduceMotion() ? 1 : easeOut(clamp((game.now - hat.born) / 0.35, 0, 1));
         var r = hat.ring;
         if (r) drawRing(ctx, r.x, r.y, r.z, r.R, 'back', r.spin, state.skin);
+        var since = hat.hitAt === undefined || reduceMotion() ? 1 : game.now - hat.hitAt;
+        var squash = since < 0.5 ? hat.hitAmp * Math.sin(since * 20) * (1 - since / 0.5) : 0;
         ctx.save();
-        if (grow < 1) {
+        if (grow < 1 || squash) {
             ctx.translate(p.x, p.y);
-            ctx.scale(grow, grow);
+            ctx.scale(grow * (1 + squash), grow * (1 - squash));
             ctx.translate(-p.x, -p.y);
         }
         drawHat(ctx, hat.def, { sx: p.x, sy: p.y, s: p.s, D: p.D });
@@ -1182,7 +1210,7 @@
         var R = hoopSize();
         if (a && a.power > 0.02) drawGuide(a);
         var p = project(HAND.x, HAND.y, HAND.z);
-        var bob = reduceMotion || a ? 0 : Math.sin(game.now * 2.4) * 4;
+        var bob = reduceMotion() || a ? 0 : Math.sin(game.now * 2.4) * 4;
         var ox = a ? a.dx * 0.18 : 0, oy = a ? Math.min(a.dy, maxDrag()) * 0.18 : 0;
         if (a) {
             ctx.strokeStyle = 'rgba(255, 215, 0, 0.35)';
@@ -1194,8 +1222,10 @@
             ctx.stroke();
             ctx.setLineDash([]);
         }
+        // The next hoop comes up into the hand rather than just being there.
+        var since = game.readyAt === undefined || reduceMotion() ? 1 : clamp((game.now - game.readyAt) / 0.3, 0, 1);
         ctx.save();
-        ctx.translate(ox, oy + bob);
+        ctx.translate(ox, oy + bob + 60 * (1 - easeOut(since)));
         drawRing(ctx, HAND.x, HAND.y, HAND.z, Math.min(R, 0.32), 'all', game.now * 0.8, state.skin);
         ctx.restore();
         if (a) {
@@ -1267,7 +1297,7 @@
         ctx.globalAlpha = 1;
         var b = game.banner;
         if (b) {
-            var k = reduceMotion ? 1 : easeOut(clamp(b.t / 0.25, 0, 1));
+            var k = reduceMotion() ? 1 : easeOut(clamp(b.t / 0.25, 0, 1));
             var fade = clamp((b.life - b.t) / 0.4, 0, 1);
             var y = view.H * 0.2;
             ctx.globalAlpha = fade;
@@ -1320,24 +1350,31 @@
     function el(name) { return root.querySelector('[data-ht="' + name + '"]'); }
 
     function hud() {
-        el('score').textContent = fmt(game.score);
+        // A figure that changes mid-game gives its box a little jump.
+        function show(name, value) {
+            var node = el(name);
+            if (node.textContent === String(value)) return;
+            node.textContent = value;
+            if (root.classList.contains('is-ready')) bump(node.closest('.ht-stat'), 1.12);
+        }
+        show('score', fmt(game.score));
         el('best').textContent = fmt(Math.max(state.bests[state.difficulty], game.score));
         el('level').textContent = level().name;
-        el('streak').textContent = game.streak;
+        show('streak', game.streak);
         el('mult').textContent = '×' + Math.max(1, Math.min(5, game.streak));
-        el('rings').textContent = game.ringsLeft;
-        el('gears').textContent = fmt(state.gears);
-        el('saves').textContent = state.saves;
+        show('rings', game.ringsLeft);
+        show('gears', fmt(state.gears));
+        show('saves', state.saves);
         root.querySelector('[data-ht-streak]').classList.toggle('is-hot', game.streak >= 3);
         var next = HATS.filter(function (h) { return state.unlocked.indexOf(h.id) === -1; })[0];
         var prev = HATS.filter(function (h) { return state.unlocked.indexOf(h.id) !== -1; }).pop();
         if (next) {
             var from = prev ? prev.unlock : 0;
             el('next').textContent = 'Next hat unlocks in ' + fmt(next.unlock - state.lifetime) + ' points';
-            el('bar').style.width = clamp((state.lifetime - from) / ((next.unlock - from) || 1), 0, 1) * 100 + '%';
+            el('bar').style.transform = 'scaleX(' + clamp((state.lifetime - from) / ((next.unlock - from) || 1), 0, 1) + ')';
         } else {
             el('next').textContent = 'Every hat unlocked. Certified hat historian.';
-            el('bar').style.width = '100%';
+            el('bar').style.transform = 'scaleX(1)';
         }
         el('lifetime').textContent = fmt(state.lifetime);
         var fresh = state.unlocked.filter(function (id) { return state.seen.indexOf(id) === -1; }).length;
@@ -1366,6 +1403,8 @@
     function showOverlay(kind, info) {
         lastOverlay = kind ? { kind: kind, info: info } : null;
         if (!kind) { overlay.hidden = true; return; }
+        // A card arriving drops in; redrawing it for a new difficulty stays put.
+        var arriving = overlay.hidden || !overlay.firstChild;
         overlay.hidden = false;
         if (kind === 'title') {
             overlay.innerHTML =
@@ -1399,6 +1438,7 @@
                 '</div>' +
                 '</div>';
         }
+        if (arriving) overlay.firstChild.classList.add('is-arriving');
     }
 
     function renderMuseum() {
@@ -1491,6 +1531,8 @@
         saveState();
         renderShop();
         hud();
+        var bought = id === 'saver' ? UPGRADES.length : UPGRADES.map(function (u) { return u.id; }).indexOf(id);
+        bump(root.querySelectorAll('[data-ht-shop] .ht-item')[bought], 1.06);
     }
 
     function chooseSkin(id) {
@@ -1506,6 +1548,7 @@
         saveState();
         renderShop();
         hud();
+        bump(root.querySelector('[data-ht-skin="' + id + '"] .ht-swatch'), 1.6);
     }
 
     function showTab(name) {
@@ -1515,7 +1558,13 @@
             tab.tabIndex = on ? 0 : -1;
         });
         root.querySelectorAll('[data-ht-panel]').forEach(function (panel) {
+            var opening = panel.hidden && panel.getAttribute('data-ht-panel') === name;
             panel.hidden = panel.getAttribute('data-ht-panel') !== name;
+            // The tab's contents come up as it opens.
+            if (opening && !reduceMotion()) {
+                panel.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+                    { duration: 280, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+            }
         });
         if (name === 'museum') {
             // Draw first so this visit still shows the "New" pills; the tab badge clears.
@@ -1538,7 +1587,7 @@
         if (action === 'start') startRound();
         else if (action === 'shop') {
             showTab('shop');
-            root.querySelector('[data-ht-tab="shop"]').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            root.querySelector('[data-ht-tab="shop"]').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
         }
         if (t.hasAttribute('data-ht-level') && LEVELS[t.getAttribute('data-ht-level')] && lastOverlay) {
             state.difficulty = t.getAttribute('data-ht-level');

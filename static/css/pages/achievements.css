@@ -142,7 +142,7 @@
     border: 2px solid var(--ach-line);
     border-radius: 999px;
     padding: 0.15rem 0.65rem;
-    transition: transform var(--transition-fast), background var(--transition-fast);
+    transition: translate var(--transition-fast), background var(--transition-fast);
 }
 
 .ach-team-chip b {
@@ -153,7 +153,11 @@
 .ach-team-chip:focus-visible {
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    transform: translateY(-2px);
+    translate: 0 -2px;
+}
+
+.ach-team-chip:active {
+    translate: 1px 1px;
 }
 
 .ach-team-chip:hover b,
@@ -189,12 +193,6 @@
     border: 3px solid var(--accent-gold);
     border-radius: var(--r-md);
     box-shadow: var(--shadow-card);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
-}
-
-.ach-trophy:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 .ach-trophy-icon {
@@ -212,11 +210,13 @@
     height: 88px;
     object-fit: contain;
     filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
-    transition: transform var(--transition-base);
+    transition: transform 0.28s var(--ease-spring);
 }
 
-.ach-trophy:hover .ach-trophy-icon img {
-    transform: scale(1.08) rotate(-4deg);
+/* The award answers a pointer or a tap; the card itself opens nothing, so it stays. */
+.ach-trophy:hover .ach-trophy-icon img,
+.ach-trophy:active .ach-trophy-icon img {
+    transform: scale(1.12) rotate(-7deg);
 }
 
 .ach-trophy-count {
@@ -280,12 +280,16 @@
     border-left: 10px solid var(--row-accent);
     border-radius: var(--r-md);
     box-shadow: var(--ach-shadow);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
-.ach-roll-row:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: var(--ach-shadow-hover);
+.ach-roll-icon img {
+    transition: rotate 0.28s var(--ease-spring), scale 0.28s var(--ease-spring);
+}
+
+.ach-roll-row:hover .ach-roll-icon img,
+.ach-roll-row:active .ach-roll-icon img {
+    rotate: -8deg;
+    scale: 1.12;
 }
 
 [data-theme="dark"] .ach-roll-row { --row-accent: var(--maroon-accent); }
@@ -361,7 +365,7 @@
     border: 2px solid var(--ach-line);
     border-radius: 999px;
     cursor: pointer;
-    transition: background var(--transition-fast), transform var(--transition-fast);
+    transition: background var(--transition-fast), translate var(--transition-fast);
 }
 
 .ach-share svg {
@@ -373,7 +377,11 @@
 .ach-share:focus-visible {
     background: var(--accent-gold);
     color: var(--ink-on-gold);
-    transform: translateY(-2px);
+    translate: 0 -2px;
+}
+
+.ach-share:active {
+    translate: 1px 1px;
 }
 
 .ach-share[hidden] {
@@ -497,13 +505,18 @@
     border: var(--edge) solid var(--card-line);
     border-radius: var(--r-md);
     box-shadow: var(--ach-shadow);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    transition: translate var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .ach-team-card:hover,
 .ach-team-card:focus-visible {
-    transform: translate(-3px, -3px);
+    translate: -3px -3px;
     box-shadow: var(--ach-shadow-hover);
+}
+
+.ach-team-card:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 .ach-team-id {
@@ -657,12 +670,16 @@
     border: 2px solid var(--ach-line);
     border-radius: 999px;
     cursor: pointer;
-    transition: background var(--transition-fast), transform var(--transition-fast);
+    transition: background var(--transition-fast), translate var(--transition-fast);
 }
 
 .ach-season-chip:hover,
 .ach-season-chip:focus-visible {
-    transform: translateY(-2px);
+    translate: 0 -2px;
+}
+
+.ach-season-chip:active {
+    translate: 1px 1px;
 }
 
 .ach-season-chip.is-on {
@@ -788,17 +805,11 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #ef4444;
-    animation: ach-pulse 1.6s ease-out infinite;
+    background: #ef4444;   /* beats with .pulse-live (motion.css) */
 }
 
 .ach-live .ach-eyebrow::before {
     display: none;
-}
-
-@keyframes ach-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-    100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
 }
 
 .ach-credit {
@@ -864,12 +875,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ach-live-dot {
-        animation: none;
-    }
-
-    .ach-trophy,
-    .ach-roll-row,
+    .ach-trophy-icon img,
+    .ach-roll-icon img,
     .ach-team-card {
         transition: none;
     }

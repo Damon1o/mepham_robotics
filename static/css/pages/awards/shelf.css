@@ -86,11 +86,21 @@
     height: 96px;
     object-fit: contain;
     filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.65));
-    transition: transform var(--transition-base);
+    transition: transform 0.28s var(--ease-spring);
 }
 
-.trophy:hover .trophy-icon {
-    transform: translateY(-6px) scale(1.05);
+.trophy:active .trophy-icon {
+    transform: translateY(-8px) rotate(-7deg) scale(1.08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .trophy:hover .trophy-icon {
+        transform: translateY(-6px) scale(1.05);
+    }
+
+    .trophy:hover:active .trophy-icon {
+        transform: translateY(-8px) rotate(-7deg) scale(1.08);
+    }
 }
 
 .trophy-plate {
@@ -203,7 +213,13 @@
         transition: none;
     }
 
-    .trophy:hover .trophy-icon {
+    .trophy:hover .trophy-icon,
+    .trophy:active .trophy-icon,
+    .trophy:hover:active .trophy-icon {
         transform: none;
     }
+}
+
+[data-motion="reduce"] .trophy .trophy-icon {
+    transform: none;
 }

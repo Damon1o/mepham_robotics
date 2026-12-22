@@ -759,20 +759,43 @@
     background: var(--admin-card-bg);
     color: var(--admin-text);
     box-shadow: var(--admin-shadow-lift);
+    /* Shutting: quicker than opening. `display` and `overlay` hold it on screen meanwhile. */
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 8px;
+    transition: opacity 0.16s ease-in, scale 0.16s ease-in, translate 0.16s ease-in,
+        display 0.16s allow-discrete, overlay 0.16s allow-discrete;
 }
 
 .list-dialog[open] {
     display: flex;
     flex-direction: column;
-    animation: list-dialog-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition: opacity 0.28s var(--ease-out-quart), scale 0.28s var(--ease-spring),
+        translate 0.28s var(--ease-spring),
+        display var(--transition-base) allow-discrete, overlay var(--transition-base) allow-discrete;
 }
 
 .list-dialog::backdrop {
     background: rgba(20, 12, 10, 0.5);
+    opacity: 0;
+    transition: opacity 0.16s, display 0.16s allow-discrete, overlay 0.16s allow-discrete;
 }
 
-@keyframes list-dialog-in {
-    from {
+.list-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    .list-dialog[open] {
+        opacity: 0;
+        scale: 0.94;
+        translate: 0 16px;
+    }
+
+    .list-dialog[open]::backdrop {
         opacity: 0;
     }
 }
@@ -862,9 +885,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .list-dialog[open] {
-        animation: none;
+    .list-dialog,
+    .list-dialog[open],
+    .list-dialog::backdrop {
+        transition: none;
     }
+}
+
+/* The site's own switch does not reach ::backdrop through its `*` rule. */
+[data-motion="reduce"] .list-dialog::backdrop {
+    transition: none;
 }
 
 /* --- Earlier versions ---------------------------------------------------------------- */
@@ -886,7 +916,7 @@
     background: var(--admin-card-bg);
     box-shadow: var(--admin-shadow-lift);
     transform-origin: top right;
-    animation: history-in 140ms ease-out;
+    animation: history-in 140ms var(--ease-out-quart);
 }
 
 @keyframes history-in {

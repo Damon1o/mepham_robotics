@@ -81,6 +81,44 @@
     animation-direction: alternate-reverse;
 }
 
+/* Started part-way through their swing, so neighbours never move as one. */
+.banner:nth-child(3n) {
+    animation-delay: -2.2s;
+}
+
+.banner:nth-child(3n + 1) {
+    animation-delay: -4.6s;
+}
+
+.banner:nth-child(5n + 2) {
+    animation-delay: -1.3s;
+}
+
+/* Brushed by the pointer (team.js): one swing away from it. `rotate` adds to the
+   sway's `transform`, and the sway keeps its place because it stays first in the list. */
+.banner.is-brushed {
+    animation: banner-sway 6s ease-in-out infinite alternate, banner-brush 1.1s var(--ease-out-quart);
+}
+
+.banner:nth-child(even).is-brushed {
+    animation: banner-sway 7.5s ease-in-out infinite alternate-reverse, banner-brush 1.1s var(--ease-out-quart);
+}
+
+.banner.is-zero.is-brushed {
+    animation: banner-brush 1.1s var(--ease-out-quart);
+}
+
+@keyframes banner-brush {
+    20% { rotate: calc(var(--brush, 1) * 6deg); }
+    45% { rotate: calc(var(--brush, 1) * -4deg); }
+    70% { rotate: calc(var(--brush, 1) * 2deg); }
+}
+
+/* Off screen, the rafters hang still (team.js). */
+.rafters.is-offscreen .banner {
+    animation-play-state: paused;
+}
+
 /* The two wires the banner hangs from. */
 .banner::before {
     content: '';
@@ -157,7 +195,11 @@
     /* A text-shadow would show through the clipped fill; shadow the glyphs instead. */
     text-shadow: none;
     filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
-    animation: banner-thread 3.5s linear infinite;
+}
+
+/* The thread catches the light once when its banner is brushed. */
+.banner--shimmer.is-brushed .banner-count {
+    animation: banner-thread 1.1s var(--ease-out-quart);
 }
 
 /* Not won yet: a faded grey banner still waiting for its year. */
@@ -207,7 +249,18 @@
 
 @media (prefers-reduced-motion: reduce) {
     .banner,
-    .banner--shimmer .banner-count {
+    .banner:nth-child(even),
+    .banner.is-brushed,
+    .banner:nth-child(even).is-brushed,
+    .banner--shimmer.is-brushed .banner-count {
         animation: none;
     }
+}
+
+[data-motion="reduce"] .banner,
+[data-motion="reduce"] .banner:nth-child(even),
+[data-motion="reduce"] .banner.is-brushed,
+[data-motion="reduce"] .banner:nth-child(even).is-brushed,
+[data-motion="reduce"] .banner--shimmer.is-brushed .banner-count {
+    animation: none;
 }

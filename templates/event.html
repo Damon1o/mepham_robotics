@@ -46,7 +46,7 @@
                 <span><b data-unit="seconds">{{ (item.start - now).seconds % 60 }}</b> sec</span>
             </div>
             {% elif rsvp_open %}
-            <p class="ev-live"><span class="ev-pulse" aria-hidden="true"></span> Happening now</p>
+            <p class="ev-live"><span class="ev-pulse pulse-live" aria-hidden="true"></span> Happening now</p>
             {% else %}
             <p class="ev-over"><i data-lucide="history" aria-hidden="true"></i> This event has happened.
                 <a href="{{ url_for('achievements') }}">Results and awards</a></p>

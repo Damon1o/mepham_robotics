@@ -189,12 +189,25 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.4s ease;
+    transition: scale 0.28s var(--ease-out-quart);
 }
 
-.mag-tile:hover img,
 .mag-tile:focus-visible img {
-    transform: scale(1.05);
+    scale: 1.05;
+}
+
+.mag-tile {
+    transition: translate var(--transition-fast);
+}
+
+.mag-tile:active {
+    translate: 2px 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mag-tile:hover img {
+        scale: 1.05;
+    }
 }
 
 .mag-tile:focus-visible {

@@ -818,6 +818,16 @@ body:has(.admin-container) #custom-chatbot-container {
     color: var(--admin-on-accent);
 }
 
+.segmented span,
+.segmented button {
+    transition: background var(--transition-fast), color var(--transition-fast), scale var(--transition-fast);
+}
+
+.segmented label:active span,
+.segmented button:active {
+    scale: 0.94;
+}
+
 .segmented input:focus-visible + span {
     outline: 3px solid var(--admin-gold);
     outline-offset: 1px;
@@ -873,7 +883,12 @@ body:has(.admin-container) #custom-chatbot-container {
     border-radius: 50%;
     background: var(--paper-card);
     box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast);
+    transition: transform 0.28s var(--ease-spring), scale var(--transition-fast);
+}
+
+/* The knob squashes under the finger, then springs across. */
+.switch:active input:not(:disabled) + .switch-track::after {
+    scale: 1.15 0.85;
 }
 
 .switch input:checked + .switch-track {
@@ -950,12 +965,27 @@ body:has(.admin-container) #custom-chatbot-container {
 .is-saved .field-status::after {
     content: '✓';
     color: var(--admin-success);
-    animation: admin-pop 0.25s ease;
+    animation: admin-pop 0.3s var(--ease-spring);
 }
 
 .is-error .field-status::after {
     content: '!';
     color: var(--admin-danger);
+}
+
+/* A save that failed shakes its head, once. */
+.is-error .field-status {
+    animation: admin-shake 0.36s var(--ease-out-quart);
+}
+
+@keyframes admin-shake {
+    20%, 60% {
+        translate: -4px 0;
+    }
+
+    40%, 80% {
+        translate: 4px 0;
+    }
 }
 
 @keyframes admin-spin {
@@ -1014,6 +1044,7 @@ body:has(.admin-container) #custom-chatbot-container {
 
 .stepper-btn:active {
     transform: scale(0.94);
+    translate: none;
 }
 
 .stepper-btn:disabled {
@@ -1051,7 +1082,7 @@ body:has(.admin-container) #custom-chatbot-container {
     color: var(--admin-text);
     font-size: 0.9rem;
     pointer-events: auto;
-    animation: admin-toast-in 0.25s ease;
+    animation: admin-toast-in 0.3s var(--ease-spring);
 }
 
 .status-msg > span {
@@ -1077,13 +1108,14 @@ body:has(.admin-container) #custom-chatbot-container {
 }
 
 .status-msg.is-leaving {
-    animation: admin-toast-out 0.25s ease forwards;
+    animation: admin-toast-out 0.18s ease-in forwards;
 }
 
+/* Slid onto the desk like a slip of paper. */
 @keyframes admin-toast-in {
     from {
         opacity: 0;
-        transform: translateX(1rem);
+        transform: translateX(2rem) rotate(2deg);
     }
 }
 
@@ -1126,10 +1158,39 @@ body:has(.admin-container) #custom-chatbot-container {
     padding: 1rem;
     background: rgba(20, 10, 10, 0.55);
     backdrop-filter: blur(2px);
+    transition: opacity 0.16s ease-in, display 0.16s allow-discrete;
 }
 
 .confirmation-dialog[hidden] {
     display: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.confirmation-dialog:not([hidden]) {
+    transition: opacity var(--transition-fast), display var(--transition-fast) allow-discrete;
+}
+
+.confirmation-content {
+    transition: scale 0.16s ease-in;
+}
+
+.confirmation-dialog[hidden] .confirmation-content {
+    scale: 0.96;
+}
+
+.confirmation-dialog:not([hidden]) .confirmation-content {
+    transition: scale 0.28s var(--ease-spring);
+}
+
+@starting-style {
+    .confirmation-dialog:not([hidden]) {
+        opacity: 0;
+    }
+
+    .confirmation-dialog:not([hidden]) .confirmation-content {
+        scale: 0.94;
+    }
 }
 
 .confirmation-content {
@@ -1143,7 +1204,6 @@ body:has(.admin-container) #custom-chatbot-container {
     box-shadow: 6px 6px 0 var(--ink);
     color: var(--admin-text);
     text-align: left;
-    animation: admin-toast-in 0.2s ease;
 }
 
 .confirmation-title {
@@ -1759,6 +1819,16 @@ body:has(.admin-container) #custom-chatbot-container {
     font-weight: 700;
     text-decoration: none;
     transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+/* Tiles, tabs and chips give a little under the finger. */
+.quick-action:active,
+.glance-stat:active,
+.site-tile:active,
+.admin-tabs a:active,
+.settings-nav a:active,
+.plan-kind:active {
+    scale: 0.97;
 }
 
 .quick-action svg {
@@ -3718,10 +3788,27 @@ html.ctl-dragging .admin-editor .setting-row[data-drop] {
     }
 }
 
+/* Opening shows where the content came from: it drops out from under its heading. */
+.manual-add[open] > :not(summary),
+.past-events[open] > :not(summary),
+.subscriber-details[open] > :not(summary),
+.message-body:not([hidden]) {
+    animation: admin-slip 0.24s var(--ease-out-quart);
+}
+
+@keyframes admin-slip {
+    from {
+        opacity: 0;
+        translate: 0 -8px;
+    }
+}
+
 /* 19. Reduced motion ======================================================== */
 @media (prefers-reduced-motion: reduce) {
-    .admin-container *,
-    .status-msg,
+    /* Toasts are left out: they are removed when their leaving animation ends, and the
+       site-wide rule already shortens it to nothing. */
+    .admin-container *:not(.status-msg),
+    .confirmation-dialog,
     .confirmation-content {
         animation: none !important;
         transition: none !important;
