@@ -19,7 +19,7 @@
             <a href="{{ url_for('index') }}" class="cta-button cta-secondary">Stay subscribed</a>
         </form>
         {% else %}
-        <i data-lucide="{{ 'mail-check' if removed else 'mail-question' }}" class="error-emoji"></i>
+        <i data-lucide="{{ 'mail-check' if removed else 'mail-question' }}" class="error-emoji{{ ' stamp-in' if removed }}"></i>
         <h1 class="error-message">{{ "You're unsubscribed" if removed else "Nothing to unsubscribe" }}</h1>
         <p class="error-submessage">
             {% if removed %}

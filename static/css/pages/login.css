@@ -242,6 +242,75 @@
     transform: none;
 }
 
+/* Sent and waiting: pushed in, with a turning ring beside the words. */
+.auth-submit.is-busy {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.auth-submit.is-busy::before {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.6em;
+    vertical-align: -0.1em;
+    box-sizing: border-box;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.password-toggle.was-used svg {
+    animation: auth-blink 0.28s var(--ease-spring);
+}
+
+@keyframes auth-blink {
+    from {
+        scale: 1 0.2;
+    }
+}
+
+/* The answer from the server: an error shakes its head once, anything else slides in. */
+.auth-error,
+.auth-flash--error {
+    animation: auth-shake 0.36s var(--ease-out-quart);
+}
+
+.auth-flash--success,
+.auth-flash--info {
+    animation: auth-slip 0.28s var(--ease-spring);
+}
+
+@keyframes auth-shake {
+    20% {
+        translate: -7px 0;
+    }
+
+    45% {
+        translate: 6px 0;
+    }
+
+    70% {
+        translate: -3px 0;
+    }
+}
+
+@keyframes auth-slip {
+    from {
+        opacity: 0;
+        translate: 0 -10px;
+        rotate: -1.5deg;
+    }
+}
+
 .auth-field-hint {
     display: block;
     margin-top: 0.3rem;
@@ -364,4 +433,24 @@
     .auth-submit:active {
         transform: none;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-submit.is-busy::before,
+    .password-toggle.was-used svg,
+    .auth-error,
+    .auth-flash--error,
+    .auth-flash--success,
+    .auth-flash--info {
+        animation: none;
+    }
+}
+
+[data-motion="reduce"] .auth-submit.is-busy::before,
+[data-motion="reduce"] .password-toggle.was-used svg,
+[data-motion="reduce"] .auth-error,
+[data-motion="reduce"] .auth-flash--error,
+[data-motion="reduce"] .auth-flash--success,
+[data-motion="reduce"] .auth-flash--info {
+    animation: none;
 }

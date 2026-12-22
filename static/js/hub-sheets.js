@@ -32,14 +32,66 @@
         if (!button) return;
         button.disabled = on;
         button.classList.toggle('is-busy', on);
+        button.setAttribute('aria-busy', String(on));
     }
 
-    function act(section, button, request) {
+    // The button says no: one short shake where the finger was.
+    function refuse(button) {
+        if (!button || window.prefersReducedMotion()) return;
+        button.animate([{ translate: '0 0' }, { translate: '-5px 0' }, { translate: '5px 0' }, { translate: '0 0' }],
+            { duration: 260 });
+    }
+
+    // Names on the sign-up sheets, so the one that was just claimed can be picked out.
+    function claims(root) {
+        return new Map([...root.querySelectorAll('[data-role] .hub-role-people li')].map(li => [
+            [li.closest('[data-sheet]').dataset.sheet, li.closest('[data-role]').dataset.role,
+                li.querySelector('.hub-person-name').textContent].join('|'), li]));
+    }
+
+    // How far down its card each role sits. A claim makes one role taller or shorter.
+    function roleTops(root) {
+        return new Map([...root.querySelectorAll('[data-sheet] [data-role]')].map(li => {
+            const card = li.closest('[data-sheet]');
+            return [`${card.dataset.sheet}|${li.dataset.role}`,
+                [li, li.getBoundingClientRect().top - card.getBoundingClientRect().top]];
+        }));
+    }
+
+    // The roles below a claimed one slide to their new places instead of jumping there.
+    function glide(before, after) {
+        if (window.prefersReducedMotion()) return;
+        after.forEach(([li, top], key) => {
+            const from = before.has(key) ? before.get(key)[1] - top : 0;
+            if (Math.abs(from) > 1) {
+                li.animate([{ translate: `0 ${from}px` }, { translate: '0 0' }],
+                    { duration: 280, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+            }
+        });
+    }
+
+    // Redraw with what the server saved, then stamp whatever that changed.
+    function redraw(section, data, stamp) {
+        const names = claims(section);
+        const tops = roleTops(section);
+        swap(section, data);
+        glide(tops, roleTops(section));
+        claims(section).forEach((li, key) => {
+            if (names.has(key)) return;
+            window.stampIn(li);
+            window.stampIn(li.closest('[data-role]').querySelector('.hub-role-count'));
+        });
+        if (stamp) section.querySelectorAll(stamp).forEach(window.stampIn);
+    }
+
+    // `stamp` picks what to mark as done, and only once the server has said yes.
+    function act(section, button, request, stamp) {
         busy(button, true);
         return request
-            .then(data => swap(section, data))
+            .then(data => redraw(section, data, stamp))
             .catch(err => {
                 busy(button, false);
+                refuse(button);
                 showToast(err.message, 'error');
             });
     }
@@ -48,15 +100,19 @@
 
     if (attendance) {
         const day = () => attendance.querySelector('[data-roll-day]')?.dataset.rollDay;
+        const rowsOf = body => [].concat(body.user_ids || body.user_id || [])
+            .flatMap(id => ['name', 'times'].map(part => `[data-roll-row="${CSS.escape(id)}"] .hub-roll-${part}`))
+            .join(', ');
         const roll = (button, body) => act(attendance, button,
-            send('/api/hub/attendance/sheet', Object.assign({ day: day() }, body)));
+            send('/api/hub/attendance/sheet', Object.assign({ day: day() }, body)),
+            body.action === 'remove' ? '' : rowsOf(body));
         const openDay = value => act(attendance, null,
             send(`/api/hub/attendance/sheet?day=${encodeURIComponent(value)}`, undefined, 'GET'));
 
         attendance.addEventListener('click', e => {
             const own = e.target.closest('[data-attend]');
             if (own) {
-                act(attendance, own, send('/api/hub/attendance', { action: own.dataset.attend }));
+                act(attendance, own, send('/api/hub/attendance', { action: own.dataset.attend }), '.hub-sign-title');
                 return;
             }
             const edit = e.target.closest('[data-roll-edit]');
@@ -109,8 +165,11 @@
 
     const hubEvents = document.querySelector('[data-hub-events]');
     if (hubEvents) {
-        const signup = (card, button, body) => act(hubEvents, button,
-            send(`/api/hub/events/${card.dataset.event}`, body));
+        const signup = (card, button, body) => {
+            const own = `[data-event="${CSS.escape(card.dataset.event)}"]`;
+            return act(hubEvents, button, send(`/api/hub/events/${card.dataset.event}`, body),
+                body.on ? `${own} .hub-event-toggle.is-on, ${own} .hub-event-count strong` : `${own} .hub-event-count strong`);
+        };
 
         hubEvents.addEventListener('click', e => {
             const card = e.target.closest('[data-event]');
@@ -156,12 +215,12 @@
         const cards = Array.from(track.children);
         const dots = Array.from(root.querySelectorAll('[data-carousel-go]'));
         const play = root.querySelector('[data-carousel-play]');
-        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const still = () => window.prefersReducedMotion();
         const EVERY = 6000;
         const CARD = '[data-event], [data-sheet]';
         const key = card => card && (card.dataset.event || card.dataset.sheet);
         let index = Math.max(0, cards.findIndex(c => from && key(c) === from.key));
-        let held = Boolean(from && from.held) || still;
+        let held = Boolean(from && from.held) || still();
         let hovering = false;
         let timer = null;
         let frame = 0;
@@ -176,11 +235,11 @@
 
         function go(i, smooth = true) {
             index = (i + cards.length) % cards.length;
-            aim = smooth && !still ? index : null;
+            aim = smooth && !still() ? index : null;
             const card = cards[index];
             track.scrollTo({
                 left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2,
-                behavior: smooth && !still ? 'smooth' : 'auto',
+                behavior: smooth && !still() ? 'smooth' : 'auto',
             });
             mark();
         }
@@ -272,13 +331,15 @@
         }
         window.addEventListener('hashchange', toHash);
 
+        // Marked before `is-ready` dims the others, or a redrawn card would fade up from dim.
+        mark();
         root.classList.add('is-ready');
         go(index, false);
         toHash();
         restart();
 
         return {
-            state: () => ({ key: key(cards[index]), held: held && !still }),
+            state: () => ({ key: key(cards[index]), held: held && !still() }),
             stop() {
                 clearInterval(timer);
                 window.removeEventListener('hashchange', toHash);
@@ -340,7 +401,7 @@
         data.roles.forEach(role => addRole(rows, role));
         f.querySelector('[data-sheet-error]').hidden = true;
         f.hidden = false;
-        f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        f.scrollIntoView({ behavior: window.prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
         f.elements.title.focus({ preventScroll: true });
     }
 
@@ -424,9 +485,10 @@
         const error = f.querySelector('[data-sheet-error]');
         busy(button, true);
         send(editing ? `/api/hub/sheets/${editing}` : '/api/hub/sheets', readForm(f))
-            .then(data => swap(signups, data))
+            .then(data => redraw(signups, data))
             .catch(err => {
                 busy(button, false);
+                refuse(button);
                 error.textContent = err.message;
                 error.hidden = false;
             });
