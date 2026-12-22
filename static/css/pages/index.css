@@ -75,85 +75,6 @@
     box-shadow: 8px 8px 0 var(--ink);
 }
 
-/* --- TIMELINE SECTION --- */
-.timeline-section {
-    padding: var(--spacing-xl) var(--spacing-sm);
-    background-color: var(--bg-light);
-    font-family: var(--font-body);
-    position: relative;
-}
-
-.timeline-section h2 {
-    text-align: center;
-    margin-bottom: var(--spacing-lg);
-    color: var(--maroon-dark);
-    font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
-    font-size: 2.5rem;
-    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
-}
-
-.timeline-wrapper {
-    max-width: 800px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-lg);
-    position: relative;
-    padding-left: var(--spacing-md);
-}
-
-.timeline-wrapper::before {
-    content: '';
-    position: absolute;
-    left: 20px;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background-color: var(--text-light);
-    opacity: 0.3;
-    border-radius: 4px;
-}
-
-.timeline-card {
-    position: relative;
-    background: var(--paper-card);
-    border: var(--edge) solid var(--card-line);
-    border-radius: var(--r-md);
-    padding: var(--spacing-md);
-    margin-left: var(--spacing-md);
-    text-decoration: none;
-    color: var(--text-dark);
-    box-shadow: var(--shadow-brutal);
-    transition: var(--transition-base);
-    display: block;
-}
-
-.timeline-card::before {
-    content: '';
-    position: absolute;
-    left: -42px;
-    top: 2rem;
-    width: 16px;
-    height: 16px;
-    background: var(--maroon-light);
-    border: var(--edge) solid var(--card-line);
-    border-radius: 50%;
-    z-index: 2;
-    transition: var(--transition-fast);
-}
-
-.timeline-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--maroon-dark);
-}
-
-.timeline-card:hover::before {
-    background: var(--accent-gold);
-    transform: scale(1.2);
-}
-
 .date-pill {
     position: absolute;
     top: -14px;
@@ -167,17 +88,6 @@
     border-radius: var(--r-sm);
     transform: rotate(2deg);
     z-index: 3;
-}
-
-.timeline-content h3 {
-    font-size: 1.35rem;
-    margin-bottom: var(--spacing-sm);
-    color: var(--maroon-dark);
-    line-height: 1.3;
-}
-
-.timeline span {
-    padding-bottom: 10000px;
 }
 
 .info-row p {
@@ -202,27 +112,7 @@
     line-height: 1;
 }
 
-.timeline span {
-    padding-bottom: 0;
-}
-
 @media (max-width: 600px) {
-    .timeline-wrapper {
-        padding-left: 0.5rem;
-    }
-
-    .timeline-wrapper::before {
-        left: 12px;
-    }
-
-    .timeline-card {
-        margin-left: 1.5rem;
-        padding: var(--spacing-sm);
-    }
-
-    .timeline-card::before {
-        left: -32px;
-    }
 
     /* On a narrow card the corner pill sat on top of the event name; give it its own line. */
     .date-pill {
@@ -325,60 +215,10 @@
     background: #181818;
     color: #e0e0e0;
 }
-
-[data-theme="dark"] .timeline-card,
 [data-theme="dark"] .stat-item {
     background: var(--paper-card);
     border-color: #444;
     box-shadow: var(--shadow-card);
-}
-
-[data-theme="dark"] .timeline-card .location,
-[data-theme="dark"] .timeline-card .time {
-    color: #bbb;
-}
-
-/* Countdown and upcoming events. */
-.ripple.countdown-heading {
-    margin-bottom: 2rem;
-    color: white;
-}
-
-.countdown-section[hidden] {
-    display: none;
-}
-
-.countdown-container .countdown-today {
-    color: var(--accent-gold);
-}
-
-.timeline-wrapper .timeline-empty {
-    padding: 2rem;
-    text-align: center;
-    color: var(--accent-light);
-    opacity: 0.7;
-}
-
-.timeline-more {
-    margin: 1.5rem 0 0;
-    text-align: center;
-}
-
-.timeline-more a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--maroon-dark);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.timeline-more a:hover {
-    text-decoration: underline;
-}
-
-[data-theme="dark"] .timeline-more a {
-    color: #e6b8b9;
 }
 
 /* Contrast in dark mode: #944547 heading 2.7:1, #666 body 3.1:1. */
@@ -665,31 +505,6 @@
     border-color: #555;
 }
 
-/* The event's own site (RobotEvents), beside its title. */
-.timeline-ext {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    vertical-align: middle;
-    border-radius: var(--r-sm);
-    color: var(--maroon-light);
-}
-
-.timeline-ext:hover,
-.timeline-ext:focus-visible {
-    background: var(--accent-light);
-}
-
-.timeline-ext svg {
-    width: 1rem;
-    height: 1rem;
-}
-
-[data-theme="dark"] .timeline-ext {
-    color: #e8b4b5;
-}
-
 /* --- LATEST FROM THE CLUB ------------------------------------------------- */
 .latest-section {
     padding: 4rem 2rem;
@@ -816,7 +631,7 @@
 /* --- LIVE MATCHES (during a competition) ----------------------------------- */
 .live-ticker {
     max-width: 1100px;
-    margin: 3rem auto 0;
+    margin: 3rem auto;
     padding: 1.5rem 1.75rem;
     border: var(--edge) solid var(--card-line);
     border-radius: var(--r-md);
@@ -1283,14 +1098,10 @@
 /* ============================================
    SEA AND RIGGING ON THE HOMEPAGE (css/motion.css)
    ============================================ */
-/* The hero's waves run straight into the countdown, which is the same maroon. */
-.hero-image + .countdown-section {
-    border-top: 0;
-}
 
 /* The homepage hero ends in a swell rather than the inked scallops inner pages use:
-   three smooth, wide waves with no outline, light sea behind and the countdown's maroon
-   in front, so the photo settles into it. Each layer is one swell shape, used as a mask
+   three smooth, wide waves with no outline, light sea behind and the season line's
+   background in front, so the photo settles into it. Each layer is one swell shape, used as a mask
    over the layer's sea colour and stretched to its height, and set off from the others
    so the crests never line up. */
 .hero-sea {
@@ -1320,52 +1131,9 @@
 }
 
 .hero-sea .sea-wave--front {
+    --wave-fill: var(--paper);
     --wave-h: 42px;
     --swell-w: 520px;
-}
-
-/* The countdown's wheel moves one notch a second, like the clock above it. */
-.countdown-section::before,
-.countdown-section::after {
-    content: '';
-    position: absolute;
-    aspect-ratio: 1;
-    background: center / contain no-repeat;
-    pointer-events: none;
-}
-
-.countdown-section::before {
-    left: clamp(-170px, -8vw, -90px);
-    bottom: -150px;
-    width: clamp(300px, 34vw, 460px);
-    background-image: var(--rig-helm);
-    opacity: 0.16;
-    animation: rig-turn 60s steps(60) infinite;
-}
-
-.countdown-section::after {
-    top: -46px;
-    right: clamp(-40px, 4vw, 90px);
-    width: clamp(110px, 13vw, 170px);
-    background-image: var(--rig-cog);
-    opacity: 0.13;
-    animation: rig-turn 24s linear infinite reverse;
-}
-
-.countdown-section > * {
-    position: relative;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .countdown-section::before,
-    .countdown-section::after {
-        animation: none;
-    }
-}
-
-[data-motion="reduce"] .countdown-section::before,
-[data-motion="reduce"] .countdown-section::after {
-    animation: none;
 }
 
 /* --- SPONSORS & PARTNERS --- */
@@ -1514,3 +1282,104 @@ a.sponsor-chip-card:focus-visible .sponsor-chip-name {
 [data-motion="reduce"] .sponsor-chip[aria-hidden="true"] {
     display: none;
 }
+
+/* ==========================================================================
+   The season line and the match scoreboard. The site's paper, ink,
+   maroon and gold, but flat and in wide Archivo on purpose.
+   ========================================================================== */
+.season, .scores {
+    --text: var(--text-dark);
+    --soft: var(--text-light);
+    --line: rgba(31, 23, 18, 0.14);
+    --mark: var(--maroon-dark);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: none;
+    margin: 0;
+    padding: clamp(56px, 8vw, 112px) max(5vw, 16px);
+    color: var(--text);
+    font-family: Archivo, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+}
+[data-theme="dark"] .season { --line: rgba(239, 230, 214, 0.16); --mark: #e6b8b9; }
+.season-in { max-width: 1240px; margin-inline: auto; }
+.season-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 40px; }
+.season h2, .scores h2 { width: auto; margin: 0; color: inherit; font-family: inherit; font-size: clamp(28px, 4.4vw, 52px); font-stretch: 125%; font-weight: 750; letter-spacing: -0.025em; line-height: 1; text-align: left; text-wrap: balance; }
+.season { background: var(--paper); }   /* the hero's front wave is the same flat sheet */
+.season h2 { color: var(--mark); }
+.season h3 { color: inherit; font-family: inherit; font-stretch: 112%; font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+.season a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.season button, .scores button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.season :focus-visible, .scores :focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink-on-gold); }
+
+/* --- The season --- */
+.course { display: block; width: 100%; height: 190px; margin-top: 28px; overflow: visible; }
+.course path { fill: none; }
+.course .depth { stroke: var(--line); }
+.course .ahead { stroke: var(--mark); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+.course .sailed { stroke: var(--mark); stroke-width: 4; }
+.course circle { fill: var(--paper); stroke: var(--mark); stroke-width: 3; }
+.course circle.done { fill: var(--mark); }
+.course path.hull { fill: var(--text); }
+.course path.sail { fill: var(--mark); }
+.season .stops { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+.stops[hidden] { display: none; }
+.season .stops button { display: flex; flex-direction: column; justify-content: flex-start; min-height: 44px; padding: 12px 16px 14px 0; color: var(--soft); transition: color 0.16s; }
+.season .stops b { display: block; margin-bottom: 6px; font-size: clamp(16px, 2.2vw, 28px); font-stretch: 112%; line-height: 1.1; }
+.season .stops span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; }
+.season .stops button:hover, .season .stops [aria-pressed="true"] { color: var(--text); }
+.season .stops [aria-pressed="true"] b { color: var(--mark); }
+.leg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px; min-height: 190px; margin-top: 20px; padding-top: 28px; border-top: 2px solid var(--text); }
+.leg[hidden] { display: none; }
+.leg h3 { font-size: clamp(24px, 3vw, 36px); }
+.leg h3 a { text-decoration: none; }
+.leg h3 a:hover { text-decoration: underline; }
+.leg p, .season-empty { margin-top: 8px; color: var(--soft); }
+.leg-done { font-weight: 650; }
+.clock-heading { margin-bottom: 8px; }
+.clock { display: flex; gap: clamp(14px, 2vw, 28px); color: var(--soft); font-size: 14px; }
+.clock .roll { color: var(--text); font-size: clamp(38px, 5vw, 64px); }
+.clock-now { color: var(--mark); font-size: 28px; font-weight: 700; }
+
+/* Rolling digits: each digit is a 0-9 column that home.js slides to its value */
+.roll { display: flex; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
+.roll i { display: block; height: 1em; overflow: hidden; font-style: normal; }
+.roll i span { display: block; transition: transform 0.55s var(--ease); }
+.roll u { display: block; height: 1em; text-decoration: none; }
+
+/* --- Match scores --- */
+.scores { --cream: #fffaf0; --soft: #f0d3cd; --line: rgba(255, 250, 240, 0.2); background: var(--maroon-dark); color: var(--cream); }
+.scores[hidden] { display: none; }
+.scores-event { margin-top: 12px; color: var(--soft); }
+.scores .pick { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 24px; }
+.scores .pick button { position: relative; min-height: 44px; color: var(--soft); font-weight: 600; transition: color 0.16s; }
+.scores .pick button::after { content: ""; position: absolute; inset: auto 0 4px; height: 3px; background: var(--accent-gold); transform: scaleX(0); transform-origin: left; transition: transform 0.28s var(--ease); }
+.scores .pick [aria-pressed="true"] { color: var(--cream); }
+.scores .pick [aria-pressed="true"]::after { transform: none; }
+.board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); margin-top: 28px; }
+.big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0 24px; }
+.big .roll { font-size: clamp(76px, 14vw, 200px); letter-spacing: -0.05em; transition: color 0.3s; }
+.side p { margin-top: 12px; line-height: 1.45; }
+.side small { display: block; color: var(--soft); font-size: 14px; }
+[data-theme="dark"] .scores h2, [data-theme="dark"] .side .roll { color: var(--cream); }
+.side.is-behind .roll, [data-theme="dark"] .side.is-behind .roll { color: #cf8f8c; }
+.what { grid-column: 1 / -1; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); }
+.what strong { color: var(--cream); }
+.scores .games { max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 250, 240, 0.4) transparent; }
+.scores .games button { display: grid; grid-template-columns: minmax(0, 1fr) 5.4em 2.6em; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: 16px; transition: background-color 0.14s, color 0.14s; }
+.scores .games button:hover { color: var(--cream); }
+.scores .games button:focus-visible { outline-offset: -3px; }
+.scores .games [aria-pressed="true"], .scores .games [aria-pressed="true"]:hover { background: var(--accent-gold); color: var(--ink-on-gold); }
+.scores .games span { font-weight: 650; font-variant-numeric: tabular-nums; }
+.scores .games button span { text-align: right; }
+
+@media (max-width: 900px) { .board { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+    .leg { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .season .stops button { padding-right: 6px; }
+    .season .stops span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .roll i span, .scores .pick button::after { transition: none; }
+}
+[data-motion="reduce"] .roll i span, [data-motion="reduce"] .scores .pick button::after { transition: none; }

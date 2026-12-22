@@ -240,11 +240,17 @@ def test_admin_edits_type_and_details_inline(admin, db):
     assert 'data-event-field="kind"' in page and 'data-event-field="details"' in page
 
 
+def next_stop(home):
+    """The event the homepage countdown is on: the one open leg of the season course."""
+    [leg] = re.findall(r'<div class="leg" id="leg-\d+">.*?<h3><a [^>]*>([^<]*)</a>', home, re.S)
+    return leg
+
+
 def test_countdown_and_hub_count_competitions_only(client, db, make_user):
     db['competitions'].insert_one({'name': 'Library Robot Day', 'date': soon(2), 'kind': 'outreach'})
     db['competitions'].insert_one({'name': 'Bellmore Qualifier', 'date': soon(9)})
     home = client.get('/').get_data(as_text=True)
-    assert '<p class="countdown-event">Bellmore Qualifier</p>' in home
+    assert next_stop(home) == 'Bellmore Qualifier'
     assert 'Library Robot Day' in home  # still in the homepage's upcoming list
     make_user(username='alice', password='alice-password', role='member')
     client.post('/login', data={'username': 'alice', 'password': 'alice-password'})
@@ -255,10 +261,10 @@ def test_countdown_and_hub_count_competitions_only(client, db, make_user):
 
 def test_countdown_finds_a_competition_past_a_busy_outreach_calendar(client, db):
     db['competitions'].insert_many([{'name': f'Library Day {n}', 'date': soon(n + 1), 'kind': 'outreach'}
-                                    for n in range(app_module.UPCOMING_EVENTS_LIMIT)])
+                                    for n in range(12)])
     db['competitions'].insert_one({'name': 'Far Qualifier', 'date': soon(40)})
     home = client.get('/').get_data(as_text=True)
-    assert '<p class="countdown-event">Far Qualifier</p>' in home
+    assert next_stop(home) == 'Far Qualifier'
 
 
 def test_competition_log_leaves_out_outreach(client, db):

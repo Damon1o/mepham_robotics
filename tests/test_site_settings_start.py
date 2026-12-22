@@ -27,8 +27,8 @@ def test_every_page_is_in_exactly_one_group():
 
 def test_homepage_blocks_follow_the_page():
     titles = [b.title for b in site_content.PAGE_MAP['home'].blocks]
-    assert titles == ['Top of the page', 'Countdown & events', 'Live match results', 'Latest from the club',
-                      'Fundraisers', 'Club numbers', 'Photo gallery', 'Sponsors & partners', 'Donation band',
+    assert titles == ['Top of the page', 'Countdown & events', 'Live match results', 'Match scores',
+                      'Latest from the club', 'Fundraisers', 'Club numbers', 'Photo gallery', 'Sponsors & partners', 'Donation band',
                       'Search & sharing']
 
 
@@ -79,7 +79,7 @@ def test_editor_opens_on_the_page_list(admin):
     assert 'data-key="announcement.text" data-kind="rich" data-needs="announcement.enabled"' in page
     # A page lists its parts, and each part knows where it is on the page.
     assert 'href="#home-2" data-block-link>Countdown &amp; events</a>' in page
-    assert 'id="home-2" data-find=".countdown-section"' in page
+    assert 'id="home-2" data-find=".season"' in page
 
 
 def test_pages_carry_their_preview(admin):
