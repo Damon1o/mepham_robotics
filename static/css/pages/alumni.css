@@ -36,15 +36,15 @@
     display: none !important;
 }
 
-/* One colour per pathway, used by the bar, chips, avatars and badges. */
-.al-p-engineering { --p: #800000; }
-.al-p-computing { --p: #1b6f8a; }
-.al-p-science { --p: #2f7d4f; }
-.al-p-business { --p: #b07d00; }
-.al-p-arts { --p: #6b4aa6; }
-.al-p-service { --p: #3d5a80; }
-.al-p-trades { --p: #a0522d; }
-.al-p-other { --p: #857676; }
+/* One maroon in steps, the biggest pathway darkest; used by the bar and the chip dots. */
+.al-shade-1 { --p: color-mix(in srgb, var(--al-share) 100%, var(--al-paper)); }
+.al-shade-2 { --p: color-mix(in srgb, var(--al-share) 72%, var(--al-paper)); }
+.al-shade-3 { --p: color-mix(in srgb, var(--al-share) 52%, var(--al-paper)); }
+.al-shade-4 { --p: color-mix(in srgb, var(--al-share) 38%, var(--al-paper)); }
+.al-shade-5 { --p: color-mix(in srgb, var(--al-share) 28%, var(--al-paper)); }
+.al-shade-6 { --p: color-mix(in srgb, var(--al-share) 21%, var(--al-paper)); }
+.al-shade-7 { --p: color-mix(in srgb, var(--al-share) 15%, var(--al-paper)); }
+.al-shade-8 { --p: color-mix(in srgb, var(--al-share) 11%, var(--al-paper)); }
 
 .al-kicker {
     display: flex;
@@ -199,12 +199,20 @@
    3. PATHWAY BAR AND FILTER CHIPS
    ================================================================ */
 
+.al-paths {
+    --al-share: var(--maroon-dark);
+}
+
+[data-theme="dark"] .al-paths {
+    --al-share: #e6b8b9;
+}
+
 .al-bar {
     display: flex;
     gap: 3px;
-    height: 14px;
+    height: 10px;
     margin-bottom: 1.1rem;
-    border-radius: 999px;
+    border-radius: var(--r-sm);
     overflow: hidden;
 }
 
@@ -243,12 +251,12 @@
 }
 
 .al-chip:hover {
-    border-color: var(--p, var(--maroon-dark));
+    border-color: var(--maroon-dark);
 }
 
 .al-chip[aria-pressed="true"] {
-    border-color: var(--p, var(--maroon-dark));
-    background: color-mix(in srgb, var(--p, var(--maroon-dark)) 12%, var(--al-paper));
+    border-color: var(--maroon-dark);
+    background: color-mix(in srgb, var(--maroon-dark) 12%, var(--al-paper));
 }
 
 .al-dot {
@@ -400,7 +408,7 @@
 
 .al-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
     gap: 1.25rem;
     align-items: start;
     margin: 0;
@@ -411,7 +419,7 @@
 /* A yearbook print: square photo to the edge, then plain words. */
 .al-card {
     display: grid;
-    grid-template-columns: 128px minmax(0, 1fr);
+    grid-template-columns: 208px minmax(0, 1fr);
     overflow: hidden;
     border: var(--edge) solid var(--card-line);
     border-radius: var(--r-sm);
@@ -426,7 +434,7 @@
 .al-photo {
     display: grid;
     place-items: center;
-    height: calc(128px + var(--edge));
+    height: calc(208px + var(--edge));
     margin-bottom: calc(-1 * var(--edge));   /* on a short card the bottom line tucks under the card's own */
     border: solid var(--card-line);
     border-width: 0 var(--edge) var(--edge) 0;
@@ -435,7 +443,7 @@
     color: #fffaf0;
     font-family: var(--font-display);
     font-stretch: var(--display-stretch);
-    font-size: 2.75rem;
+    font-size: 4.5rem;
     font-weight: 800;
     line-height: 1;
 }
@@ -447,13 +455,14 @@
 .al-photo img {
     display: block;
     width: 100%;
-    height: 128px;
+    height: 100%;
     object-fit: cover;
 }
 
 .al-card-text {
-    padding: 0.9rem 1rem 1rem;
-    line-height: 1.4;
+    padding: 1.25rem 1.5rem 1.5rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
 }
 
 .al-card-text p,
@@ -464,7 +473,7 @@
 .al-card-text h4 {
     font-family: var(--font-display);
     font-stretch: var(--display-stretch);
-    font-size: 1.5rem;
+    font-size: 2rem;
     font-weight: 800;
     line-height: 1.1;
 }
@@ -474,7 +483,8 @@
 }
 
 .al-card-text .al-card-school {
-    margin-top: 0.6rem;
+    margin-top: 0.9rem;
+    font-size: 1.15rem;
     font-weight: 700;
 }
 
@@ -717,15 +727,6 @@
     --al-soft: rgba(255, 255, 255, 0.05);
 }
 
-[data-theme="dark"] .al-p-engineering { --p: #e07a7c; }
-[data-theme="dark"] .al-p-computing { --p: #5fb7d4; }
-[data-theme="dark"] .al-p-science { --p: #6fcf97; }
-[data-theme="dark"] .al-p-business { --p: #e8bd45; }
-[data-theme="dark"] .al-p-arts { --p: #b39ae6; }
-[data-theme="dark"] .al-p-service { --p: #8fb3e0; }
-[data-theme="dark"] .al-p-trades { --p: #e09a6b; }
-[data-theme="dark"] .al-p-other { --p: #a99a9a; }
-
 [data-theme="dark"] .al-kicker,
 [data-theme="dark"] .al-class-year span,
 [data-theme="dark"] .al-school-list span {
@@ -778,6 +779,25 @@
 }
 
 @media (max-width: 600px) {
+    /* The print sits on top of its caption. */
+    .al-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .al-photo {
+        height: 260px;
+        margin-bottom: 0;
+        border-width: 0 0 var(--edge);
+    }
+
+    .al-photo.is-initials {
+        height: 120px;
+    }
+
+    .al-card-text {
+        padding: 1rem 1.25rem 1.25rem;
+    }
+
     .al {
         padding: 2rem 1rem 4rem;
         gap: 2.5rem;
