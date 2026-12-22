@@ -279,6 +279,10 @@ SECTIONS = (
         Field('latest_heading', 'text', 'Latest heading', 'Latest from the Club', max=60, group='Latest from the club'),
         Field('show_live', 'toggle', 'Show live match results during competitions', True, group='Live match results',
               hint='Only while a competition on the calendar is happening, and only with a RobotEvents key.'),
+        Field('show_scores', 'toggle', 'Show match scores', True, group='Match scores',
+              hint='Every match from the last competition, straight from RobotEvents. '
+                   'Hidden until there are results this season.'),
+        Field('scores_heading', 'text', 'Scores heading', 'Latest match scores', max=60, group='Match scores'),
         Field('show_stats', 'toggle', 'Show the club numbers', True, group='Club numbers',
               hint='The numbers themselves are set on the dashboard.', hint_link=('Overview', 'overview')),
         Field('stats_heading', 'text', 'Club numbers heading', 'The Voyage So Far', max=60, group='Club numbers',
@@ -785,8 +789,9 @@ def _whole(section_key, find=None):
 PAGES = (
     Page('home', 'Homepage', 'house', 'Hero, countdown, every section', (
         Block('Top of the page', ('home:Top of the page',), 'top'),
-        Block('Countdown & events', ('home:Countdown & events',), '.countdown-section'),
+        Block('Countdown & events', ('home:Countdown & events',), '.season'),
         Block('Live match results', ('home:Live match results',), '.live-ticker'),
+        Block('Match scores', ('home:Match scores',), '.scores'),
         Block('Latest from the club', ('home:Latest from the club',), '.latest-section'),
         Block('Fundraisers', ('fundraisers:Homepage section', 'fundraisers:Fundraisers', 'fundraisers:Who can edit'),
               '.fundraisers-section'),

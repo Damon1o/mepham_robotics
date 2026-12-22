@@ -28,7 +28,7 @@ def uploaded(db, *urls, at=None):
 # --- Defaults reproduce the site as it was -------------------------------------------------
 
 @pytest.mark.parametrize('path,expected', [
-    ('/', ['Mepham Robotics', 'Build. Code. Compete.', 'About the club', 'Next Competition In:', 'Team Gallery',
+    ('/', ['Mepham Robotics', 'Build. Code. Compete.', 'About the club', 'Upcoming Events', 'Team Gallery',
            'Want to Support Us?']),
     ('/about', ['Who We Are', 'student-led robotics club', 'How We Work', 'Teach the next class', 'Team Moments',
                 'Take Safety Quiz']),
@@ -140,12 +140,12 @@ def test_sections_can_be_hidden(admin):
     save(admin, 'home.show_gallery', False)
     save(admin, 'home.countdown_mode', 'never')
     page = admin.get('/').get_data(as_text=True)
-    assert 'photo-carousel-section' not in page and 'countdown-section' not in page
+    assert 'photo-carousel-section' not in page and 'data-clock' not in page
 
 
 def test_countdown_hides_itself_with_no_events(admin):
     save(admin, 'home.countdown_mode', 'scheduled')
-    assert 'countdown-section' not in admin.get('/').get_data(as_text=True)
+    assert 'data-clock' not in admin.get('/').get_data(as_text=True)
 
 
 def test_countdown_parts_split_the_time_left():
@@ -159,7 +159,7 @@ def test_countdown_is_filled_in_before_scripts_run(client, db):
     db['competitions'].insert_one({'name': 'Kennedy Robotics Competition', 'kind': 'competition',
                                    'date': app_module.club_now() + datetime.timedelta(days=12, hours=3)})
     page = client.get('/').get_data(as_text=True)
-    assert '<span id="days" class="countdown-number">12</span>' in page
+    assert '<b class="roll" data-unit="days">12</b>' in page
 
 
 def test_meeting_schedule_feeds_the_contact_page(admin):

@@ -131,7 +131,7 @@ def stilled_selectors(css):
     return found
 
 
-@pytest.mark.parametrize('css, only', [(MOTION, None), (INDEX, ('.voyage', '.countdown-section::'))],
+@pytest.mark.parametrize('css, only', [(MOTION, None), (INDEX, ('.voyage',))],
                          ids=['motion.css', 'index.css'])
 def test_looping_decoration_is_stilled_when_motion_is_reduced(css, only):
     """styles.css cuts animations to an instant, which leaves a loop on its last frame

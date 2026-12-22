@@ -3,12 +3,19 @@
 {% block title %}{{ site.general.club_name }} | VEX Robotics Team {{ site.general.team_number }}{% if site.general.town %} in {{ site.general.town }}{% if site.general.region %}, {{ site.general.region }}{% endif %}{% endif %}{% endblock %}
 {% block meta_description %}{{ site.home.meta_description }}{% endblock %}
 
+{% block fonts %}
+{{ super() }}
+{#- The season line and the scoreboard are set in Archivo. -#}
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+{% endblock %}
+
 {% block page_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/index.css') }}">
 {% endblock %}
 
 {% block page_scripts %}
 {% if live_event %}<script src="{{ url_for('static', filename='js/home-live.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
 {% if site.home.show_stats %}<script src="{{ url_for('static', filename='js/voyage.js') }}" defer></script>{% endif %}
 {% endblock %}
 
@@ -47,6 +54,16 @@
     {%- if f.link_url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ f.link_label or 'Fundraiser details' }}</a>
 {% endif %}
 {%- endmacro %}
+{% macro clock(parts, seconds) -%}
+<div class="clock" data-clock="{{ seconds }}">
+    {% for unit, label in [('days', 'days'), ('hours', 'hours'), ('minutes', 'min'), ('seconds', 'sec')] %}
+    <div><b class="roll" data-unit="{{ unit }}">{{ parts[unit] }}</b>{{ label }}</div>
+    {% endfor %}
+</div>
+{%- endmacro %}
+
+{% set countdown_on = home.countdown_mode != 'never' %}
+
 {% block content %}
 <!-- HERO SECTION -->
 <div {{ hero_attrs(home.hero_image) }}>
@@ -77,36 +94,48 @@
     </div>
 </div>
 
-<!-- COUNTDOWN SECTION -->
-{% if home.countdown_mode == 'always' or (home.countdown_mode == 'scheduled' and competition) %}
-<section class="countdown-section">
-    <div class="text-center">
-        <h2 class="ripple countdown-heading">{{ home.countdown_heading }}</h2>
+<!-- THE SEASON: one stop per event along a chart line; home.js draws the line and sails the boat -->
+<section class="season" id="season" aria-labelledby="season-heading">
+    <div class="season-in">
+        <div class="season-head">
+            <h2 id="season-heading">{{ home.events_heading }}</h2>
+            <a href="{{ url_for('events_page') }}">Full calendar</a>
+        </div>
+        {% if course.stops %}
+        <div data-course data-selected="{{ course.selected }}" data-progress="{{ course.progress }}">
+            <svg class="course" aria-hidden="true"></svg>
+            <div class="stops" data-stops hidden>
+                {% for stop in course.stops %}
+                <button type="button" aria-pressed="{{ 'true' if loop.index0 == course.selected else 'false' }}"
+                    aria-controls="leg-{{ loop.index0 }}"{% if stop.countdown is not defined %} data-done{% endif %}>
+                    <b>{{ stop.start.strftime('%b ') ~ stop.start.day }}</b><span>{{ stop.name }}</span></button>
+                {% endfor %}
+            </div>
+            {% for stop in course.stops %}
+            <div class="leg" id="leg-{{ loop.index0 }}"{% if loop.index0 != course.selected %} hidden{% endif %}>
+                <div>
+                    <h3><a href="{{ url_for('event_page', event_id=stop.id) }}">{{ stop.name }}</a></h3>
+                    <p>{{ stop.start.strftime('%A, %B ') ~ stop.start.day }}{% if stop.countdown is defined %} at {{ stop.start.strftime('%I:%M %p').lstrip('0') }}{% endif %}
+                        {%- if stop.location %}<br>{{ stop.location }}{% endif %}
+                        {%- if stop.link %}<br><a href="{{ stop.link }}" target="_blank" rel="noopener">Event website<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}</p>
+                </div>
+                {% if stop.countdown is not defined %}
+                <p class="leg-done">Finished</p>
+                {% elif countdown_on %}
+                <div>
+                    {% if stop.is_next and home.countdown_heading %}<p class="clock-heading">{{ home.countdown_heading }}</p>{% endif %}
+                    {{ clock(stop.countdown, stop.seconds) }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if not course.stops or course.stops[-1].countdown is not defined %}
+        <p class="season-empty">{{ home.events_empty }}</p>
+        {% endif %}
     </div>
-    <div class="countdown-container">
-        <div class="countdown-item">
-            <span id="days" class="countdown-number">{{ countdown.days if countdown else '00' }}</span>
-            <span class="countdown-label">Days</span>
-        </div>
-        <div class="countdown-item">
-            <span id="hours" class="countdown-number">{{ countdown.hours if countdown else '00' }}</span>
-            <span class="countdown-label">Hours</span>
-        </div>
-        <div class="countdown-item">
-            <span id="minutes" class="countdown-number">{{ countdown.minutes if countdown else '00' }}</span>
-            <span class="countdown-label">Mins</span>
-        </div>
-        <div class="countdown-item">
-            <span id="seconds" class="countdown-number">{{ countdown.seconds if countdown else '00' }}</span>
-            <span class="countdown-label">Secs</span>
-        </div>
-    </div>
-    <p class="countdown-event">{{ competition.name if competition else "TBD" }}</p>
-    {% if competition %}
-    <span class="visually-hidden" data-countdown-date="{{ competition.date.isoformat() }}"></span>
-    {% endif %}
 </section>
-{% endif %}
 
 {% if live_event %}
 <!-- LIVE MATCHES: shown by home-live.js once RobotEvents has results for the competition on now -->
@@ -122,45 +151,24 @@
 </section>
 {% endif %}
 
-<section class="timeline">
-    <h2>{{ home.events_heading }}</h2>
-    <div class="timeline-wrapper">
-        {% for event in upcoming_events %}
-        <div class="timeline-card">
-            <div class="date-pill">{{ event.month }} {{ event.day }}</div>
-            <div class="timeline-content">
-                <h3><a class="timeline-link" href="{{ url_for('event_page', event_id=event._id|string) }}">{{ event.name }}</a>
-                    {%- if event.link %} <a class="timeline-ext" href="{{ event.link }}" target="_blank" rel="noopener"
-                        aria-label="{{ event.name }}: event page (opens in a new tab)"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>{% endif %}</h3>
-                <div class="info-row">
-                    <p class="location">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                        <span>{{ event.location or 'TBA' }}</span>
-                    </p>
-                </div>
-                <div class="info-row">
-                    <p class="location">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                        <span>{{ event.time }}</span>
-                    </p>
-                </div>
+{% if home.show_scores %}
+<!-- MATCH SCORES: home.js fills this from /api/matches and shows it once there are results -->
+<section class="scores" data-scores aria-labelledby="scores-heading" hidden>
+    <div class="season-in">
+        <h2 id="scores-heading">{{ home.scores_heading }}</h2>
+        <p class="scores-event" data-scores-event></p>
+        <div class="pick" data-pick role="group" aria-label="Team"></div>
+        <div class="board">
+            <div class="big">
+                <div class="side" data-side="us"><b class="roll">0</b><p></p></div>
+                <div class="side" data-side="them"><b class="roll">0</b><p></p></div>
+                <p class="what" data-what aria-live="polite"></p>
             </div>
+            <div class="games" data-games role="group" aria-label="Matches"></div>
         </div>
-        {% endfor %}
-        {% if not upcoming_events %}
-        <p class="timeline-empty">{{ home.events_empty }}</p>
-        {% endif %}
     </div>
-    <p class="timeline-more"><a href="{{ url_for('events_page') }}">See the full calendar <i data-lucide="arrow-right" aria-hidden="true"></i></a></p>
 </section>
+{% endif %}
 
 {% if latest %}
 <!-- LATEST FROM THE CLUB: built from the events, achievements, alumni and fundraisers -->
